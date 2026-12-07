@@ -77,7 +77,7 @@
   #tbReload { right: calc(124px + env(safe-area-inset-right)); bottom: 92px; }
   #tbWeapon { right: calc(92px + env(safe-area-inset-right)); bottom: 168px; }
   #tbCar { right: calc(200px + env(safe-area-inset-right)); bottom: 16px; }
-  #tbMap { left: 132px; top: 8px; } #tbLight { left: 182px; top: 8px; } #tbDay { left: 232px; top: 8px; } #tbAuto { left: 282px; top: 8px; } #tbHelp { left: 332px; top: 8px; }
+  #tbMap { left: 132px; top: 8px; } #tbLight { left: 182px; top: 8px; } #tbDay { left: 232px; top: 8px; } #tbAuto { left: 282px; top: 8px; } #tbHelp { left: 332px; top: 8px; } #tbStick { left: 382px; top: 8px; }
   body.driving #tbFire, body.driving #tbJump, body.driving #tbAim, body.driving #tbReload, body.driving #tbWeapon { display: none; }
   body.driving #tbBrake { display: flex !important; }
   #stick { position: absolute; left: calc(36px + env(safe-area-inset-left)); bottom: 34px; width: 130px; height: 130px; border-radius: 50%;
@@ -115,7 +115,8 @@
 <div id="start"><h2>הארמון האינסופי</h2><p id="startMsg">בונה את הארמון...</p></div>
 <div id="hud">
   <h1>הארמון האינסופי</h1>
-  <div class="mob"><b>מגע:</b> אגודל שמאל = ג'ויסטיק הליכה (דחיפה עד הסוף = ריצה) · גרירה בצד ימין = הסתכלות · 🔫 ירי (אפשר לגרור תוך כדי ירי כדי לכוון) ·
+  <div class="mob"><b>מגע:</b> אגודל שמאל = ג'ויסטיק: קדימה/אחורה = הליכה, ימינה/שמאלה = להסתובב (דחיפה עד הסוף = ריצה) · גרירה בצד ימין = הסתכלות וכיוון מדויק ·
+  כפתור ↻/⇆ "ג'ויסטיק" מחליף לשיטת משחקי היריות: ימינה/שמאלה = צעד הצידה, ומסתובבים רק בגרירה · 🔫 ירי (אפשר לגרור תוך כדי ירי כדי לכוון) ·
   ⤊ קפיצה (פעמיים מהר = גבוה יותר) · 🎯 כיוון · ⟳ טעינה · 🔄 החלפת נשק · 🚗 כניסה/יציאה מרכב (ברכב: ג'ויסטיק = גז ↑ רוורס ↓ הגה ←→, עד הסוף = טורבו, 🛑 בלם) ·
   🗺 מפה · 🔦 פנס · 🌓 יום/לילה · ∞/1 צרור או בודד<br></div>
   <div class="desk"><span class="k">↑</span><span class="k">↓</span> הליכה &nbsp; <span class="k">←</span><span class="k">→</span> סיבוב<br>
@@ -140,13 +141,13 @@
 <div id="ammo"><b id="ammoN">30</b> <span id="ammoMax">/ 30</span><small id="ammoMode">אוטומטי</small><small id="ammoInv"></small></div><div id="pickMsg"></div><div id="carHud"></div><div id="hide">🫥 במחבוא — הזומבים לא רואים אותך</div><div id="scope"></div>
 <canvas id="map" width="220" height="220"></canvas>
 <div id="touchUI">
-  <div id="stick"><div id="knob"></div><small>הליכה (עד הסוף = ריצה)</small></div>
+  <div id="stick"><div id="knob"></div><small id="stickTip">הליכה וסיבוב (עד הסוף = ריצה)</small></div>
   <div class="tb" id="tbFire"><span>🔫</span>ירי</div><div class="tb" id="tbBrake"><span>🛑</span>בלם</div>
   <div class="tb" id="tbJump"><span>⤊</span>קפיצה</div><div class="tb" id="tbAim"><span>🎯</span>כיוון</div>
   <div class="tb" id="tbReload"><span>⟳</span>טעינה</div><div class="tb" id="tbWeapon"><span>🔄</span>נשק</div>
   <div class="tb" id="tbCar"><span>🚗</span>רכב</div>
   <div class="tb sm" id="tbMap"><span>🗺</span>מפה</div><div class="tb sm" id="tbLight"><span>🔦</span>פנס</div>
-  <div class="tb sm" id="tbDay"><span>🌓</span>יום/לילה</div><div class="tb sm" id="tbAuto"><span>∞</span>צרור</div><div class="tb sm" id="tbHelp"><span>?</span>עזרה</div>
+  <div class="tb sm" id="tbDay"><span>🌓</span>יום/לילה</div><div class="tb sm" id="tbAuto"><span>∞</span>צרור</div><div class="tb sm" id="tbHelp"><span>?</span>עזרה</div><div class="tb sm" id="tbStick"><span>↻</span>ג'ויסטיק</div>
 </div>
 <div id="rotate"><b>📱↻</b>סובבו את הטלפון לרוחב</div>
 <script type="module">
@@ -3624,12 +3625,15 @@ function clearWild() {
 }
 // ---------------------------------------------------------------- touch controls (phones / tablets): floating joystick on the left,
 // drag anywhere on the right to look, big buttons; the same file switches to this layout by itself on a touch screen
-const TC = { stick: null, look: new Map(), btn: new Map(), jx: 0, jy: 0 };
+const TC = { stick: null, look: new Map(), btn: new Map(), jx: 0, jy: 0, turn: 0, mode: localStorage.getItem("stickMode") || "turn" };
 const stickEl = document.getElementById("stick"), knobEl = document.getElementById("knob");
 function setStickKeys() {
   const m = Math.hypot(TC.jx, TC.jy);
   keys.ArrowUp = TC.jy < -0.3; keys.ArrowDown = TC.jy > 0.35;
-  keys.KeyA = TC.jx < -0.35; keys.KeyD = TC.jx > 0.35;   // walking: step sideways · driving: steer
+  const side = G.car || TC.mode === "strafe";   // driving: steer · strafe mode: step sideways
+  keys.KeyA = side && TC.jx < -0.35; keys.KeyD = side && TC.jx > 0.35;
+  const e = Math.max(0, Math.abs(TC.jx) - 0.15) / 0.85;   // turn mode: turn speed grows with the push (gentle near the centre)
+  TC.turn = side ? 0 : Math.sign(TC.jx) * e * e * 2.4;
   keys.ShiftLeft = m > 0.92 && TC.jy < -0.5;            // stick pushed all the way forward = run / turbo
 }
 const BTN = {
@@ -3645,8 +3649,13 @@ const BTN = {
   tbDay:    { down: () => setMood(!night) },
   tbAuto:   { down: () => { W.auto = !W.auto; updateAmmoHud(); } },
   tbHelp:   { down: () => document.body.classList.toggle("showHelp") },
+  tbStick:  { down: () => { TC.mode = TC.mode === "turn" ? "strafe" : "turn"; localStorage.setItem("stickMode", TC.mode); setStickKeys(); stickLabel();
+    banner(TC.mode === "turn" ? "ג'ויסטיק: סיבוב" : "ג'ויסטיק: צעד הצידה", TC.mode === "turn" ? "ימינה/שמאלה בג'ויסטיק = להסתובב" : "ימינה/שמאלה = צעד הצידה · מסתובבים בגרירה בצד ימין"); } },
 };
 const inside = (el, sel) => el && el.closest && el.closest(sel);
+function stickLabel() {
+  document.getElementById("stickTip").textContent = TC.mode === "turn" ? "הליכה וסיבוב (עד הסוף = ריצה)" : "הליכה וצעד הצידה (עד הסוף = ריצה)";
+  document.getElementById("tbStick").querySelector("span").textContent = TC.mode === "turn" ? "↻" : "⇆"; }
 function stickHome() { stickEl.style.left = ""; stickEl.style.top = ""; stickEl.classList.remove("live"); knobEl.style.transform = ""; }
 addEventListener("touchstart", (e) => {
   if (!MOBILE || !started || G.dead || inside(e.target, "#hud") || inside(e.target, "#start")) return;
@@ -3684,6 +3693,7 @@ function touchEnd(e) {
   }
 }
 addEventListener("touchend", touchEnd); addEventListener("touchcancel", touchEnd);
+if (MOBILE) stickLabel();
 if (MOBILE) setInterval(() => {   // buttons that depend on the situation
   document.getElementById("tbCar").style.display = THEME.city || G.car ? "" : "none";
   document.getElementById("tbAim").classList.toggle("on", W.aiming);
@@ -3762,6 +3772,7 @@ function step(dt) {
   } else {
   if (started) {
     if (keys.ArrowLeft) P.yaw += TURN * dt;
+    if (TC.turn) P.yaw -= TC.turn * dt;   // touch joystick in "turn" mode
     if (keys.ArrowRight) P.yaw -= TURN * dt;
     const f = (keys.ArrowUp || keys.KeyW ? 1 : 0) - (keys.ArrowDown || keys.KeyS ? 1 : 0);
     const s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
@@ -3797,7 +3808,7 @@ applyTheme(1);
 refreshCells(pcx, pcz, true);
 assignLights();
 const startEl = document.getElementById("start");
-document.getElementById("startMsg").innerHTML = MOBILE ? "געו במסך כדי להתחיל<br><small>אגודל שמאל = הליכה · גרירה בצד ימין = הסתכלות · 🔫 = ירי · ? = עזרה</small>" : "לחצו כדי להיכנס לארמון";
+document.getElementById("startMsg").innerHTML = MOBILE ? "געו במסך כדי להתחיל<br><small>אגודל שמאל = הליכה וסיבוב · גרירה בצד ימין = הסתכלות · 🔫 = ירי · ? = עזרה</small>" : "לחצו כדי להיכנס לארמון";
 const begin = () => { audio(); goFullscreen(); if (G.dead) return resetGame(); startEl.style.display = "none"; started = true; if (!MOBILE) cv.requestPointerLock?.(); };
 if (opts.has("nolight")) flashOn = false;
 setMood(!opts.has("day"));
@@ -4040,6 +4051,10 @@ if (opts.has("touchtest")) {   // phone controls: joystick walks, right-side dra
   out.push(`stickKeys=${kUp}/${kRun}`, `moved=${Math.hypot(P.x - x0, P.z - z0).toFixed(1)}`, `released=${!keys.ArrowUp}`);
   const y0 = P.yaw; send("touchstart", T1(2, 600, 200, cv), cv); send("touchmove", T1(2, 660, 180, cv), cv); send("touchend", T1(2, 660, 180, cv), cv);
   out.push(`yawDelta=${(P.yaw - y0).toFixed(2)}`);
+  for (const md of ["turn", "strafe"]) { TC.mode = md; const ya = P.yaw, xa = P.x, za = P.z;
+    send("touchstart", T1(5, 100, 300, cv), cv); send("touchmove", T1(5, 155, 300, cv), cv); for (let i = 0; i < 60; i++) step(1 / 60); send("touchend", T1(5, 155, 300, cv), cv);
+    out.push(`${md}:yaw=${(P.yaw - ya).toFixed(2)},move=${Math.hypot(P.x - xa, P.z - za).toFixed(1)}`); }
+  TC.mode = "turn";
   const fb = document.getElementById("tbFire"), a0 = W.ammo; let now = performance.now();
   send("touchstart", T1(3, 760, 330, fb), fb); const trig = W.trigger;
   for (let i = 0; i < 30; i++) { now += 1000 / 60; updateWeapon(1 / 60, now); }
