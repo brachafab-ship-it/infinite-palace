@@ -77,7 +77,7 @@
   #tbReload { right: calc(124px + env(safe-area-inset-right)); bottom: 92px; }
   #tbWeapon { right: calc(92px + env(safe-area-inset-right)); bottom: 168px; }
   #tbCar { right: calc(200px + env(safe-area-inset-right)); bottom: 16px; }
-  #tbMap { left: 132px; top: 8px; } #tbLight { left: 182px; top: 8px; } #tbDay { left: 232px; top: 8px; } #tbAuto { left: 282px; top: 8px; } #tbHelp { left: 332px; top: 8px; } #tbStick { left: 382px; top: 8px; }
+  #tbMap { left: 132px; top: 8px; } #tbLight { left: 182px; top: 8px; } #tbDay { left: 232px; top: 8px; } #tbAuto { left: 282px; top: 8px; } #tbHelp { left: 332px; top: 8px; } #tbStick { left: 382px; top: 8px; } #tbAssist { left: 432px; top: 8px; }
   body.driving #tbFire, body.driving #tbJump, body.driving #tbAim, body.driving #tbReload, body.driving #tbWeapon { display: none; }
   body.driving #tbBrake { display: flex !important; }
   #stick { position: absolute; left: calc(36px + env(safe-area-inset-left)); bottom: 34px; width: 130px; height: 130px; border-radius: 50%;
@@ -116,6 +116,7 @@
 <div id="hud">
   <h1>הארמון האינסופי</h1>
   <div class="mob"><b>מגע:</b> אגודל שמאל = ג'ויסטיק: קדימה/אחורה = הליכה, ימינה/שמאלה = להסתובב (דחיפה עד הסוף = ריצה) · גרירה בצד ימין = הסתכלות וכיוון מדויק ·
+  🧲 סיוע כיוון (פועל מההתחלה): כשאויב או חיה נמצאים בערך מולך, הנשק מתכוונן אליהם לבד למעלה/למטה וקצת הצידה — הכוונת נצבעת אדום וזה הזמן לירות ·
   כפתור ↻/⇆ "ג'ויסטיק" מחליף לשיטת משחקי היריות: ימינה/שמאלה = צעד הצידה, ומסתובבים רק בגרירה · 🔫 ירי (אפשר לגרור תוך כדי ירי כדי לכוון) ·
   ⤊ קפיצה (פעמיים מהר = גבוה יותר) · 🎯 כיוון · ⟳ טעינה · 🔄 החלפת נשק · 🚗 כניסה/יציאה מרכב (ברכב: ג'ויסטיק = גז ↑ רוורס ↓ הגה ←→, עד הסוף = טורבו, 🛑 בלם) ·
   🗺 מפה · 🔦 פנס · 🌓 יום/לילה · ∞/1 צרור או בודד<br></div>
@@ -147,7 +148,7 @@
   <div class="tb" id="tbReload"><span>⟳</span>טעינה</div><div class="tb" id="tbWeapon"><span>🔄</span>נשק</div>
   <div class="tb" id="tbCar"><span>🚗</span>רכב</div>
   <div class="tb sm" id="tbMap"><span>🗺</span>מפה</div><div class="tb sm" id="tbLight"><span>🔦</span>פנס</div>
-  <div class="tb sm" id="tbDay"><span>🌓</span>יום/לילה</div><div class="tb sm" id="tbAuto"><span>∞</span>צרור</div><div class="tb sm" id="tbHelp"><span>?</span>עזרה</div><div class="tb sm" id="tbStick"><span>↻</span>ג'ויסטיק</div>
+  <div class="tb sm" id="tbDay"><span>🌓</span>יום/לילה</div><div class="tb sm" id="tbAuto"><span>∞</span>צרור</div><div class="tb sm" id="tbHelp"><span>?</span>עזרה</div><div class="tb sm" id="tbStick"><span>↻</span>ג'ויסטיק</div><div class="tb sm" id="tbAssist"><span>🧲</span>סיוע כיוון</div>
 </div>
 <div id="rotate"><b>📱↻</b>סובבו את הטלפון לרוחב</div>
 <script type="module">
@@ -3625,7 +3626,32 @@ function clearWild() {
 }
 // ---------------------------------------------------------------- touch controls (phones / tablets): floating joystick on the left,
 // drag anywhere on the right to look, big buttons; the same file switches to this layout by itself on a touch screen
-const TC = { stick: null, look: new Map(), btn: new Map(), jx: 0, jy: 0, turn: 0, mode: localStorage.getItem("stickMode") || "turn" };
+const TC = { stick: null, look: new Map(), btn: new Map(), jx: 0, jy: 0, turn: 0, mode: localStorage.getItem("stickMode") || "turn",
+  assist: localStorage.getItem("aimAssist") !== "off", lock: null };
+// aim assist (phones): a target roughly in front of you pulls the gun to it - up/down to its body, and gently sideways -
+// so turning with the left joystick is enough to aim. Without a target the view slowly levels out.
+function aimAssist(dt) {
+  if (!TC.assist || G.car) { TC.lock = null; return; }
+  const ey = P.y + EYE; let best = null, bs = 1e9;
+  const consider = (x, z, y, kind) => {
+    const dx = x - P.x, dz = z - P.z, d = Math.hypot(dx, dz); if (d < 0.8 || d > 45) return;
+    const da = angDiff(P.yaw, Math.atan2(-dx, -dz)), lim = Math.max(0.16, Math.min(0.45, 1.6 / d));   // wider cone when close
+    if (Math.abs(da) > lim) return;
+    const sc = Math.abs(da) / lim + d / 90; if (sc < bs) { bs = sc; best = { x, z, y, d, da, kind }; }
+  };
+  for (const z of zombies) if (z.state !== "dead" && !(z.emerge > 0.5)) consider(z.x, z.z, (z.y || 0) + (z.boss ? 2.2 : 1.35), "z");
+  if (THEME.wild) for (const a of animals) if (!a.dead) consider(a.x, a.z, a.y + (a.S.monkey ? 0.35 : a.S.h * 0.65), "a");
+  if (best && !losClear(P.x, P.z, best.x, best.z, P.y, best.y - 1)) best = null;
+  TC.lock = best;
+  const looking = TC.look.size > 0;   // the player is fine-aiming with a finger: help less
+  if (best) {
+    const want = Math.atan2(best.y - ey, best.d), k = looking ? 2 : 6;
+    P.pitch += (want - P.pitch) * Math.min(1, dt * k);
+    if (Math.abs(best.da) < 0.2) P.yaw += best.da * Math.min(1, dt * (looking ? 1 : 3.5));
+  } else if (!looking) P.pitch += (0 - P.pitch) * Math.min(1, dt * 1.2);
+  const col = best ? "rgba(255,70,50,.95)" : "";
+  for (const el of cross) el.style.background = col;
+}
 const stickEl = document.getElementById("stick"), knobEl = document.getElementById("knob");
 function setStickKeys() {
   const m = Math.hypot(TC.jx, TC.jy);
@@ -3649,6 +3675,8 @@ const BTN = {
   tbDay:    { down: () => setMood(!night) },
   tbAuto:   { down: () => { W.auto = !W.auto; updateAmmoHud(); } },
   tbHelp:   { down: () => document.body.classList.toggle("showHelp") },
+  tbAssist: { down: () => { TC.assist = !TC.assist; localStorage.setItem("aimAssist", TC.assist ? "on" : "off"); if (!TC.assist) for (const el of cross) el.style.background = "";
+    banner(TC.assist ? "סיוע כיוון: פועל" : "סיוע כיוון: כבוי", TC.assist ? "הנשק נמשך לבד אל אויב שמולך (למעלה/למטה)" : "מכוונים לבד בגרירה בצד ימין"); } },
   tbStick:  { down: () => { TC.mode = TC.mode === "turn" ? "strafe" : "turn"; localStorage.setItem("stickMode", TC.mode); setStickKeys(); stickLabel();
     banner(TC.mode === "turn" ? "ג'ויסטיק: סיבוב" : "ג'ויסטיק: צעד הצידה", TC.mode === "turn" ? "ימינה/שמאלה בג'ויסטיק = להסתובב" : "ימינה/שמאלה = צעד הצידה · מסתובבים בגרירה בצד ימין"); } },
 };
@@ -3697,6 +3725,7 @@ if (MOBILE) stickLabel();
 if (MOBILE) setInterval(() => {   // buttons that depend on the situation
   document.getElementById("tbCar").style.display = THEME.city || G.car ? "" : "none";
   document.getElementById("tbAim").classList.toggle("on", W.aiming);
+  document.getElementById("tbAssist").classList.toggle("on", TC.assist);
   document.getElementById("tbLight").classList.toggle("on", flashOn);
   document.getElementById("tbAuto").querySelector("span").textContent = W.auto ? "∞" : "1";
   if ((!started || G.dead) && (TC.stick || TC.btn.size || TC.look.size)) {   // game paused / over: let go of everything
@@ -3773,6 +3802,7 @@ function step(dt) {
   if (started) {
     if (keys.ArrowLeft) P.yaw += TURN * dt;
     if (TC.turn) P.yaw -= TC.turn * dt;   // touch joystick in "turn" mode
+    if (MOBILE) aimAssist(dt);
     if (keys.ArrowRight) P.yaw -= TURN * dt;
     const f = (keys.ArrowUp || keys.KeyW ? 1 : 0) - (keys.ArrowDown || keys.KeyS ? 1 : 0);
     const s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
@@ -3811,7 +3841,7 @@ const startEl = document.getElementById("start");
 document.getElementById("startMsg").innerHTML = MOBILE ? "געו במסך כדי להתחיל<br><small>אגודל שמאל = הליכה וסיבוב · גרירה בצד ימין = הסתכלות · 🔫 = ירי · ? = עזרה</small>" : "לחצו כדי להיכנס לארמון";
 const begin = () => { audio(); goFullscreen(); if (G.dead) return resetGame(); startEl.style.display = "none"; started = true; if (!MOBILE) cv.requestPointerLock?.(); };
 if (opts.has("nolight")) flashOn = false;
-setMood(!opts.has("day"));
+setMood(opts.has("night") && !opts.has("day"));   // day by default
 if (opts.has("level")) startLevel(+opts.get("level")); else banner("קומה 1", THEME.name);
 startEl.addEventListener("click", begin);
 if (opts.has("auto")) { startEl.style.display = "none"; started = true; }
@@ -4055,6 +4085,9 @@ if (opts.has("touchtest")) {   // phone controls: joystick walks, right-side dra
     send("touchstart", T1(5, 100, 300, cv), cv); send("touchmove", T1(5, 155, 300, cv), cv); for (let i = 0; i < 60; i++) step(1 / 60); send("touchend", T1(5, 155, 300, cv), cv);
     out.push(`${md}:yaw=${(P.yaw - ya).toFixed(2)},move=${Math.hypot(P.x - xa, P.z - za).toFixed(1)}`); }
   TC.mode = "turn";
+  { while (zombies.length) removeZombie(zombies[0]); const zz = makeZombie(P.x - Math.sin(P.yaw + 0.12) * 12, P.z - Math.cos(P.yaw + 0.12) * 12, false); zz.emerge = 0; zz.speed = 0; zz.aware = -1e9;
+    P.pitch = 0.6; const ya = P.yaw; for (let i = 0; i < 60; i++) aimAssist(1 / 60);
+    out.push(`assist:lock=${!!TC.lock},pitch=${P.pitch.toFixed(2)},want=${Math.atan2(1.35 - EYE, 12).toFixed(2)},yawPull=${(P.yaw - ya).toFixed(2)}`); removeZombie(zz); }
   const fb = document.getElementById("tbFire"), a0 = W.ammo; let now = performance.now();
   send("touchstart", T1(3, 760, 330, fb), fb); const trig = W.trigger;
   for (let i = 0; i < 30; i++) { now += 1000 / 60; updateWeapon(1 / 60, now); }
