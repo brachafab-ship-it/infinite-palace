@@ -4788,12 +4788,31 @@ if (MP_ON) {
   document.head.appendChild(mpScript);
   mpBtn.addEventListener("click", () => { mpPanel.style.display = mpPanel.style.display === "block" ? "none" : "block"; });
   mpCloseBtn.addEventListener("click", () => { mpPanel.style.display = "none"; });
+  // stage 1: see each other move. A simple remote-player avatar (reusing the pedestrian meshes/materials,
+  // no walk animation yet), position streamed a few times a second over the data channel.
+  let mpRemoteMesh = null, mpSendT = null;
+  function mpEnsureRemoteMesh() {
+    if (mpRemoteMesh) return mpRemoteMesh;
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(PEDG.torso, PEDM.top[5]));
+    const head = new THREE.Mesh(PEDG.head, PEDM.skin[0]); head.position.y = 0.47; g.add(head);
+    g.position.set(0, -5, 0);   // parked out of sight until the first position update arrives
+    scene.add(g); mpRemoteMesh = g; return g;
+  }
+  function mpRemoveRemoteMesh() { if (mpRemoteMesh) { mpRemoteMesh.removeFromParent(); mpRemoteMesh = null; } }
   function mpWire(conn) {
     mpConn = conn;
-    conn.on("open", () => { mpSetStatus("מחובר! ✅ שולח שלום..."); conn.send({ hello: "שלום, כאן " + mpPeer.id, t: Date.now() }); });
-    conn.on("data", (d) => { mpSetStatus(`מחובר! ✅ התקבל: "${d.hello}"`); });
-    conn.on("close", () => { mpSetStatus("החיבור נסגר."); mpConn = null; mpBusy(false); });
-    conn.on("error", (e) => mpSetStatus("שגיאת חיבור: " + e));
+    conn.on("open", () => {
+      mpSetStatus("מחובר! ✅ ממתין למיקום של החבר..."); mpEnsureRemoteMesh();
+      mpSendT = setInterval(() => { if (mpConn && mpConn.open) mpConn.send({ t: "pos", x: P.x, y: P.y, z: P.z, yaw: P.yaw }); }, 80);
+    });
+    conn.on("data", (d) => {
+      if (d.t !== "pos") return;
+      mpSetStatus("מחובר! ✅ רואים את החבר זז"); const m = mpEnsureRemoteMesh();
+      m.position.set(d.x, d.y + 1.27, d.z); m.rotation.y = d.yaw;
+    });
+    conn.on("close", () => { mpSetStatus("החיבור נסגר."); mpConn = null; mpBusy(false); clearInterval(mpSendT); mpRemoveRemoteMesh(); });
+    conn.on("error", (e) => { mpSetStatus("שגיאת חיבור: " + e); clearInterval(mpSendT); mpRemoveRemoteMesh(); });
   }
   function mpDoCreate() {
     mpSetStatus("יוצר חדר..."); mpBusy(true);
