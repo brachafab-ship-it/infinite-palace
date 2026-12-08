@@ -4863,7 +4863,8 @@ if (MP_ON) {
     setTimeout(async () => {
       try {
         await mpDoCreate();
-        document.body.dataset.mp = "step=offerMade,len=" + mpOfferOutEl.value.length;
+        const cands = (JSON.parse(atob(mpOfferOutEl.value)).sdp.match(/a=candidate:[^\r\n]+/g) || []).map((c) => c.split(" ")[7] + ":" + c.split(" ")[4]);
+        document.body.dataset.mp = "step=offerMade,len=" + mpOfferOutEl.value.length + ",cands=" + JSON.stringify(cands);
         const friendPC = new RTCPeerConnection(RTC_CFG);
         let friendDC = null, friendGot = "";
         friendPC.ondatachannel = (ev) => { friendDC = ev.channel; friendDC.onmessage = (m) => { friendGot = m.data; }; };
@@ -4875,9 +4876,8 @@ if (MP_ON) {
         document.body.dataset.mp = "step=friendIceDone";
         mpAnswerInEl.value = btoa(JSON.stringify(friendPC.localDescription));
         mpConnectBtn.click();
-        document.body.dataset.mp = "step=hostConnecting";
         setInterval(() => {
-          document.body.dataset.mp = `hostStatus=${mpStatusEl.textContent},hostPC=${mpPC.connectionState},friendPC=${friendPC.connectionState},friendDCState=${friendDC ? friendDC.readyState : "none"},friendGot=${friendGot}`;
+          document.body.dataset.mp = `cands=${JSON.stringify(cands)},hostStatus=${mpStatusEl.textContent},hostPC=${mpPC.connectionState},hostIce=${mpPC.iceConnectionState},friendPC=${friendPC.connectionState},friendIce=${friendPC.iceConnectionState},friendDCState=${friendDC ? friendDC.readyState : "none"},friendGot=${friendGot}`;
         }, 400);
       } catch (e) { document.body.dataset.mp = "EXCEPTION=" + e; }
     }, 50);
