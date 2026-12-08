@@ -50,7 +50,7 @@ fail=0
 for t in "${TESTS[@]}"; do
   IFS='|' read -r hook attr expect <<< "$t"
   [ $# -gt 0 ] && [[ "$hook" != *"$1"* ]] && continue
-  out=$("$CH" --headless=new --use-angle=swiftshader --enable-unsafe-swiftshader --window-size=844,390 \
+  out=$("$CH" --headless=new --window-size=844,390 \
         --virtual-time-budget=20000 --dump-dom "$URL#$hook" 2>/dev/null | grep -oE "data-$attr=\"[^\"]*\"" | head -1)
   printf '\n▶ %s\n  expect: %s\n  got:    %s\n' "$hook" "$expect" "${out:-<no result — test did not finish or JS error>}"
   [ -z "$out" ] && fail=1

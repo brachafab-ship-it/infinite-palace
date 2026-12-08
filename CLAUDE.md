@@ -30,6 +30,8 @@ https://brachafab-ship-it.github.io/infinite-palace/ (GitHub Pages, branch `main
   - If you add a feature, add a test hook for it: a `#name` option in the URL hash that writes `document.body.dataset.x`.
     Add the new hook to `tools/run_tests.sh`.
 - **Look at the result.** Take a screenshot with
-  `chrome --headless=new --use-angle=swiftshader --enable-unsafe-swiftshader --window-size=1280,720 --virtual-time-budget=7000 --screenshot=out.png "file:///…/index.html#auto&shot&…"`
+  `chrome --headless=new --window-size=1280,720 --virtual-time-budget=7000 --screenshot=out.png "file:///…/index.html#auto&shot&…"`
+  (older Chrome versions needed `--use-angle=swiftshader --enable-unsafe-swiftshader` too; current versions hang indefinitely
+  with those flags instead — if a headless run ever hangs, that combination is the first thing to suspect and drop)
   and check it visually.
 - **Update the docs.** If a feature changes, update `README.md` and `docs/PROMPT_REBUILD.md`.

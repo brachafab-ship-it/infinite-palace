@@ -147,6 +147,17 @@
     flex-direction: column; align-items: center; justify-content: center; }
   #rotate b { font-size: 60px; }
   @media (orientation: portrait) { body.mobile #rotate { display: flex; } }
+  /* ---- multiplayer, stage 0 (behind #mp): isolated block, no effect at all unless MP_ON ---- */
+  #mpBtn { position: fixed; top: 12px; left: 12px; z-index: 6; display: none; font: bold 13px Arial; padding: 6px 12px; border-radius: 8px;
+    border: 1px solid #a8843f; cursor: pointer; background: rgba(25,14,6,.72); color: #ffd77a; }
+  #mpPanel { position: fixed; top: 54px; left: 12px; z-index: 6; display: none;
+    background: rgba(20,12,6,.95); border: 2px solid #a8843f; border-radius: 10px; padding: 12px 16px; color: #f3e6c4; font-size: 13px; text-align: center; width: 230px; }
+  #mpPanel h3 { margin: 0 0 8px; color: #ffd77a; font-size: 15px; }
+  #mpPanel input { width: 100px; text-align: center; font: bold 15px Arial; border-radius: 6px; border: 1px solid #a8843f; background: rgba(0,0,0,.3); color: #fff; padding: 4px; }
+  #mpPanel button { font: bold 13px Arial; padding: 6px 12px; border-radius: 6px; border: 1px solid #a8843f; cursor: pointer;
+    background: rgba(255,215,122,.18); color: #ffd77a; margin: 4px 2px; }
+  #mpStatus { margin-top: 6px; color: #9affc0; min-height: 32px; }
+  #mpCode { font: bold 22px Arial; letter-spacing: 3px; color: #fff; margin: 4px 0; }
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -208,6 +219,23 @@
   <div class="tb sm" id="tbSlow"><span>⏱</span>האטה</div><div class="tb sm" id="tbInvis"><span>👻</span>היעלמות</div><div class="tb sm" id="tbShield"><span>🛡</span>מגן</div>
 </div>
 <div id="rotate"><b>📱↻</b>סובבו את הטלפון לרוחב</div>
+<!-- multiplayer, stage 0 (behind #mp): handshake-only, no gameplay sync yet -->
+<button id="mpBtn">🌐 משחק משותף</button>
+<div id="mpPanel">
+  <h3>🌐 משחק משותף (ניסיוני)</h3>
+  <div id="mpIdle">
+    <button id="mpCreateBtn">צור משחק</button>
+    <div>או</div>
+    <input id="mpJoinInput" placeholder="קוד חבר" maxlength="6">
+    <button id="mpJoinBtn">הצטרף</button>
+  </div>
+  <div id="mpHosting" style="display:none">
+    <div>תנו את הקוד הזה לחבר:</div>
+    <div id="mpCode">------</div>
+  </div>
+  <div id="mpStatus"></div>
+  <button id="mpCloseBtn">סגור</button>
+</div>
 <script type="module">
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -1663,6 +1691,7 @@ function refreshCells(pcx, pcz, sync) {
 // ---------------------------------------------------------------- player
 const P = { x: 0, z: -9, yaw: Math.PI, pitch: 0, y: 0, vy: 0, iceT: 0 };
 const opts = new URLSearchParams(location.hash.slice(1));
+const MP_ON = opts.has("mp");   // multiplayer feature flag (stage 0): when false, none of the mp* code below ever runs
 for (const k of ["x", "z", "yaw", "pitch"]) if (opts.has(k)) P[k] = parseFloat(opts.get(k));
 const cellOf = (v) => Math.round(v / CELL);
 let pcx = cellOf(P.x), pcz = cellOf(P.z);
@@ -4728,6 +4757,74 @@ if (opts.has("chase")) {      // test hook: zombie 2 halls away must find its wa
 }
 requestAnimationFrame(tick);
 window.__palace = { P, cells, cellInfo, edgeInfo };
+
+// ================================================================== MULTIPLAYER — stage 0 (plan: docs/MULTIPLAYER_PLAN.md)
+// Handshake only: two browsers find each other and say hello over a direct WebRTC connection (via PeerJS,
+// using its free public broker only to introduce them). No gameplay is synced yet. Entirely behind #mp —
+// with MP_ON false none of this runs, and nothing above this block is touched by it.
+if (MP_ON) {
+  const mpBtn = document.getElementById("mpBtn"), mpPanel = document.getElementById("mpPanel");
+  const mpIdle = document.getElementById("mpIdle"), mpHosting = document.getElementById("mpHosting");
+  const mpCodeEl = document.getElementById("mpCode"), mpStatusEl = document.getElementById("mpStatus");
+  const mpCreateBtn = document.getElementById("mpCreateBtn"), mpJoinBtn = document.getElementById("mpJoinBtn");
+  const mpJoinInput = document.getElementById("mpJoinInput"), mpCloseBtn = document.getElementById("mpCloseBtn");
+  mpBtn.style.display = "block";
+  let mpPeer = null, mpConn = null, mpLibReady = false;
+  const mpSetStatus = (s) => { mpStatusEl.textContent = s; };
+  const mpGenCode = () => { if (opts.has("mpcode")) return opts.get("mpcode"); const c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; for (let i = 0; i < 5; i++) s += c[Math.floor(Math.random() * c.length)]; return s; };
+  const mpBusy = (b) => { mpCreateBtn.disabled = b; mpJoinBtn.disabled = b; };
+  let mpPending = null;   // "create" | "join" | null — queued if the library wasn't ready yet when clicked
+  // load PeerJS lazily, only now that we know #mp was actually requested — a normal game load never fetches this at all.
+  // the buttons stay enabled the whole time (a disabled button swallows .click() entirely, which would eat an early click).
+  mpSetStatus("טוען ספריית רשת...");
+  const mpScript = document.createElement("script");
+  mpScript.src = "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js";
+  mpScript.onload = () => {
+    mpLibReady = true; mpSetStatus("מוכן.");
+    if (mpPending === "create") mpDoCreate(); else if (mpPending === "join") mpDoJoin();
+    mpPending = null;
+  };
+  mpScript.onerror = () => mpSetStatus("לא הצלחתי לטעון את ספריית הרשת — בדקו חיבור לאינטרנט ונסו לרענן");
+  document.head.appendChild(mpScript);
+  mpBtn.addEventListener("click", () => { mpPanel.style.display = mpPanel.style.display === "block" ? "none" : "block"; });
+  mpCloseBtn.addEventListener("click", () => { mpPanel.style.display = "none"; });
+  function mpWire(conn) {
+    mpConn = conn;
+    conn.on("open", () => { mpSetStatus("מחובר! ✅ שולח שלום..."); conn.send({ hello: "שלום, כאן " + mpPeer.id, t: Date.now() }); });
+    conn.on("data", (d) => { mpSetStatus(`מחובר! ✅ התקבל: "${d.hello}"`); });
+    conn.on("close", () => { mpSetStatus("החיבור נסגר."); mpConn = null; mpBusy(false); });
+    conn.on("error", (e) => mpSetStatus("שגיאת חיבור: " + e));
+  }
+  function mpDoCreate() {
+    mpSetStatus("יוצר חדר..."); mpBusy(true);
+    const code = mpGenCode();
+    mpPeer = new Peer("ip-" + code);
+    mpPeer.on("open", () => { mpIdle.style.display = "none"; mpHosting.style.display = "block"; mpCodeEl.textContent = code; mpSetStatus("ממתין לחבר..."); });
+    mpPeer.on("connection", (conn) => { mpSetStatus("חבר מתחבר..."); mpWire(conn); });
+    mpPeer.on("error", (e) => { mpSetStatus("שגיאה (" + e.type + ") — נסו שוב"); mpBusy(false); });
+  }
+  function mpDoJoin() {
+    const code = mpJoinInput.value.trim().toUpperCase(); if (!code) { mpBusy(false); return; }
+    mpSetStatus("מתחבר..."); mpBusy(true);
+    mpPeer = new Peer();
+    mpPeer.on("open", () => mpWire(mpPeer.connect("ip-" + code)));
+    mpPeer.on("error", (e) => { mpSetStatus("שגיאה (" + e.type + ") — בדקו את הקוד"); mpBusy(false); });
+  }
+  mpCreateBtn.addEventListener("click", () => { if (!mpLibReady) { mpPending = "create"; mpSetStatus("טוען ספרייה, יתחיל אוטומטית..."); return; } mpDoCreate(); });
+  mpJoinBtn.addEventListener("click", () => { if (!mpLibReady) { mpPending = "join"; mpSetStatus("טוען ספרייה, יתחבר אוטומטית..."); return; } mpDoJoin(); });
+  if (opts.has("mptest")) {   // test hook: drive the real buttons programmatically (host, with #mpcode= to fix the room code, or join:<code>)
+    const mode = opts.get("mptest");
+    setInterval(() => {
+      if (mode === "host") document.body.dataset.mp = `mode=host,code=${mpCodeEl.textContent},status=${mpStatusEl.textContent}`;
+      else document.body.dataset.mp = `mode=join,status=${mpStatusEl.textContent}`;
+    }, 300);
+    setTimeout(() => {
+      if (mode === "host") mpCreateBtn.click();
+      else if (mode.startsWith("join:")) { mpJoinInput.value = mode.slice(5); mpJoinBtn.click(); }
+      else if (mode === "show") mpBtn.click();
+    }, 50);
+  }
+}
 </script>
 </body>
 </html>
