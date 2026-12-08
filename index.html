@@ -147,17 +147,20 @@
     flex-direction: column; align-items: center; justify-content: center; }
   #rotate b { font-size: 60px; }
   @media (orientation: portrait) { body.mobile #rotate { display: flex; } }
-  /* ---- multiplayer, stage 0 (behind #mp): isolated block, no effect at all unless MP_ON ---- */
+  /* ---- multiplayer (behind #mp): isolated block, no effect at all unless MP_ON. direct WebRTC, no broker/server:
+     one side copies a code to the other over whatever chat app they already use (WhatsApp etc). ---- */
   #mpBtn { position: fixed; top: 12px; left: 12px; z-index: 6; display: none; font: bold 13px Arial; padding: 6px 12px; border-radius: 8px;
     border: 1px solid #a8843f; cursor: pointer; background: rgba(25,14,6,.72); color: #ffd77a; }
   #mpPanel { position: fixed; top: 54px; left: 12px; z-index: 6; display: none;
-    background: rgba(20,12,6,.95); border: 2px solid #a8843f; border-radius: 10px; padding: 12px 16px; color: #f3e6c4; font-size: 13px; text-align: center; width: 230px; }
-  #mpPanel h3 { margin: 0 0 8px; color: #ffd77a; font-size: 15px; }
-  #mpPanel input { width: 100px; text-align: center; font: bold 15px Arial; border-radius: 6px; border: 1px solid #a8843f; background: rgba(0,0,0,.3); color: #fff; padding: 4px; }
+    background: rgba(20,12,6,.95); border: 2px solid #a8843f; border-radius: 10px; padding: 12px 16px; color: #f3e6c4; font-size: 13px; text-align: right; width: 280px; }
+  #mpPanel h3 { margin: 0 0 8px; color: #ffd77a; font-size: 15px; text-align: center; }
+  #mpPanel .mpLbl { margin: 8px 0 3px; font-size: 12px; color: #c9ae7a; }
+  #mpPanel textarea { width: 100%; height: 50px; box-sizing: border-box; font: 11px monospace; direction: ltr; text-align: left;
+    border-radius: 6px; border: 1px solid #a8843f; background: rgba(0,0,0,.3); color: #cfe; padding: 4px; resize: none; }
   #mpPanel button { font: bold 13px Arial; padding: 6px 12px; border-radius: 6px; border: 1px solid #a8843f; cursor: pointer;
     background: rgba(255,215,122,.18); color: #ffd77a; margin: 4px 2px; }
-  #mpStatus { margin-top: 6px; color: #9affc0; min-height: 32px; }
-  #mpCode { font: bold 22px Arial; letter-spacing: 3px; color: #fff; margin: 4px 0; }
+  #mpIdle { text-align: center; }
+  #mpStatus { margin-top: 6px; color: #9affc0; min-height: 32px; text-align: center; }
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -219,19 +222,32 @@
   <div class="tb sm" id="tbSlow"><span>⏱</span>האטה</div><div class="tb sm" id="tbInvis"><span>👻</span>היעלמות</div><div class="tb sm" id="tbShield"><span>🛡</span>מגן</div>
 </div>
 <div id="rotate"><b>📱↻</b>סובבו את הטלפון לרוחב</div>
-<!-- multiplayer, stage 0 (behind #mp): handshake-only, no gameplay sync yet -->
+<!-- multiplayer (behind #mp): direct WebRTC, no broker/server — connect by copy-pasting a code through
+     whatever chat app the two players already use (WhatsApp etc). stage 1: position sync only. -->
 <button id="mpBtn">🌐 משחק משותף</button>
 <div id="mpPanel">
   <h3>🌐 משחק משותף (ניסיוני)</h3>
   <div id="mpIdle">
     <button id="mpCreateBtn">צור משחק</button>
-    <div>או</div>
-    <input id="mpJoinInput" placeholder="קוד חבר" maxlength="6">
-    <button id="mpJoinBtn">הצטרף</button>
+    <button id="mpJoinStartBtn">הצטרף למשחק</button>
   </div>
   <div id="mpHosting" style="display:none">
-    <div>תנו את הקוד הזה לחבר:</div>
-    <div id="mpCode">------</div>
+    <div class="mpLbl">1. שלחו את הקוד הזה לחבר (וואטסאפ וכו׳):</div>
+    <textarea id="mpOfferOut" readonly></textarea>
+    <button id="mpCopyOffer">📋 העתק</button>
+    <div class="mpLbl">2. הדביקו כאן את התשובה שהחבר שלח בחזרה:</div>
+    <textarea id="mpAnswerIn" placeholder="הדביקו כאן..."></textarea>
+    <button id="mpConnectBtn">התחבר</button>
+  </div>
+  <div id="mpJoining" style="display:none">
+    <div class="mpLbl">1. הדביקו כאן את הקוד שקיבלתם מהחבר:</div>
+    <textarea id="mpOfferIn" placeholder="הדביקו כאן..."></textarea>
+    <button id="mpMakeAnswerBtn">צור תשובה</button>
+    <div id="mpAnswerOutWrap" style="display:none">
+      <div class="mpLbl">2. שלחו את זה בחזרה לחבר:</div>
+      <textarea id="mpAnswerOut" readonly></textarea>
+      <button id="mpCopyAnswer">📋 העתק</button>
+    </div>
   </div>
   <div id="mpStatus"></div>
   <button id="mpCloseBtn">סגור</button>
@@ -4758,36 +4774,36 @@ if (opts.has("chase")) {      // test hook: zombie 2 halls away must find its wa
 requestAnimationFrame(tick);
 window.__palace = { P, cells, cellInfo, edgeInfo };
 
-// ================================================================== MULTIPLAYER — stage 0 (plan: docs/MULTIPLAYER_PLAN.md)
-// Handshake only: two browsers find each other and say hello over a direct WebRTC connection (via PeerJS,
-// using its free public broker only to introduce them). No gameplay is synced yet. Entirely behind #mp —
-// with MP_ON false none of this runs, and nothing above this block is touched by it.
+// ================================================================== MULTIPLAYER (plan: docs/MULTIPLAYER_PLAN.md)
+// Direct WebRTC, no broker/server at all: one side generates a connection code, sends it to the other over
+// whatever chat app they already use (WhatsApp etc), gets a short reply code back the same way, and the two
+// browsers connect directly. Immune to any third-party signaling service being flaky, since none is used.
+// Entirely behind #mp — with MP_ON false none of this runs, and nothing above this block is touched by it.
 if (MP_ON) {
-  const mpBtn = document.getElementById("mpBtn"), mpPanel = document.getElementById("mpPanel");
-  const mpIdle = document.getElementById("mpIdle"), mpHosting = document.getElementById("mpHosting");
-  const mpCodeEl = document.getElementById("mpCode"), mpStatusEl = document.getElementById("mpStatus");
-  const mpCreateBtn = document.getElementById("mpCreateBtn"), mpJoinBtn = document.getElementById("mpJoinBtn");
-  const mpJoinInput = document.getElementById("mpJoinInput"), mpCloseBtn = document.getElementById("mpCloseBtn");
+  const mpBtn = document.getElementById("mpBtn"), mpPanel = document.getElementById("mpPanel"), mpStatusEl = document.getElementById("mpStatus");
+  const mpIdle = document.getElementById("mpIdle"), mpHosting = document.getElementById("mpHosting"), mpJoining = document.getElementById("mpJoining");
+  const mpCreateBtn = document.getElementById("mpCreateBtn"), mpJoinStartBtn = document.getElementById("mpJoinStartBtn"), mpCloseBtn = document.getElementById("mpCloseBtn");
+  const mpOfferOutEl = document.getElementById("mpOfferOut"), mpCopyOfferBtn = document.getElementById("mpCopyOffer");
+  const mpAnswerInEl = document.getElementById("mpAnswerIn"), mpConnectBtn = document.getElementById("mpConnectBtn");
+  const mpOfferInEl = document.getElementById("mpOfferIn"), mpMakeAnswerBtn = document.getElementById("mpMakeAnswerBtn");
+  const mpAnswerOutWrap = document.getElementById("mpAnswerOutWrap"), mpAnswerOutEl = document.getElementById("mpAnswerOut"), mpCopyAnswerBtn = document.getElementById("mpCopyAnswer");
   mpBtn.style.display = "block";
-  let mpPeer = null, mpConn = null, mpLibReady = false;
   const mpSetStatus = (s) => { mpStatusEl.textContent = s; };
-  const mpGenCode = () => { if (opts.has("mpcode")) return opts.get("mpcode"); const c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; for (let i = 0; i < 5; i++) s += c[Math.floor(Math.random() * c.length)]; return s; };
-  const mpBusy = (b) => { mpCreateBtn.disabled = b; mpJoinBtn.disabled = b; };
-  let mpPending = null;   // "create" | "join" | null — queued if the library wasn't ready yet when clicked
-  // load PeerJS lazily, only now that we know #mp was actually requested — a normal game load never fetches this at all.
-  // the buttons stay enabled the whole time (a disabled button swallows .click() entirely, which would eat an early click).
-  mpSetStatus("טוען ספריית רשת...");
-  const mpScript = document.createElement("script");
-  mpScript.src = "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js";
-  mpScript.onload = () => {
-    mpLibReady = true; mpSetStatus("מוכן.");
-    if (mpPending === "create") mpDoCreate(); else if (mpPending === "join") mpDoJoin();
-    mpPending = null;
-  };
-  mpScript.onerror = () => mpSetStatus("לא הצלחתי לטעון את ספריית הרשת — בדקו חיבור לאינטרנט ונסו לרענן");
-  document.head.appendChild(mpScript);
+  const RTC_CFG = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };   // STUN only: to find each player's own reachable address, not a relay for game traffic
+  let mpPC = null, mpDC = null;
   mpBtn.addEventListener("click", () => { mpPanel.style.display = mpPanel.style.display === "block" ? "none" : "block"; });
   mpCloseBtn.addEventListener("click", () => { mpPanel.style.display = "none"; });
+  const mpCopy = (el) => { el.select(); try { navigator.clipboard.writeText(el.value); } catch (e) {} };
+  mpCopyOfferBtn.addEventListener("click", () => mpCopy(mpOfferOutEl));
+  mpCopyAnswerBtn.addEventListener("click", () => mpCopy(mpAnswerOutEl));
+  function mpWaitIce(pc) {   // gather all ICE candidates up front (no trickle), so the whole thing fits in one copy-pasted code
+    return new Promise((resolve) => {
+      if (pc.iceGatheringState === "complete") return resolve();
+      const check = () => { if (pc.iceGatheringState === "complete") { pc.removeEventListener("icegatheringstatechange", check); resolve(); } };
+      pc.addEventListener("icegatheringstatechange", check);
+      setTimeout(resolve, 3000);   // don't wait forever; use whatever candidates were found by then
+    });
+  }
   // stage 1: see each other move. A simple remote-player avatar (reusing the pedestrian meshes/materials,
   // no walk animation yet), position streamed a few times a second over the data channel.
   let mpRemoteMesh = null, mpSendT = null;
@@ -4800,55 +4816,73 @@ if (MP_ON) {
     scene.add(g); mpRemoteMesh = g; return g;
   }
   function mpRemoveRemoteMesh() { if (mpRemoteMesh) { mpRemoteMesh.removeFromParent(); mpRemoteMesh = null; } }
-  function mpWire(conn) {
-    mpConn = conn;
-    conn.on("open", () => {
+  function mpWireDataChannel(dc) {
+    mpDC = dc;
+    dc.onopen = () => {
       mpSetStatus("מחובר! ✅ ממתין למיקום של החבר..."); mpEnsureRemoteMesh();
-      mpSendT = setInterval(() => { if (mpConn && mpConn.open) mpConn.send({ t: "pos", x: P.x, y: P.y, z: P.z, yaw: P.yaw }); }, 80);
-    });
-    conn.on("data", (d) => {
-      if (d.t !== "pos") return;
+      mpSendT = setInterval(() => { if (dc.readyState === "open") dc.send(JSON.stringify({ t: "pos", x: P.x, y: P.y, z: P.z, yaw: P.yaw })); }, 80);
+    };
+    dc.onmessage = (ev) => {
+      let d; try { d = JSON.parse(ev.data); } catch (e) { return; } if (d.t !== "pos") return;
       mpSetStatus("מחובר! ✅ רואים את החבר זז"); const m = mpEnsureRemoteMesh();
       m.position.set(d.x, d.y + 1.27, d.z); m.rotation.y = d.yaw;
-    });
-    conn.on("close", () => { mpSetStatus("החיבור נסגר."); mpConn = null; mpBusy(false); clearInterval(mpSendT); mpRemoveRemoteMesh(); });
-    conn.on("error", (e) => { mpSetStatus("שגיאת חיבור: " + e); clearInterval(mpSendT); mpRemoveRemoteMesh(); });
+    };
+    dc.onclose = () => { mpSetStatus("החיבור נסגר."); clearInterval(mpSendT); mpRemoveRemoteMesh(); };
   }
-  let mpRetries = 0;
-  function mpRetryOrFail(e, retryFn) {
-    if (mpPeer) { try { mpPeer.destroy(); } catch (err) {} }
-    if (mpRetries < 2) { mpRetries++; mpSetStatus(`שגיאה (${e.type}) — מנסה שוב... (${mpRetries}/2)`); setTimeout(retryFn, 1500); }
-    else { mpRetries = 0; mpSetStatus(`שגיאה (${e.type}) — השרת הציבורי של PeerJS לא יציב כרגע, נסו שוב בעוד דקה`); mpBusy(false); }
+  async function mpDoCreate() {
+    mpSetStatus("יוצר הצעת חיבור...");
+    mpPC = new RTCPeerConnection(RTC_CFG);
+    mpWireDataChannel(mpPC.createDataChannel("game"));
+    const offer = await mpPC.createOffer(); await mpPC.setLocalDescription(offer);
+    await mpWaitIce(mpPC);
+    mpOfferOutEl.value = btoa(JSON.stringify(mpPC.localDescription));
+    mpIdle.style.display = "none"; mpHosting.style.display = "block";
+    mpSetStatus("שלחו את הקוד לחבר, והדביקו כאן את התשובה שלו.");
   }
-  function mpDoCreate() {
-    mpSetStatus(mpRetries ? `יוצר חדר... (ניסיון ${mpRetries + 1})` : "יוצר חדר..."); mpBusy(true);
-    const code = mpGenCode();
-    mpPeer = new Peer("ip-" + code);
-    mpPeer.on("open", () => { mpRetries = 0; mpIdle.style.display = "none"; mpHosting.style.display = "block"; mpCodeEl.textContent = code; mpSetStatus("ממתין לחבר..."); });
-    mpPeer.on("connection", (conn) => { mpSetStatus("חבר מתחבר..."); mpWire(conn); });
-    mpPeer.on("error", (e) => mpRetryOrFail(e, mpDoCreate));
-  }
-  function mpDoJoin() {
-    const code = mpJoinInput.value.trim().toUpperCase(); if (!code) { mpBusy(false); return; }
-    mpSetStatus(mpRetries ? `מתחבר... (ניסיון ${mpRetries + 1})` : "מתחבר..."); mpBusy(true);
-    mpPeer = new Peer();
-    mpPeer.on("open", () => { mpRetries = 0; mpWire(mpPeer.connect("ip-" + code)); });
-    mpPeer.on("error", (e) => mpRetryOrFail(e, mpDoJoin));
-  }
-  mpCreateBtn.addEventListener("click", () => { if (!mpLibReady) { mpPending = "create"; mpSetStatus("טוען ספרייה, יתחיל אוטומטית..."); return; } mpDoCreate(); });
-  mpJoinBtn.addEventListener("click", () => { if (!mpLibReady) { mpPending = "join"; mpSetStatus("טוען ספרייה, יתחבר אוטומטית..."); return; } mpDoJoin(); });
-  if (opts.has("mptest")) {   // test hook: drive the real buttons programmatically (host, with #mpcode= to fix the room code, or join:<code>)
-    const mode = opts.get("mptest");
-    setInterval(() => {
-      if (mode === "host") document.body.dataset.mp = `mode=host,code=${mpCodeEl.textContent},status=${mpStatusEl.textContent}`;
-      else document.body.dataset.mp = `mode=join,status=${mpStatusEl.textContent}`;
-    }, 300);
-    setTimeout(() => {
-      if (mode === "host") mpCreateBtn.click();
-      else if (mode.startsWith("join:")) { mpJoinInput.value = mode.slice(5); mpJoinBtn.click(); }
-      else if (mode === "show") mpBtn.click();
+  mpCreateBtn.addEventListener("click", () => mpDoCreate().catch((e) => mpSetStatus("שגיאה: " + e)));
+  mpConnectBtn.addEventListener("click", async () => {
+    try { await mpPC.setRemoteDescription(JSON.parse(atob(mpAnswerInEl.value.trim()))); mpSetStatus("מתחבר..."); }
+    catch (e) { mpSetStatus("הקוד לא תקין — בדקו שהעתקתם את כל הטקסט"); }
+  });
+  mpJoinStartBtn.addEventListener("click", () => { mpIdle.style.display = "none"; mpJoining.style.display = "block"; });
+  mpMakeAnswerBtn.addEventListener("click", async () => {
+    try {
+      const offer = JSON.parse(atob(mpOfferInEl.value.trim()));
+      mpPC = new RTCPeerConnection(RTC_CFG);
+      mpPC.ondatachannel = (ev) => mpWireDataChannel(ev.channel);
+      await mpPC.setRemoteDescription(offer);
+      const answer = await mpPC.createAnswer(); await mpPC.setLocalDescription(answer);
+      await mpWaitIce(mpPC);
+      mpAnswerOutEl.value = btoa(JSON.stringify(mpPC.localDescription));
+      mpAnswerOutWrap.style.display = "block";
+      mpSetStatus("שלחו את זה בחזרה לחבר — תתחברו אוטומטית ברגע שהוא יכניס את זה אצלו.");
+    } catch (e) { mpSetStatus("הקוד לא תקין — בדקו שהעתקתם את כל הטקסט"); }
+  });
+  if (opts.has("mptest") && opts.get("mptest") === "selftest") {   // test hook: a second, independent RTCPeerConnection plays "the friend" in the same page
+    document.body.dataset.mp = "step=start";
+    setTimeout(async () => {
+      try {
+        await mpDoCreate();
+        document.body.dataset.mp = "step=offerMade,len=" + mpOfferOutEl.value.length;
+        const friendPC = new RTCPeerConnection(RTC_CFG);
+        let friendDC = null, friendGot = "";
+        friendPC.ondatachannel = (ev) => { friendDC = ev.channel; friendDC.onmessage = (m) => { friendGot = m.data; }; };
+        await friendPC.setRemoteDescription(JSON.parse(atob(mpOfferOutEl.value)));
+        document.body.dataset.mp = "step=friendSetRemote";
+        const answer = await friendPC.createAnswer(); await friendPC.setLocalDescription(answer);
+        document.body.dataset.mp = "step=friendAnswered,gathering=" + friendPC.iceGatheringState;
+        await mpWaitIce(friendPC);
+        document.body.dataset.mp = "step=friendIceDone";
+        mpAnswerInEl.value = btoa(JSON.stringify(friendPC.localDescription));
+        mpConnectBtn.click();
+        document.body.dataset.mp = "step=hostConnecting";
+        setInterval(() => {
+          document.body.dataset.mp = `hostStatus=${mpStatusEl.textContent},hostPC=${mpPC.connectionState},friendPC=${friendPC.connectionState},friendDCState=${friendDC ? friendDC.readyState : "none"},friendGot=${friendGot}`;
+        }, 400);
+      } catch (e) { document.body.dataset.mp = "EXCEPTION=" + e; }
     }, 50);
   }
+  if (opts.has("mptest") && opts.get("mptest") === "show") mpBtn.click();
 }
 </script>
 </body>
