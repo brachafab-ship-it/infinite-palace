@@ -4814,20 +4814,26 @@ if (MP_ON) {
     conn.on("close", () => { mpSetStatus("החיבור נסגר."); mpConn = null; mpBusy(false); clearInterval(mpSendT); mpRemoveRemoteMesh(); });
     conn.on("error", (e) => { mpSetStatus("שגיאת חיבור: " + e); clearInterval(mpSendT); mpRemoveRemoteMesh(); });
   }
+  let mpRetries = 0;
+  function mpRetryOrFail(e, retryFn) {
+    if (mpPeer) { try { mpPeer.destroy(); } catch (err) {} }
+    if (mpRetries < 2) { mpRetries++; mpSetStatus(`שגיאה (${e.type}) — מנסה שוב... (${mpRetries}/2)`); setTimeout(retryFn, 1500); }
+    else { mpRetries = 0; mpSetStatus(`שגיאה (${e.type}) — השרת הציבורי של PeerJS לא יציב כרגע, נסו שוב בעוד דקה`); mpBusy(false); }
+  }
   function mpDoCreate() {
-    mpSetStatus("יוצר חדר..."); mpBusy(true);
+    mpSetStatus(mpRetries ? `יוצר חדר... (ניסיון ${mpRetries + 1})` : "יוצר חדר..."); mpBusy(true);
     const code = mpGenCode();
     mpPeer = new Peer("ip-" + code);
-    mpPeer.on("open", () => { mpIdle.style.display = "none"; mpHosting.style.display = "block"; mpCodeEl.textContent = code; mpSetStatus("ממתין לחבר..."); });
+    mpPeer.on("open", () => { mpRetries = 0; mpIdle.style.display = "none"; mpHosting.style.display = "block"; mpCodeEl.textContent = code; mpSetStatus("ממתין לחבר..."); });
     mpPeer.on("connection", (conn) => { mpSetStatus("חבר מתחבר..."); mpWire(conn); });
-    mpPeer.on("error", (e) => { mpSetStatus("שגיאה (" + e.type + ") — נסו שוב"); mpBusy(false); });
+    mpPeer.on("error", (e) => mpRetryOrFail(e, mpDoCreate));
   }
   function mpDoJoin() {
     const code = mpJoinInput.value.trim().toUpperCase(); if (!code) { mpBusy(false); return; }
-    mpSetStatus("מתחבר..."); mpBusy(true);
+    mpSetStatus(mpRetries ? `מתחבר... (ניסיון ${mpRetries + 1})` : "מתחבר..."); mpBusy(true);
     mpPeer = new Peer();
-    mpPeer.on("open", () => mpWire(mpPeer.connect("ip-" + code)));
-    mpPeer.on("error", (e) => { mpSetStatus("שגיאה (" + e.type + ") — בדקו את הקוד"); mpBusy(false); });
+    mpPeer.on("open", () => { mpRetries = 0; mpWire(mpPeer.connect("ip-" + code)); });
+    mpPeer.on("error", (e) => mpRetryOrFail(e, mpDoJoin));
   }
   mpCreateBtn.addEventListener("click", () => { if (!mpLibReady) { mpPending = "create"; mpSetStatus("טוען ספרייה, יתחיל אוטומטית..."); return; } mpDoCreate(); });
   mpJoinBtn.addEventListener("click", () => { if (!mpLibReady) { mpPending = "join"; mpSetStatus("טוען ספרייה, יתחבר אוטומטית..."); return; } mpDoJoin(); });
