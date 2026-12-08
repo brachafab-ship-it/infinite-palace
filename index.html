@@ -20,6 +20,11 @@
            background: radial-gradient(#3a2410ee, #0c0603f5); color: #ffd77a; z-index: 5; cursor: pointer; text-align: center; }
   #start h2 { font-size: 46px; margin: 0 0 10px; letter-spacing: 2px; }
   #start p { color: #f3e6c4; font-size: 18px; margin: 4px; }
+  #startBtns { display: none; gap: 14px; margin-top: 14px; }
+  #startBtns button { font: bold 16px Arial; padding: 10px 24px; border-radius: 10px; border: 1px solid #a8843f; cursor: pointer;
+    background: rgba(255,215,122,.15); color: #ffd77a; }
+  #startBtns button:hover { background: rgba(255,215,122,.3); }
+  #recordsMsg { color: #c9ae7a; font-size: 13px; margin-top: 8px; }
   #cross { position: fixed; left: 50%; top: 50%; width: 0; height: 0; z-index: 2; pointer-events: none; }
   #cross i { position: absolute; background: rgba(255,245,215,.9); box-shadow: 0 0 2px #000; }
   #ammo { position: fixed; bottom: 16px; right: 18px; z-index: 2; color: #f3e6c4; text-align: left; direction: ltr;
@@ -44,6 +49,41 @@
   #carHud { position: fixed; bottom: 104px; left: 50%; transform: translateX(-50%); z-index: 2; color: #ffe2a0; font-size: 18px; opacity: 0;
     background: rgba(10,8,6,.6); padding: 5px 14px; border-radius: 8px; transition: opacity .2s; white-space: nowrap; pointer-events: none; }
   body.driving #ammo, body.driving #c1, body.driving #c2, body.driving #c3, body.driving #c4, body.driving #scope { display: none; }
+  #money { position: fixed; top: 12px; left: 12px; z-index: 2; color: #ffd77a; font-size: 18px; font-weight: bold;
+    background: rgba(25,14,6,.72); border: 1px solid #a8843f; border-radius: 10px; padding: 6px 14px; text-shadow: 0 0 3px #000; }
+  #abilityHud { position: fixed; top: 60px; left: 12px; z-index: 2; color: #9affc0; font-size: 14px; font-weight: bold; opacity: 0;
+    background: rgba(0,30,10,.5); padding: 4px 12px; border-radius: 8px; transition: opacity .2s; }
+  #shopHud { position: fixed; bottom: 140px; left: 50%; transform: translateX(-50%); z-index: 2; color: #ffe2a0; font-size: 16px; opacity: 0;
+    background: rgba(10,8,6,.6); padding: 5px 14px; border-radius: 8px; transition: opacity .2s; white-space: nowrap; pointer-events: none; }
+  #shopPanel { position: fixed; inset: 0; z-index: 6; display: none; align-items: center; justify-content: center; background: rgba(5,3,1,.75); }
+  #shopBox { width: min(480px, 92vw); max-height: 82vh; background: rgba(20,12,6,.97); border: 2px solid #a8843f; border-radius: 12px;
+    color: #f3e6c4; display: flex; flex-direction: column; overflow: hidden; }
+  #shopHead { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; font-size: 20px; font-weight: bold;
+    color: #ffd77a; border-bottom: 1px solid #a8843f; }
+  #shopClose { background: rgba(255,80,60,.25); border: 1px solid #ff6a4a; color: #ffd0c4; border-radius: 6px; font-size: 16px; width: 32px; height: 32px; cursor: pointer; }
+  #shopList { overflow-y: auto; padding: 4px 16px 16px; }
+  .shopSec { color: #ffd77a; font-weight: bold; margin: 12px 0 4px; border-bottom: 1px solid rgba(168,132,63,.4); padding-bottom: 3px; }
+  .shopRow { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; font-size: 14px; gap: 10px; }
+  .shopRow button { background: rgba(255,215,122,.18); border: 1px solid #a8843f; color: #ffd77a; border-radius: 6px; padding: 5px 12px;
+    font-size: 13px; cursor: pointer; white-space: nowrap; min-width: 64px; }
+  .shopRow button:disabled { opacity: .4; cursor: default; }
+  body.mobile #money { top: 130px; left: calc(8px + env(safe-area-inset-left)); font-size: 13px; padding: 3px 10px; }
+  body.mobile #abilityHud { top: 160px; left: calc(8px + env(safe-area-inset-left)); font-size: 11px; }
+  body.mobile #shopHud { bottom: 56px; font-size: 13px; }
+  body.mobile #shopBox { width: 94vw; max-height: 86vh; }
+  body.mobile .shopRow { font-size: 12px; }
+  #liftPanel { position: fixed; inset: 0; z-index: 6; display: none; align-items: center; justify-content: center; background: rgba(5,3,1,.75); }
+  #liftBox { width: min(300px, 90vw); background: rgba(20,12,6,.97); border: 2px solid #a8843f; border-radius: 12px; color: #f3e6c4; padding: 16px; text-align: center; }
+  #liftHead { font-size: 20px; font-weight: bold; color: #ffd77a; margin-bottom: 10px; }
+  #liftDisplay { font-size: 36px; font-weight: bold; color: #fff; background: rgba(0,0,0,.4); border-radius: 8px; padding: 6px; margin-bottom: 8px; letter-spacing: 3px; }
+  #liftMsg { color: #ff8a6a; font-size: 13px; min-height: 18px; margin-bottom: 8px; }
+  #liftPad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  #liftPad button { font: bold 18px Arial; padding: 12px 0; border-radius: 8px; border: 1px solid #a8843f; cursor: pointer;
+    background: rgba(255,215,122,.15); color: #ffd77a; }
+  #liftPad button:hover { background: rgba(255,215,122,.3); }
+  #liftGo { background: rgba(120,220,140,.2) !important; color: #9affc0 !important; font-size: 14px !important; }
+  #liftClear { font-size: 13px !important; }
+  #liftHint { color: #c9ae7a; font-size: 11px; margin-top: 10px; }
   #carHud b { font-size: 24px; color: #fff; }
   #hide { position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%); z-index: 2; color: #9affc0; font-size: 18px; font-weight: bold;
           background: rgba(0,30,10,.55); padding: 4px 14px; border-radius: 8px; opacity: 0; transition: opacity .3s; pointer-events: none; }
@@ -77,8 +117,10 @@
   #tbReload { right: calc(124px + env(safe-area-inset-right)); bottom: 92px; }
   #tbWeapon { right: calc(92px + env(safe-area-inset-right)); bottom: 168px; }
   #tbCar { right: calc(200px + env(safe-area-inset-right)); bottom: 16px; }
+  #tbShop { right: calc(200px + env(safe-area-inset-right)); bottom: 82px; }
   #tbMap { left: 132px; top: 8px; } #tbLight { left: 182px; top: 8px; } #tbDay { left: 232px; top: 8px; } #tbAuto { left: 282px; top: 8px; } #tbHelp { left: 332px; top: 8px; } #tbStick { left: 382px; top: 8px; } #tbAssist { left: 432px; top: 8px; }
-  body.driving #tbFire, body.driving #tbJump, body.driving #tbAim, body.driving #tbReload, body.driving #tbWeapon { display: none; }
+  #tbSlow { left: 482px; top: 8px; } #tbInvis { left: 532px; top: 8px; } #tbShield { left: 582px; top: 8px; }
+  body.driving #tbFire, body.driving #tbJump, body.driving #tbAim, body.driving #tbReload, body.driving #tbWeapon, body.driving #tbShop { display: none; }
   body.driving #tbBrake { display: flex !important; }
   #stick { position: absolute; left: calc(36px + env(safe-area-inset-left)); bottom: 34px; width: 130px; height: 130px; border-radius: 50%;
     border: 2px solid rgba(255,215,122,.5); background: rgba(25,14,6,.28); opacity: .5; pointer-events: none; }
@@ -112,7 +154,10 @@
 </script>
 </head>
 <body>
-<div id="start"><h2>הארמון האינסופי</h2><p id="startMsg">בונה את הארמון...</p></div>
+<div id="start"><h2>הארמון האינסופי</h2><p id="startMsg">בונה את הארמון...</p>
+<div id="startBtns"><button id="newGameBtn">🆕 משחק חדש</button><button id="continueBtn">▶ המשך משחק</button></div>
+<p id="recordsMsg"></p>
+</div>
 <div id="hud">
   <h1>הארמון האינסופי</h1>
   <div class="mob"><b>מגע:</b> אגודל שמאל = ג'ויסטיק: קדימה/אחורה = הליכה, ימינה/שמאלה = להסתובב (דחיפה עד הסוף = ריצה) · גרירה בצד ימין = הסתכלות וכיוון מדויק ·
@@ -131,6 +176,7 @@
   <b>קפיצה:</b> <span class="k">.</span> (נקודה) = קפיצה; פעמיים מהר = קפיצה גבוהה יותר. קופצים מעל ועל דברים נמוכים (ספסלים, סלעים, עציצים, מכוניות); נפילה מגובה של יותר מ־3.5 מ' (למשל קפיצה מגג) מורידה חיים לפי הגובה<br>
   <b>קומה 3 — הערבה הפראית:</b> אין החלמה אוטומטית! יורים בחיות בר ואוספים את הלב שהן משאירות = חיים. לכל חיה דרגת קושי ★–★★★★★ (מופיעה כשמכוונים אליה): ככל שקשה יותר לצוד אותה — היא חשדנית, בורחת מהר ורחוק, חזקה או קופצת בין העצים — הלב שלה נותן יותר חיים. חזיר בר וטפיר ★, זברה ★★, צבי וג'ירפה ★★★, קרנף וקוף ★★★★, פיל ★★★★★. טורפים (עיניים זוהרות): צבוע, נמר, תנין (בבריכות), אריה — איטיים וחלשים, אבל יכולים להרוג<br>
   <b>רכב:</b> ליד מכונית (חונה או נוסעת) <span class="k">C</span> = כניסה/יציאה; חצים נוהגים, <span class="k">Shift</span> טורבו, <span class="k">Space</span> בלם; דורסים זומבים במהירות, עמודים ועצים עפים; מספיק כדורים במכונית — היא מתפוצצת<br>
+  <b>כסף וחנות:</b> הריגת זומבים ובוסים נותנת 💰 כסף. בחנות שבעיר (קומה 1) <span class="k">T</span> = כניסה/יציאה לקניית נשקים, תחמושת, חיים, שריון, שדרוגים קבועים ויכולות. <span class="k">Z</span> האטת זמן &nbsp; <span class="k">X</span> היעלמות &nbsp; <span class="k">V</span> מגן אנרגיה (לפי מטענים שנקנו)<br>
   <b>דלתות מוחצות:</b> נורה אדומה מהבהבת = עומדת להיסגר!<br>
   <span class="k">L</span> פנס &nbsp; <span class="k">N</span> יום/לילה &nbsp; <b>זומבים:</b> ירייה בראש הורגת מיד
   <div id="stats"></div>
@@ -139,7 +185,16 @@
 <div id="obj"></div><div id="boss"><span id="bossName"></span><div id="bossOuter"><div id="bossBar"></div></div></div><div id="banner"><b></b><span></span></div><div id="fade"></div>
 <div id="hurt"></div><div id="hitm">✕</div>
 <div id="hp"><span id="hpText">בריאות 100</span><div id="hpOuter"><div id="hpBar"></div></div></div>
-<div id="ammo"><b id="ammoN">30</b> <span id="ammoMax">/ 30</span><small id="ammoMode">אוטומטי</small><small id="ammoInv"></small></div><div id="pickMsg"></div><div id="carHud"></div><div id="hide">🫥 במחבוא — הזומבים לא רואים אותך</div><div id="scope"></div>
+<div id="ammo"><b id="ammoN">30</b> <span id="ammoMax">/ 30</span><small id="ammoMode">אוטומטי</small><small id="ammoInv"></small></div><div id="pickMsg"></div><div id="carHud"></div><div id="shopHud"></div><div id="hide">🫥 במחבוא — הזומבים לא רואים אותך</div><div id="scope"></div>
+<div id="money">💰 0</div><div id="abilityHud"></div>
+<div id="shopPanel"><div id="shopBox"><div id="shopHead">🛒 חנות &nbsp;<span id="shopMoney">0</span> 💰<button id="shopClose">✕</button></div><div id="shopList"></div></div></div>
+<div id="liftPanel"><div id="liftBox"><div id="liftHead">🛗 בחירת קומה</div><div id="liftDisplay">_</div><div id="liftMsg"></div>
+<div id="liftPad">
+  <button data-d="1">1</button><button data-d="2">2</button><button data-d="3">3</button>
+  <button data-d="4">4</button><button data-d="5">5</button><button data-d="6">6</button>
+  <button data-d="7">7</button><button data-d="8">8</button><button data-d="9">9</button>
+  <button id="liftClear">נקה</button><button data-d="0">0</button><button id="liftGo">לך ▶</button>
+</div><div id="liftHint">הקלידו קומה ו-Enter, או Delete לסגירה</div></div></div>
 <canvas id="map" width="220" height="220"></canvas>
 <div id="touchUI">
   <div id="stick"><div id="knob"></div><small id="stickTip">הליכה וסיבוב (עד הסוף = ריצה)</small></div>
@@ -147,8 +202,10 @@
   <div class="tb" id="tbJump"><span>⤊</span>קפיצה</div><div class="tb" id="tbAim"><span>🎯</span>כיוון</div>
   <div class="tb" id="tbReload"><span>⟳</span>טעינה</div><div class="tb" id="tbWeapon"><span>🔄</span>נשק</div>
   <div class="tb" id="tbCar"><span>🚗</span>רכב</div>
+  <div class="tb" id="tbShop"><span>🛒</span>חנות</div>
   <div class="tb sm" id="tbMap"><span>🗺</span>מפה</div><div class="tb sm" id="tbLight"><span>🔦</span>פנס</div>
   <div class="tb sm" id="tbDay"><span>🌓</span>יום/לילה</div><div class="tb sm" id="tbAuto"><span>∞</span>צרור</div><div class="tb sm" id="tbHelp"><span>?</span>עזרה</div><div class="tb sm" id="tbStick"><span>↻</span>ג'ויסטיק</div><div class="tb sm" id="tbAssist"><span>🧲</span>סיוע כיוון</div>
+  <div class="tb sm" id="tbSlow"><span>⏱</span>האטה</div><div class="tb sm" id="tbInvis"><span>👻</span>היעלמות</div><div class="tb sm" id="tbShield"><span>🛡</span>מגן</div>
 </div>
 <div id="rotate"><b>📱↻</b>סובבו את הטלפון לרוחב</div>
 <script type="module">
@@ -525,6 +582,12 @@ Object.assign(M, {
 const TOWERM = [["#1c2228", "#24364a", 0.32], ["#3a3632", "#2a3a4a", 0.22], ["#12161c", "#1a2a3c", 0.4]].map(([f, g2, l]) => {
   const t = towerTex(f, g2, l); return std({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.55, roughness: 0.25, metalness: 0.5 }); });
 const CARM = [0x8a1a1a, 0x1a3a6a, 0xd8d8d0, 0x1a1a1a, 0x5a6a3a, 0xc8a020].map((c) => std({ color: c, metalness: 0.65, roughness: 0.3 }));
+const BIKEM = [0x1a1a1a, 0x8a1a1a, 0x1a3a6a, 0xd8d8d0, 0x2a7a3a].map((c) => std({ color: c, metalness: 0.5, roughness: 0.35 }));
+// weighted vehicle-kind tables: traffic driving the streets vs. ones parked at the curb; both lean heavily toward ordinary cars
+const TRAFFIC_KINDS = [["car", 10], ["moto", 3], ["scoot", 2], ["truck", 2], ["bus", 1], ["ambulance", 1]];
+const PARK_KINDS = [["car", 14], ["moto", 4], ["scoot", 3], ["truck", 2], ["ambulance", 1], ["bus", 1]];
+function pickWeighted(table, R) { let tot = 0; for (const [, w] of table) tot += w; let r = R() * tot; for (const [k, w] of table) { if (r < w) return k; r -= w; } return table[0][0]; }
+function matForKind(kind, R) { return kind === "ambulance" ? M.white : (VKIND[kind].bike ? BIKEM[Math.floor(R() * BIKEM.length)] : CARM[Math.floor(R() * CARM.length)]); }
 const SHOPSIGN = [["מכולת", "#1a5a2a", "#ffffff"], ["פיצה", "#b01818", "#ffd040"], ["מספרה", "#1d3f7a", "#ffffff"], ["קפה", "#3a2414", "#ffd890"], ["בית מרקחת", "#127a3a", "#ffffff"]]
   .map(([t, bg, fg]) => { const tx = signTex(t, bg, fg); return std({ map: tx, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: 0.9 }); });
 const GOODS = [0xc83a2a, 0x2a6ac8, 0xe0c040, 0x3a9a4a, 0xe8e8e0].map((c) => std({ color: c, roughness: 0.7 }));
@@ -645,6 +708,12 @@ function statue(x, z, rot = 0) {
   cyl(M.marble, 0.28, 0.42, 1.5, x, 2.05, z); sphere(M.marble, 0.42, x, 2.9, z, 1.1, 0.8, 0.7);
   sphere(M.marble, 0.22, x, 3.35, z); cyl(M.marble, 0.09, 0.09, 1.1, x + 0.45 * Math.cos(rot), 2.6, z + 0.45 * Math.sin(rot), 8);
   collider(x - 0.7, x + 0.7, z - 0.7, z + 0.7);
+}
+function officeWorker(x, z, shirtMat, rot = 0) {   // a resident/office worker left standing in a building: decoration, not an NPC
+  cyl(M.dark, 0.16, 0.19, 0.9, x, 0.45, z, 10); cyl(shirtMat, 0.17, 0.17, 0.52, x, 1.16, z, 10);
+  sphere(M.terra, 0.13, x, 1.55, z); box(shirtMat, 0.07, 0.4, 0.09, x + 0.22 * Math.cos(rot), 1.1, z + 0.22 * Math.sin(rot), 1);
+  box(shirtMat, 0.07, 0.4, 0.09, x - 0.22 * Math.cos(rot), 1.1, z - 0.22 * Math.sin(rot), 1);
+  collider(x - 0.2, x + 0.2, z - 0.2, z + 0.2, 0, 1.6);
 }
 function bust(x, z) {
   cyl(M.dark, 0.32, 0.38, 1.2, x, 0.6, z); sphere(M.marble, 0.3, x, 1.45, z, 1.2, 0.7, 0.8); sphere(M.marble, 0.18, x, 1.78, z);
@@ -778,7 +847,7 @@ function cityHouse(F, pal, X, Z) {
   F.path([[-4.2, 2.4, 0], [-4.2, 3.65, 0], [1.3, 3.65, 3], [1.0, 2.3, 3]], 0, 3, b);
   F.path([[-2.9, 2.45, 3], [-4.2, 2.45, 3], [-4.2, -2.9, 6]], 3, 6, null);
 }
-function cityShop(F, pal, X, Z, R) {
+function cityShop(F, pal, X, Z, R, cellK) {
   const Wm = PM[pal].wall, A = 5, D = 4, t = 0.25, H = 4.2;
   F.slab(M.lobby, -A + t, A - t, -D + t, D - t, 0.05, 2);
   F.solid(Wm, -A, A, D - t, D, 0, H); F.solid(Wm, -A, -A + t, -D, D, 0, H); F.solid(Wm, A - t, A, -D, D, 0, H);
@@ -799,6 +868,7 @@ function cityShop(F, pal, X, Z, R) {
     for (const y of [0.5, 1.0, 1.5]) for (let v = -1.4; v < 2.1; v += 0.5) F.box(GOODS[Math.floor(R() * GOODS.length)], u - 0.25, u + 0.25, v, v + 0.35, y, y + 0.3, 1); }
   F.solid(M.wood2, 2.2, 4.6, -2.4, -1.8, 0, 1.05); F.box(M.dark, 3.3, 3.7, -2.3, -2.0, 1.05, 1.35, 1);
   F.hide(2.3, A - t, -1.75, -0.9, 0);
+  { const [sx, sz] = F.W(3.4, -1.3); shops.push({ x: sx, z: sz, cellK }); }
   F.solid(Wm, 1.6, A - t, 2.55, 2.65, 0, H); F.solid(Wm, 0.45, 0.55, 2.55, D - t, 0, H);
   for (let i = 0; i < 4; i++) F.box(M.wood2, 2 + i * 0.7, 2.6 + i * 0.7, 3.0, 3.6, 0, 0.6 + (i % 2) * 0.4, 1);
   F.hide(0.6, A - t, 2.7, D - t, 0);
@@ -831,6 +901,22 @@ function cityTower(F, pal, X, Z, R) {
   const [lx, lz] = F.W(0, -2), [mx, mz] = F.W(0, 3.5); B.lights.push(new THREE.Vector3(lx, 6.5, lz), new THREE.Vector3(mx, 7, mz));
   const b = F.bldg(-A, A, -A, A, [0, -4.6], [0, -7.4]);
   F.path([[-3.9, -2.65, 0], [-5.2, -2.65, 0], [-5.2, 2.6, 4], [-3, 3, 4]], 0, 4, b);
+  // real office floors above the mezzanine, up the same stairwell, all the way to the top: a lived-in building, not just a hollow facade
+  const FLOORS = [4]; { let y = 4; while (y + 7.5 < H) { y += 6.8 + R() * 2.5; FLOORS.push(Math.min(y, H - 4)); } }   // real floors all the way to the top, however tall the tower is
+  for (let fi = 1; fi < FLOORS.length; fi++) {
+    const y0 = FLOORS[fi - 1], y1 = FLOORS[fi];
+    F.stairs(M.lobby, "v", -3, 2, -A + t, -4.6, y0, y1);
+    F.path([[-3.9, -2.65, y0], [-5.2, -2.65, y0], [-5.2, 2.6, y1], [-3, 3, y1]], y0, y1, b);
+    // floor everywhere except the stairwell shaft itself (open from the floor below, closed again by the next flight up)
+    F.slab(M.lobby, -4.6, A - t, -A + t, A - t, y1, 2);
+    F.slab(M.lobby, -A + t, -4.6, -A + t, -3, y1, 2); F.slab(M.lobby, -A + t, -4.6, 2, A - t, y1, 2);
+    for (const [u0, u1, v0, v1] of [[-A, A, A - t, A], [-A, A, -A, -A + t], [-A, -A + t, -A + t, A - t], [A - t, A, -A + t, A - t]]) F.solid(M.glass, u0, u1, v0, v1, y1, y1 + 3.1);
+    F.box(M.glow, -A + 0.1, A - 0.1, -A + t + 0.02, -A + t + 0.09, y1 + 2.9, y1 + 2.98, 1);
+    F.box(M.glow, -A + t + 0.02, -A + t + 0.09, -A + 0.1, A - 0.1, y1 + 2.9, y1 + 2.98, 1);
+    const desks = fi === 1 ? [[-2.6, -1.3, M.steel], [1.3, -1.6, M.fabric2], [-0.4, 1.8, M.fabric]] : [[-2, -1.8, M.red], [2, -1.6, M.steel]];
+    for (const [u, v, dm] of desks) { F.solid(M.wood2, u - 0.75, u + 0.75, v - 0.42, v + 0.42, y1, y1 + 0.74); const [wx, wz] = F.W(u, v - 0.6); officeWorker(wx, wz, dm, F.r * Math.PI / 2); }
+    const [lx2, lz2] = F.W(0, 0); B.lights.push(new THREE.Vector3(lx2, y1 + 2.6, lz2));
+  }
 }
 function cityPark(F, X, Z, R, PR) {
   F.box(M.grass, -7.8, 7.8, -7.8, 7.8, 0, 0.045, 2);
@@ -860,11 +946,11 @@ function buildCityCell(cx, cz, X, Z, info, R) {
   let pn = 0; const PR = (x, z, r, fn) => makeProp(`${LEVEL}:${cx},${cz}:${pn++}`, key(cx, cz), x, z, r, fn);
   PR(X + 8.3, Z + 8.3, 0.3, () => streetLamp(X + 8.3, Z + 8.3)); PR(X - 8.3, Z - 8.3, 0.3, () => streetLamp(X - 8.3, Z - 8.3));
   const t = info.type; if (t === "lift") return;
-  for (let i = 0; i < 2; i++) if (R() < 0.6) {   // parked cars along the streets
-    const side = Math.floor(R() * 4), along = (R() - 0.5) * 12, m = CARM[Math.floor(R() * CARM.length)];
+  for (let i = 0; i < 2; i++) if (R() < 0.6) {   // parked vehicles along the streets: cars mostly, but also bikes, a truck, a bus, an ambulance
+    const side = Math.floor(R() * 4), along = (R() - 0.5) * 12, kind = pickWeighted(PARK_KINDS, R), m = matForKind(kind, R);
     const id = `${LEVEL}:${cx},${cz},${i}`, ck = key(cx, cz), flip = (cx * 7 + cz * 3 + i) & 1 ? Math.PI : 0;
-    if (side === 0) makeVehicle(id, ck, X + along, Z - 9.0, Math.PI / 2 + flip, m); else if (side === 1) makeVehicle(id, ck, X + along, Z + 9.0, Math.PI / 2 + flip, m);
-    else if (side === 2) makeVehicle(id, ck, X - 9.0, Z + along, flip, m); else makeVehicle(id, ck, X + 9.0, Z + along, flip, m);
+    if (side === 0) makeVehicle(id, ck, X + along, Z - 9.0, Math.PI / 2 + flip, m, kind); else if (side === 1) makeVehicle(id, ck, X + along, Z + 9.0, Math.PI / 2 + flip, m, kind);
+    else if (side === 2) makeVehicle(id, ck, X - 9.0, Z + along, flip, m, kind); else makeVehicle(id, ck, X + 9.0, Z + along, flip, m, kind);
   }
   const F = frameOf(X, Z, Math.floor(R() * 4));
   if (t === "square") {
@@ -872,7 +958,7 @@ function buildCityCell(cx, cz, X, Z, info, R) {
     for (const [a, b] of [[-5.5, 0], [5.5, 0], [0, 5.5]]) PR(X + a, Z + b, 0.9, () => bench(X + a, Z + b, a === 0));
     for (const [a, b] of [[-6, -6], [6, 6], [-6, 6], [6, -6]]) PR(X + a, Z + b, 0.9, () => { box(M.stone, 1.6, 0.5, 1.6, X + a, 0.25, Z + b, 1); sphere(M.leaf, 0.7, X + a, 0.9, Z + b); collider(X + a - 0.8, X + a + 0.8, Z + b - 0.8, Z + b + 0.8, 0, 0.55); });
   } else if (t === "house") cityHouse(F, info.pal, X, Z);
-  else if (t === "shop") cityShop(F, info.pal, X, Z, R);
+  else if (t === "shop") cityShop(F, info.pal, X, Z, R, key(cx, cz));
   else if (t === "tower") cityTower(F, info.pal, X, Z, R);
   else cityPark(F, X, Z, R, PR);
 }
@@ -1499,7 +1585,7 @@ const cross = ["c1", "c2", "c3", "c4"].map((id) => document.getElementById(id));
 function updateWeapon(dt, now) {
   // trigger
   if (W.keyFire && now - W.keyT > 1200) { W.keyFire = false; setTrigger(); }
-  if (W.trigger && started && !G.car) {
+  if (W.trigger && started && !G.car && !G.shopOpen && !G.liftPanelOpen) {
     if (W.auto) { if (now - W.last >= (W.mode !== "m16" ? SPECIAL[W.mode].rate : 75)) { W.last = now; fire(); } }
     else if (W.semiReady) { W.semiReady = false; W.last = now; fire(); }
   }
@@ -1575,7 +1661,7 @@ function refreshCells(pcx, pcz, sync) {
 }
 
 // ---------------------------------------------------------------- player
-const P = { x: 0, z: -9, yaw: Math.PI, pitch: 0, y: 0, vy: 0 };
+const P = { x: 0, z: -9, yaw: Math.PI, pitch: 0, y: 0, vy: 0, iceT: 0 };
 const opts = new URLSearchParams(location.hash.slice(1));
 for (const k of ["x", "z", "yaw", "pitch"]) if (opts.has(k)) P[k] = parseFloat(opts.get(k));
 const cellOf = (v) => Math.round(v / CELL);
@@ -1612,9 +1698,9 @@ function ceilingAt(x, z, y) {   // lowest thing overhead (an upper floor, a stai
 }
 let jumpT = -1e9, jumps = 0;
 function tryJump() {   // "." = jump; a second "." quickly (in the air) = higher jump
-  const now = performance.now(), onGround = P.vy === 0 && groundAt(P.x, P.z, P.y) >= P.y - 0.05;
-  if (onGround) { P.vy = 7.5; jumps = 1; jumpT = now; clickSound(0, 300, 0.15); }
-  else if (jumps === 1 && now - jumpT < 450) { P.vy = Math.max(P.vy, 0) + 7; jumps = 2; clickSound(0, 500, 0.15); }
+  const now = performance.now(), onGround = P.vy === 0 && groundAt(P.x, P.z, P.y) >= P.y - 0.05, jm = 1 + 0.08 * G.up.jump;
+  if (onGround) { P.vy = 7.5 * jm; jumps = 1; jumpT = now; clickSound(0, 300, 0.15); }
+  else if (jumps === 1 && now - jumpT < 450) { P.vy = Math.max(P.vy, 0) + 7 * jm; jumps = 2; clickSound(0, 500, 0.15); }
 }
 function applyGravity(o, dt) {
   o.y = o.y || 0; o.vy = o.vy || 0;
@@ -1640,7 +1726,7 @@ function collideCircle(o, R) {   // push a circle (o.x, o.z, radius R) out of th
       }
     }
   }
-  if (oy < 1.43) for (const v of vehicles) if (v !== o.selfCar && v !== o) { if (oy < 0.88) pushOutCar(o, R, v); else pushOutCar(o, R, v, 0.8, 1.15, 0.2); }
+  if (oy < 1.43) for (const v of vehicles) if (v !== o.selfCar && v !== o && !(v.launchT > 0)) { if (oy < 0.88) pushOutCar(o, R, v); else pushOutCar(o, R, v, v.hw * 0.87, v.hl * 0.52, v.hl * 0.091); }
   if (oy < 2.5) collideProps(o, R);
 }
 function collide() {
@@ -1654,12 +1740,24 @@ function collide() {
 const keys = {};
 addEventListener("keydown", (e) => {
   keys[e.code] = true;
+  if (e.code === "Delete" && started) { toggleLiftPanel(); e.preventDefault(); return; }
+  if (G.liftPanelOpen) {
+    const m = e.code.match(/^Digit(\d)$/); if (m && G.liftInput.length < 3) { G.liftInput += m[1]; renderLiftPanel(); }
+    if (e.code === "Backspace") { G.liftInput = G.liftInput.slice(0, -1); renderLiftPanel(); }
+    if (e.code === "Enter") confirmLiftPanel();
+    if (e.code === "Escape") closeLiftPanel();
+    e.preventDefault(); return;
+  }
   if (e.code === "KeyM") mapBig = !mapBig;
   if (e.code === "KeyH" && !G.car) { P.x = 0; P.z = -9; P.yaw = Math.PI; P.pitch = 0; P.y = 0; P.vy = 0; }
   if (e.code === "Space" || e.code === "KeyF") { W.keyFire = true; W.keyT = performance.now(); setTrigger(); audio(); }
   if (e.code === "KeyR") startReload();
-  if ((e.code === "Period" || e.code === "Slash" || e.code === "NumpadDecimal" || e.key === ".") && !e.repeat && !G.car && started) { tryJump(); e.preventDefault(); }
-  if (e.code === "KeyC" && !e.repeat && started) toggleCar();
+  if ((e.code === "Period" || e.code === "Slash" || e.code === "NumpadDecimal" || e.key === ".") && !e.repeat && !G.car && started && !G.shopOpen) { tryJump(); e.preventDefault(); }
+  if (e.code === "KeyC" && !e.repeat && started && !G.shopOpen) toggleCar();
+  if (e.code === "KeyT" && !e.repeat && started && !G.car) toggleShop();
+  if (e.code === "KeyZ" && !e.repeat && started && !G.shopOpen) useAbility("slow");
+  if (e.code === "KeyX" && !e.repeat && started && !G.shopOpen) useAbility("invis");
+  if (e.code === "KeyV" && !e.repeat && started && !G.shopOpen) useAbility("shield");
   if (e.code === "KeyQ") nextMode(false);
   if (e.code === "Digit1") { W.mode = "m16"; updateAmmoHud(); clickSound(0, 1600, 0.3); }
   const di = ["Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Digit7", "Digit8", "Digit9", "Digit0"].indexOf(e.code);
@@ -1826,7 +1924,9 @@ const cyz = (a, b, l) => geo(`y${a},${b},${l}`, () => new THREE.CylinderGeometry
 const poolGeo = new THREE.CircleGeometry(0.6, 24); poolGeo.rotateX(-Math.PI / 2);
 
 const zombies = []; let zombieParts = [];
-const G = { car: null, camYaw: 0, hidden: false, shake: 0, bossState: "none", boss: null, level: 1, levelKills: 0, ride: 0, hp: 100, kills: 0, dead: false, lastHurt: -1e9, hurtFx: 0, spawnT: 3, time: 0 };
+const G = { car: null, camYaw: 0, hidden: false, shake: 0, bossState: "none", boss: null, level: 1, levelKills: 0, ride: 0, hp: 100, kills: 0, dead: false, lastHurt: -1e9, hurtFx: 0, spawnT: 3, time: 0,
+  money: 0, armor: 0, shopOpen: false, slowT: 0, invisT: 0, shieldT: 0, slowCharges: 0, invisCharges: 0, shieldCharges: 0, up: { spd: 0, jump: 0, power: 0, vehicle: 0 },
+  records: { bestLevel: 1, bestKills: 0 }, liftPanelOpen: false, liftInput: "" };
 function refreshParts() { zombieParts = zombies.filter((z) => z.state !== "dead").flatMap((z) => z.parts); }
 
 function makeZombie(x, z, runner) {
@@ -2047,6 +2147,8 @@ function hurtSound() {
 const fwdTmp = new THREE.Vector3();
 function damageZombie(z, part, point, dir, mult = 1) {
   if (z.state === "dead") return;
+  mult *= 1 + 0.12 * G.up.power;
+  if (z.boss && z.exposed > 0) mult *= 1.6;   // weak point: a boss is extra vulnerable for a moment right after any special attack
   const head = part === "head";
   const dmg = mult * (z.boss ? (head ? 60 : part === "body" ? 26 : 18) : (head ? 120 : part === "body" ? 38 : 24)) * (0.9 + Math.random() * 0.2);
   z.hp -= dmg; z.flinch = z.boss ? 0.25 : 1; z.aware = 10; if (!z.boss) { z.emerge = 0; z.x += dir.x * 0.12; z.z += dir.z * 0.12; }
@@ -2059,6 +2161,7 @@ function damageZombie(z, part, point, dir, mult = 1) {
 }
 function killZombie(z, dir, head) {
   z.state = "dead"; z.deadT = 0; G.kills++; G.levelKills++;
+  G.money += z.boss ? 250 : (z.runner ? 14 : 8); updateMoneyHud();
   const fx = Math.sin(z.yaw), fz = Math.cos(z.yaw);
   z.fall = dir.x * fx + dir.z * fz < 0 ? -1 : 1;    // shot from the front -> falls backwards
   if (head) z.b.head.scale.setScalar(0.75);
@@ -2076,6 +2179,8 @@ function killZombie(z, dir, head) {
 }
 function hurtPlayer(d) {
   if (G.dead) return;
+  if (G.shieldT > 0) return;   // energy shield: full immunity while active
+  if (G.armor > 0) { const absorb = Math.min(G.armor, d * 0.5); G.armor -= absorb; d -= absorb; updateMoneyHud(); }
   G.hp = Math.max(0, G.hp - d); G.lastHurt = G.time; G.hurtFx = 1; hurtSound();
   P.yaw += (Math.random() - 0.5) * 0.08; P.pitch += (Math.random() - 0.5) * 0.06;
   if (G.hp <= 0) playerDie("נטרפת!", "");
@@ -2086,6 +2191,7 @@ function playerDie(title, why) {
   startEl.style.display = "flex"; startEl.style.background = "radial-gradient(#4a0000e0, #0a0000f8)";
   startEl.querySelector("h2").textContent = title;
   document.getElementById("startMsg").innerHTML = `${why}הגעת לקומה ${G.level} · הרגת ${G.kills} זומבים<br>${MOBILE ? "געו במסך" : "לחצו Enter או קליק"} כדי להתחיל את הקומה מחדש`;
+  saveGame();
 }
 function resetGame() {   // restart the current floor
   Object.assign(G, { dead: false, hurtFx: 0, lastHurt: -1e9, ride: 0 });
@@ -2102,8 +2208,9 @@ function banner(big, small) { bannerEl.querySelector("b").textContent = big; ban
 function removeCell(k) {
   const c = cells.get(k); if (!c) return;
   scene.remove(c.group); c.group.traverse((o) => o.geometry && o.geometry !== doorGeo && o.geometry !== lampGeo && o.geometry !== holeGeo && o.geometry.dispose());
-  cells.delete(k); dropVehicles(k); dropProps(k);
+  cells.delete(k); dropVehicles(k); dropProps(k); dropShops(k);
 }
+function dropShops(k) { for (let i = shops.length - 1; i >= 0; i--) if (k === null || shops[i].cellK === k) shops.splice(i, 1); }
 function startLevel(n) {
   LEVEL = n; SEED = (n - 1) * 7777; LIFT = null;
   G.level = n; G.levelKills = 0; G.spawnT = 3; G.hp = 100; G.bossState = "none"; G.boss = null; bossEl.style.display = "none";
@@ -2117,6 +2224,7 @@ function startLevel(n) {
   refreshCells(pcx, pcz, true); assignLights();
   W.ammo = W.mag; W.reload = 0; clearPickups(); clearShots(); updateAmmoHud();
   banner(`קומה ${n}`, THEME.name);
+  saveGame();
 }
 function spawnLift() {   // the elevator suddenly appears ~3 halls away (its hall and the neighbours sharing its walls are rebuilt)
   buildDistField();
@@ -2237,7 +2345,8 @@ function updateObjective() {
 }
 // ---------------------------------------------------------------- BOSS: one giant zombie per floor
 const bossEl = document.getElementById("boss"), bossBar = document.getElementById("bossBar");
-const BOSS_NAMES = ["השומר הנצחי", "ענק הקרח", "מלך המבוך", "קצב הדם"];
+const BOSS_NAMES = ["שומר העיר", "ענק הקרח", "גורילת הערבה", "קצב הכלא"];
+const BOSS_KINDS = ["city", "ice", "wild", "prison"];
 function spawnBoss(at) {
   let x, z;
   if (at) [x, z] = at;
@@ -2249,9 +2358,11 @@ function spawnBoss(at) {
     break;
   }
   if (x === undefined) { x = P.x + 20; z = P.z; }
-  FORCE_W.unshift("axe");
+  const kind = BOSS_KINDS[(G.level - 1) % 4];
+  FORCE_W.unshift(kind === "ice" ? "rifle" : "axe");
   const b = makeZombie(x, z, false);
-  b.boss = true; b.rad = 0.75; b.root.scale.setScalar(2.4);
+  b.boss = true; b.kind = kind; b.rad = 0.75; b.root.scale.setScalar(2.4);
+  b.exposed = 0; b.specialT = 4 + Math.random() * 2;
   b.maxHp = b.hp = Math.round(1200 * (1 + 0.35 * (G.level - 1)));
   b.speed = 1.15 * (1 + 0.15 * (G.level - 1)); b.dmg = 32 + 4 * G.level; b.reach = 3.0; b.voice = 38 + Math.random() * 8;
   b.aware = 1e9; b.lean = 0.3;
@@ -2259,9 +2370,49 @@ function spawnBoss(at) {
   b.root.traverse((o) => { if (o.material === ZM.eyeY) o.material = ZM.eyeR; });
   G.boss = b; G.bossState = "alive";
   bossEl.style.display = "block"; document.getElementById("bossName").textContent = "בוס: " + BOSS_NAMES[(G.level - 1) % 4];
-  banner("!הבוס הגיע", BOSS_NAMES[(G.level - 1) % 4] + " — מצאו והרגו אותו (ירייה בראש = נזק כפול)");
+  banner("!הבוס הגיע", BOSS_NAMES[(G.level - 1) % 4] + " — מצאו והרגו אותו (ירייה בראש = נזק כפול, הוא חשוף לנזק כפול אחרי כל מתקפה מיוחדת)");
   if (AC) { noise(AC.currentTime, 2.5, "lowpass", 250, 40, 2.2); zGroan(b, "death"); }
   return b;
+}
+// --- boss special attacks (stage 3): at least 3 moves per boss, each one leaves it "exposed" (bonus damage window) for a moment afterward
+function bossSpecialAttack(z) {
+  z.exposed = 2.2; G.shake = Math.max(G.shake, 0.3); zGroan(z, "attack");
+  const name = BOSS_NAMES[(G.level - 1) % 4];
+  if (z.kind === "city") {
+    let v = null, vd = 20; for (const o of vehicles) if (!o.dead && !(o.launchT > 0)) { const d = Math.hypot(o.x - z.x, o.z - z.z); if (d < vd) { vd = d; v = o; } }
+    if (v && Math.random() < 0.7) {
+      const dx = P.x - v.x, dz = P.z - v.z; v.bossThrow = true; v.bossThrowHit = false;
+      launchVehicle(v, dx, dz, 20 + Math.random() * 6);
+      banner(name, "זורק עליך מכונית!");
+    } else {   // ground-slam shockwave: knocks the player (and any zombies in the blast) back from the boss
+      explode(new THREE.Vector3(z.x, 1, z.z));
+      const dx = P.x - z.x, dz = P.z - z.z, d = Math.hypot(dx, dz) || 1;
+      if (d < 7) { hurtPlayer(14 * (7 - d) / 7); P.x += dx / d * 3 * (7 - d) / 7; P.z += dz / d * 3 * (7 - d) / 7; }
+      banner(name, "גל הדף!");
+    }
+  } else if (z.kind === "ice") {
+    if (z.gun && z.d < 22 && z.sees) { zombieShoot(z); banner(name, "יורה גביש קרח!"); }
+    else {   // freezes the ground around itself: a beat later, anyone still close is slowed and hurt
+      const bx = z.x, bz = z.z; banner(name, "מקפיא את הרצפה מסביבו!");
+      setTimeout(() => { if (G.dead) return; const d = Math.hypot(P.x - bx, P.z - bz); if (d < 6) { hurtPlayer(10 * (1 - d / 6)); P.iceT = 3; } }, 900);
+    }
+  } else if (z.kind === "wild") {
+    if (z.d > 5 && z.d < 26) {   // leap straight at the player's current spot and slam down
+      z.leapT = 0.45; z.leapX0 = z.x; z.leapZ0 = z.z; z.leapX1 = P.x; z.leapZ1 = P.z;
+      banner(name, "מזנקת לעברך!");
+    } else {   // vanish, then reappear right next to the player for a surprise hit
+      z.ambushT = 1.6; z.root.visible = false; banner(name, "נעלמת ביער...");
+    }
+  } else if (z.kind === "prison") {
+    if (Math.random() < 0.5) {
+      for (let i = 0; i < 2; i++) { const a = Math.random() * 6.28, zz = makeZombie(z.x + Math.cos(a) * 2, z.z + Math.sin(a) * 2, true); zz.emerge = 1; }
+      banner(name, "פותחת תאים נוספים!");
+    } else {
+      let best = null, bd = 12;
+      for (const c of cells.values()) for (const d of c.doors) if (d.kind === "crusher" && d.st === "open") { const [dx, , dz] = doorPos(d); const dd = Math.hypot(dx - P.x, dz - P.z); if (dd < bd) { bd = dd; best = d; } }
+      if (best) { best.st = "warn"; best.t = 0.85; doorBeep(best); banner(name, "חוסמת את דרך המילוט!"); } else z.exposed = 0;
+    }
+  }
 }
 function stomp(z) {
   if (!AC) return; const t = AC.currentTime, out = zPanner(z.x, 0.5, z.z);
@@ -2288,6 +2439,7 @@ function trySpawn() {
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
 function updateZombies(dt) {
   G.time += dt;
+  G.slowT = Math.max(0, G.slowT - dt); G.invisT = Math.max(0, G.invisT - dt); G.shieldT = Math.max(0, G.shieldT - dt); P.iceT = Math.max(0, P.iceT - dt);
   buildDistField();
   if (started) {
     G.spawnT -= dt;
@@ -2300,10 +2452,28 @@ function updateZombies(dt) {
     z.d = Math.hypot(P.x - z.x, P.z - z.z); z.dy = P.y - (z.y || 0);
     if (z.d > 85 || !cells.has(key(cellOf(z.x), cellOf(z.z)))) { removeZombie(z); continue; }
     if (z.state === "dead") { animZombie(z, dt); if (z.deadT > 25) removeZombie(z); continue; }
+    if (z.boss) z.exposed = Math.max(0, z.exposed - dt);
+    if (z.boss && z.leapT > 0) {   // jungle/wild boss: airborne leap toward where the player was when it jumped
+      z.leapT -= dt; const t = 1 - Math.max(0, z.leapT) / 0.45, e = t * (2 - t);
+      z.x = z.leapX0 + (z.leapX1 - z.leapX0) * e; z.z = z.leapZ0 + (z.leapZ1 - z.leapZ0) * e; z.y = Math.sin(Math.PI * t) * 2.2;
+      z.yaw = Math.atan2(z.leapX1 - z.leapX0, z.leapZ1 - z.leapZ0);
+      if (z.leapT <= 0) { z.y = 0; collideCircle(z, z.rad); const d = Math.hypot(P.x - z.x, P.z - z.z);
+        if (d < 3.5) hurtPlayer(22 * (1 - d / 3.5)); explode(new THREE.Vector3(z.x, 1, z.z)); }
+      animZombie(z, dt); continue;
+    }
+    if (z.boss && z.ambushT > 0) {   // wild boss: vanished into the brush, about to reappear right next to the player
+      z.ambushT -= dt;
+      if (z.ambushT <= 0) {
+        const a = Math.random() * 6.28, r = 2.2; z.x = P.x + Math.cos(a) * r; z.z = P.z + Math.sin(a) * r; collideCircle(z, z.rad);
+        z.root.visible = true; z.yaw = Math.atan2(P.x - z.x, P.z - z.z); z.aware = 10; zGroan(z, "attack");
+        const d = Math.hypot(P.x - z.x, P.z - z.z); if (d < 3) hurtPlayer(18);
+      }
+      animZombie(z, dt); continue;
+    }
     z.emerge = Math.max(0, z.emerge - dt / (z.boss ? 3.5 : 1.6));
     z.losT -= dt;
-    if (z.losT <= 0) { z.losT = 0.35 + Math.random() * 0.2; z.sees = z.d < 30 && !(G.hidden && z.d > 2.2) && losClear(z.x, z.z, P.x, P.z, z.y || 0, P.y); if (z.sees) z.aware = Math.max(z.aware, 8); }
-    if (G.hidden && z.d > 2.2) { z.sees = false; z.aware = Math.min(z.aware, 1.2); }   // hidden: they lose track of you
+    if (z.losT <= 0) { z.losT = 0.35 + Math.random() * 0.2; z.sees = z.d < 30 && !(G.hidden && z.d > 2.2) && G.invisT <= 0 && losClear(z.x, z.z, P.x, P.z, z.y || 0, P.y); if (z.sees) z.aware = Math.max(z.aware, 8); }
+    if ((G.hidden && z.d > 2.2) || G.invisT > 0) { z.sees = false; z.aware = Math.min(z.aware, 1.2); }   // hidden/invisible: they lose track of you
     else if (z.d < 5 && Math.abs(z.dy) < 2.5) z.aware = Math.max(z.aware, 3);
     z.aware -= dt; z.wpT -= dt;
     const chasing = z.aware > 0 && !G.dead && started;
@@ -2315,6 +2485,10 @@ function updateZombies(dt) {
       if (z.aimT > 0.55 && z.gunT <= 0) { z.gunT = z.gun === "rifle" ? 0.9 + Math.random() * 0.8 : 1.3 + Math.random() * 1.2; zombieShoot(z); }
     } else z.aimT = Math.max(0, z.aimT - dt * 2);
     if (z.emerge > 0) speed = 0;
+    if (z.boss && chasing && z.emerge <= 0 && z.atkT < 0 && z.d < 30) {   // boss special attacks, on a cooldown, independent of the normal melee/gun cycle
+      z.specialT -= dt;
+      if (z.specialT <= 0) { bossSpecialAttack(z); z.specialT = 6 + Math.random() * 3; }
+    }
     // attack
     if (chasing && z.d < z.reach && Math.abs(z.dy) < (z.boss ? 3 : 1.4) && z.atkT < 0) { z.atkT = 0; z.hit = false; zGroan(z, "attack"); }
     if (z.atkT >= 0) {
@@ -2327,7 +2501,7 @@ function updateZombies(dt) {
     // steer
     const want = Math.atan2(tx - z.x, tz - z.z), dA = angDiff(z.yaw, want);
     z.yaw += Math.sign(dA) * Math.min(Math.abs(dA), (z.runner ? 6 : 3) * dt);
-    speed *= (1 - 0.85 * z.flinch) * (Math.abs(dA) > 1.2 ? 0.3 : 1) * (z.ice > 0 ? 0.25 : 1) * (z.acid > 0 ? 0.55 : 1) * (z.pulled > 0 ? 0.2 : 1);
+    speed *= (1 - 0.85 * z.flinch) * (Math.abs(dA) > 1.2 ? 0.3 : 1) * (z.ice > 0 ? 0.25 : 1) * (z.acid > 0 ? 0.55 : 1) * (z.pulled > 0 ? 0.2 : 1) * (G.slowT > 0 ? 0.4 : 1);
     if (Math.hypot(tx - z.x, tz - z.z) < 0.4 && !chasing) speed = 0, z.wpT = 0;
     let mx = Math.sin(z.yaw), mz = Math.cos(z.yaw);
     if (z.sideT > 0) { const sx = mz * z.side, sz = -mx * z.side; mx = sx; mz = sz; }
@@ -2502,6 +2676,141 @@ const SPECIAL = {
   gold:   { name: "👑 אקדח הזהב — הורג בכדור אחד", icon: "👑", css: "#ffd700", color: 0xffd700, ammo: 3, rate: 800, w: 0.5 },
 };
 for (const k in SPECIAL) W.sp[k] ||= 0;
+
+// ---------------------------------------------------------------- stage 1: money, shop, upgrades and abilities
+const moneyEl = document.getElementById("money"), abilityHudEl = document.getElementById("abilityHud"), shopHudEl = document.getElementById("shopHud");
+const shopPanelEl = document.getElementById("shopPanel"), shopListEl = document.getElementById("shopList"), shopMoneyEl = document.getElementById("shopMoney");
+const UPGRADES = {
+  spd:     { name: "⚡ מהירות ריצה", max: 5, base: 60, mul: 1.5 },
+  jump:    { name: "🦵 גובה קפיצה", max: 5, base: 50, mul: 1.5 },
+  power:   { name: "💪 עוצמת נשק", max: 5, base: 90, mul: 1.6 },
+  vehicle: { name: "🚗 שדרוג רכבים", max: 5, base: 70, mul: 1.5 },
+};
+const ABILITIES = {
+  slow:   { name: "⏱ האטת זמן", icon: "⏱", price: 80, dur: 8 },
+  invis:  { name: "👻 היעלמות", icon: "👻", price: 100, dur: 10 },
+  shield: { name: "🛡 מגן אנרגיה", icon: "🛡", price: 120, dur: 6 },
+};
+const weaponPrice = (k) => Math.round(420 / SPECIAL[k].w);
+const upgradeCost = (k) => Math.round(UPGRADES[k].base * Math.pow(UPGRADES[k].mul, G.up[k]));
+function updateMoneyHud() {
+  moneyEl.textContent = "💰 " + G.money; shopMoneyEl.textContent = G.money;
+  if (G.shopOpen) renderShop();
+}
+function buyWeapon(k) {
+  const owned = W.sp[k] > 0, price = owned ? Math.round(weaponPrice(k) / 2) : weaponPrice(k);
+  if (G.money < price) return;
+  G.money -= price; W.sp[k] = SPECIAL[k].ammo; updateAmmoHud(); clickSound(0, 1800, 0.4); updateMoneyHud();
+}
+function buyAmmo() {
+  const price = W.mode === "m16" ? 15 : Math.round(weaponPrice(W.mode) / 2);
+  if (G.money < price) return;
+  G.money -= price;
+  if (W.mode === "m16") { W.ammo = W.mag; W.reload = 0; } else W.sp[W.mode] = SPECIAL[W.mode].ammo;
+  updateAmmoHud(); clickSound(0, 1800, 0.4); updateMoneyHud();
+}
+function buyLife() {
+  if (G.money < 10 || G.hp >= 100) return;
+  G.money -= 10; G.hp = Math.min(100, G.hp + 25); clickSound(0, 1800, 0.4); updateMoneyHud();
+}
+function buyArmor() {
+  if (G.money < 8 || G.armor >= 100) return;
+  G.money -= 8; G.armor = Math.min(100, G.armor + 20); clickSound(0, 1800, 0.4); updateMoneyHud();
+}
+function buyUpgrade(k) {
+  const u = UPGRADES[k]; if (!u || G.up[k] >= u.max) return;
+  const cost = upgradeCost(k); if (G.money < cost) return;
+  G.money -= cost; G.up[k]++; clickSound(0, 1800, 0.4); updateMoneyHud();
+}
+function buyAbility(k) {
+  const a = ABILITIES[k]; if (!a || G.money < a.price) return;
+  G.money -= a.price; G[k + "Charges"]++; clickSound(0, 1800, 0.4); updateMoneyHud();
+}
+function useAbility(k) {
+  const a = ABILITIES[k]; if (!a || !G[k + "Charges"] || G[k + "T"] > 0) return;
+  G[k + "Charges"]--; G[k + "T"] = a.dur; clickSound(0, k === "shield" ? 2600 : 2200, 0.5); updateAbilityHud(); updateMoneyHud();
+}
+function updateAbilityHud() {
+  const parts = [];
+  if (G.slowT > 0) parts.push(`⏱ ${G.slowT.toFixed(0)} שנ׳`);
+  if (G.invisT > 0) parts.push(`👻 ${G.invisT.toFixed(0)} שנ׳`);
+  if (G.shieldT > 0) parts.push(`🛡 ${G.shieldT.toFixed(0)} שנ׳`);
+  abilityHudEl.innerHTML = parts.join(" &nbsp; "); abilityHudEl.style.opacity = parts.length ? 1 : 0;
+}
+function nearestShop() {
+  let best = null, bd = 3.2;
+  if (!G.car && P.y < 1.5) for (const s of shops) { const d = Math.hypot(s.x - P.x, s.z - P.z); if (d < bd) { bd = d; best = s; } }
+  return best;
+}
+function shopRow(label, price, act, arg, disabled = false) {
+  const canAfford = price != null && G.money >= price && !disabled;
+  return `<div class="shopRow"><span>${label}</span><button ${canAfford ? "" : "disabled"} data-act="${act}" data-arg="${arg ?? ""}">${price == null ? "מקסימום" : disabled ? "✓" : price + " 💰"}</button></div>`;
+}
+function renderShop() {
+  const rows = [`<div class="shopSec">תחמושת וחיים</div>`];
+  rows.push(shopRow(`🔫 תחמושת מלאה (${W.mode === "m16" ? "M16" : SPECIAL[W.mode].name.split(" — ")[0]})`, W.mode === "m16" ? 15 : Math.round(weaponPrice(W.mode) / 2), "buyAmmo"));
+  rows.push(shopRow(`❤️ מילוי חיים (+25)`, 10, "buyLife", "", G.hp >= 100));
+  rows.push(shopRow(`🛡 שריון (+20, עד 100)`, 8, "buyArmor", "", G.armor >= 100));
+  rows.push(`<div class="shopSec">נשקים מיוחדים</div>`);
+  for (const k in SPECIAL) { const owned = W.sp[k] > 0; rows.push(shopRow(`${SPECIAL[k].name}${owned ? " (מילוי)" : ""}`, owned ? Math.round(weaponPrice(k) / 2) : weaponPrice(k), "buyWeapon", k)); }
+  rows.push(`<div class="shopSec">שדרוגים קבועים</div>`);
+  for (const k in UPGRADES) { const u = UPGRADES[k], lvl = G.up[k], max = lvl >= u.max; rows.push(shopRow(`${u.name} (רמה ${lvl}/${u.max})`, max ? null : upgradeCost(k), "buyUpgrade", k, max)); }
+  rows.push(`<div class="shopSec">יכולות מיוחדות</div>`);
+  for (const k in ABILITIES) { const a = ABILITIES[k]; rows.push(shopRow(`${a.name} (${a.dur} שנ׳) — יש לך ${G[k + "Charges"]}`, a.price, "buyAbility", k)); }
+  shopListEl.innerHTML = rows.join("");
+}
+shopListEl.addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-act]"); if (!b || b.disabled) return;
+  const fns = { buyWeapon, buyAmmo, buyLife, buyArmor, buyUpgrade, buyAbility };
+  fns[b.dataset.act]?.(b.dataset.arg);
+});
+document.getElementById("shopClose").addEventListener("click", () => closeShop());
+function openShop() {
+  G.shopOpen = true; shopPanelEl.style.display = "flex"; document.exitPointerLock?.();
+  W.keyFire = W.mouseFire = false; setTrigger(); renderShop(); updateMoneyHud();
+}
+function closeShop() {
+  G.shopOpen = false; shopPanelEl.style.display = "none";
+  if (!MOBILE && started) cv.requestPointerLock?.();
+}
+function toggleShop() {
+  if (G.shopOpen) { closeShop(); return; }
+  if (!started || G.dead || G.car || !nearestShop()) return;
+  openShop();
+}
+function updateShopHud() {
+  if (G.shopOpen) { shopHudEl.style.opacity = 0; return; }
+  if (started && !G.car && nearestShop()) { shopHudEl.innerHTML = MOBILE ? `🛒 געו בכפתור <b>חנות</b>` : `🛒 לחצו <b>T</b> כדי להיכנס לחנות`; shopHudEl.style.opacity = 1; }
+  else shopHudEl.style.opacity = 0;
+}
+// ---------------------------------------------------------------- lift panel: type a floor number (like a real elevator) and warp there directly
+const liftPanelEl = document.getElementById("liftPanel"), liftDisplayEl = document.getElementById("liftDisplay"), liftMsgEl = document.getElementById("liftMsg");
+function renderLiftPanel() {
+  liftDisplayEl.textContent = G.liftInput || "_";
+  liftMsgEl.textContent = `הכי גבוה שהגעת אליו: קומה ${G.records.bestLevel}`;
+}
+function toggleLiftPanel() { if (G.liftPanelOpen) closeLiftPanel(); else openLiftPanel(); }
+function openLiftPanel() {
+  if (G.car || G.shopOpen) return;
+  G.liftPanelOpen = true; G.liftInput = ""; liftPanelEl.style.display = "flex"; document.exitPointerLock?.();
+  W.keyFire = W.mouseFire = false; setTrigger(); renderLiftPanel();
+}
+function closeLiftPanel() {
+  G.liftPanelOpen = false; liftPanelEl.style.display = "none";
+  if (!MOBILE && started) cv.requestPointerLock?.();
+}
+function confirmLiftPanel() {
+  const n = +G.liftInput;
+  if (!G.liftInput || n < 1) { liftMsgEl.textContent = "הקלידו מספר קומה תקין"; return; }
+  if (n > G.records.bestLevel) { liftMsgEl.textContent = `אין עדיין קומה ${n} — הכי גבוה שהגעת אליו הוא קומה ${G.records.bestLevel}`; G.liftInput = ""; liftDisplayEl.textContent = "_"; return; }
+  closeLiftPanel(); startLevel(n);
+}
+liftPanelEl.querySelector("#liftPad").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "liftGo") { confirmLiftPanel(); return; }
+  if (b.id === "liftClear") { G.liftInput = ""; renderLiftPanel(); return; }
+  if (b.dataset.d !== undefined && G.liftInput.length < 3) { G.liftInput += b.dataset.d; renderLiftPanel(); }
+});
 const pickups = [];
 const glowTex = canvasTex(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
   r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.3, "rgba(255,255,255,.5)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }, false);
@@ -2809,31 +3118,118 @@ const SPMvortexPts = new THREE.PointsMaterial({ color: 0x30ffb0, size: 0.14, ble
 const SPMfirePts = new THREE.PointsMaterial({ color: 0xff8a2a, size: 0.12, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
 
 // ---------------------------------------------------------------- drivable cars (C = get in / out)
-const vehicles = [];
+const vehicles = [], launches = [];
 const carGeo = {
   body: new THREE.BoxGeometry(1.8, 0.65, 4.3), cab: new THREE.BoxGeometry(1.6, 0.55, 2.3), win: new THREE.BoxGeometry(1.62, 0.42, 2.0),
   wheel: (() => { const g = new THREE.CylinderGeometry(0.34, 0.34, 0.24, 14); g.rotateZ(Math.PI / 2); return g; })(),
   lamp: new THREE.BoxGeometry(0.42, 0.14, 0.05), bump: new THREE.BoxGeometry(1.84, 0.18, 0.12),
 };
 const tailMat = new THREE.MeshBasicMaterial({ color: 0xff2a1a });
+// ---- vehicle kinds: mass + handling + hitbox + wheel layout, so trucks/buses/bikes drive, feel and crash differently ----
+const VKIND = {
+  car:       { label: "מכונית",         icon: "🚗", mass: 1.0, vmax: 17, turbo: 27, accel: 8,   rev: 6,   fric: 3.5, brake: 25, hw: 0.92, hl: 2.20, wb: 2.7,
+               wheels: [[-0.85, -1.35], [0.85, -1.35], [-0.85, 1.35], [0.85, 1.35]], front: 2, wheelR: 0.34 },
+  moto:      { label: "אופנוע",          icon: "🏍", mass: 0.22, vmax: 15, turbo: 24, accel: 11, rev: 8,  fric: 4.5, brake: 20, hw: 0.42, hl: 1.05, wb: 1.5,
+               wheels: [[0, -0.78], [0, 0.78]], front: 1, wheelR: 0.33, bike: true },
+  scoot:     { label: "קורקינט חשמלי",   icon: "🛴", mass: 0.10, vmax: 6,  turbo: 9,  accel: 5,  rev: 5,  fric: 5.5, brake: 14, hw: 0.28, hl: 0.50, wb: 0.85,
+               wheels: [[0, -0.42], [0, 0.38]], front: 1, wheelR: 0.13, bike: true },
+  truck:     { label: "משאית",           icon: "🚚", mass: 2.6, vmax: 13, turbo: 19, accel: 4.2, rev: 4.5, fric: 2.6, brake: 18, hw: 1.15, hl: 3.60, wb: 3.8,
+               wheels: [[-1.0, -1.55], [1.0, -1.55], [-1.0, 1.15], [1.0, 1.15], [-1.0, 2.05], [1.0, 2.05]], front: 2, wheelR: 0.46 },
+  bus:       { label: "אוטובוס",         icon: "🚌", mass: 3.2, vmax: 11, turbo: 15, accel: 3.4, rev: 4,   fric: 2.2, brake: 16, hw: 1.15, hl: 4.50, wb: 4.6,
+               wheels: [[-1.0, -1.95], [1.0, -1.95], [-1.0, 0.85], [1.0, 0.85], [-1.0, 3.05], [1.0, 3.05]], front: 2, wheelR: 0.42 },
+  ambulance: { label: "אמבולנס",         icon: "🚑", mass: 1.3, vmax: 16, turbo: 26, accel: 9,   rev: 7,   fric: 3.5, brake: 24, hw: 0.98, hl: 2.60, wb: 2.9,
+               wheels: [[-0.92, -1.75], [0.92, -1.75], [-0.92, 1.75], [0.92, 1.75]], front: 2, wheelR: 0.38 },
+};
+const vWheelGeoCache = new Map();
+function wheelGeoFor(r) { const k = Math.round(r * 1000); if (!vWheelGeoCache.has(k)) { const g = new THREE.CylinderGeometry(r, r, Math.max(0.12, r * 0.65), 14); g.rotateZ(Math.PI / 2); vWheelGeoCache.set(k, g); } return vWheelGeoCache.get(k); }
+const busWin = std({ color: 0x1a2634, metalness: 0.7, roughness: 0.15, emissive: 0x3a3020, emissiveIntensity: 0.4 });
+const ambRed = std({ color: 0xff2020, emissive: 0xff0000, emissiveIntensity: 2.2 }), ambBlue = std({ color: 0x2050ff, emissive: 0x2050ff, emissiveIntensity: 2.2 });
+const riderMat = { skin: std({ color: 0xc89070, roughness: 0.8 }), jacket: std({ color: 0x2a2a2a, roughness: 0.7 }) };
+function buildVehicleBody(g, add, kind, mat, withRider) {   // returns a rider Group if one was built, else null
+  if (kind === "car") {
+    add(carGeo.body, mat, 0, 0.6, 0); add(carGeo.cab, mat, 0, 1.2, 0.2); add(carGeo.win, M.win, 0, 1.2, 0.2);
+    add(carGeo.bump, M.dark, 0, 0.42, -2.18); add(carGeo.bump, M.dark, 0, 0.42, 2.18);
+    for (const s of [-0.6, 0.6]) { add(carGeo.lamp, M.glow, s, 0.72, -2.16); add(carGeo.lamp, tailMat, s, 0.72, 2.16); }
+  } else if (kind === "truck") {
+    add(new THREE.BoxGeometry(2.1, 1.5, 1.8), mat, 0, 0.95, -2.3);
+    add(new THREE.BoxGeometry(1.9, 0.55, 1.5), M.win, 0, 1.55, -2.95);
+    add(new THREE.BoxGeometry(2.3, 2.0, 4.3), M.sst, 0, 1.6, 0.85);
+    add(new THREE.BoxGeometry(2.35, 0.1, 4.35), M.steel, 0, 2.62, 0.85);
+    for (const s of [-0.65, 0.65]) { add(carGeo.lamp, M.glow, s, 0.6, -3.15); add(carGeo.lamp, tailMat, s, 0.6, 3.0); }
+  } else if (kind === "bus") {
+    add(new THREE.BoxGeometry(2.2, 2.1, 8.6), mat, 0, 1.3, 0);
+    add(new THREE.BoxGeometry(1.95, 0.6, 1.5), M.win, 0, 1.75, -4.1);
+    for (const s of [-1.09, 1.09]) add(new THREE.BoxGeometry(0.04, 0.75, 7.6), busWin, s, 1.7, -0.1);
+    add(new THREE.BoxGeometry(2.24, 0.22, 8.64), M.steel, 0, 2.42, 0);
+    for (const s of [-0.68, 0.68]) { add(carGeo.lamp, M.glow, s, 0.6, -4.33); add(carGeo.lamp, tailMat, s, 0.6, 4.33); }
+  } else if (kind === "ambulance") {
+    add(new THREE.BoxGeometry(2.0, 1.9, 4.6), M.white, 0, 1.1, 0.1);
+    add(new THREE.BoxGeometry(1.8, 0.55, 1.6), M.win, 0, 1.75, -1.85);
+    for (const sgn of [-1, 1]) { add(new THREE.BoxGeometry(0.9, 0.3, 0.06), M.red, 0.01 * sgn, 1.3, sgn * 2.33); add(new THREE.BoxGeometry(0.3, 0.9, 0.06), M.red, 0.01 * sgn, 1.3, sgn * 2.33); }
+    add(new THREE.BoxGeometry(0.6, 0.2, 1.0), ambRed, -0.35, 2.12, -0.3); add(new THREE.BoxGeometry(0.6, 0.2, 1.0), ambBlue, 0.35, 2.12, -0.3);
+    for (const s of [-0.62, 0.62]) { add(carGeo.lamp, M.glow, s, 0.55, -2.33); add(carGeo.lamp, tailMat, s, 0.55, 2.33); }
+  } else if (kind === "moto" || kind === "scoot") {
+    const scoot = kind === "scoot";
+    add(new THREE.BoxGeometry(scoot ? 0.16 : 0.3, scoot ? 0.08 : 0.32, scoot ? 0.75 : 1.5), mat, 0, scoot ? 0.46 : 0.5, scoot ? 0 : 0.1);
+    add(new THREE.BoxGeometry(0.07, scoot ? 1.05 : 0.65, 0.07), M.dark, 0, scoot ? 0.95 : 0.78, scoot ? -0.32 : -0.68);
+    add(new THREE.BoxGeometry(scoot ? 0.46 : 0.5, 0.06, 0.06), M.dark, 0, scoot ? 1.42 : 1.05, scoot ? -0.33 : -0.7);
+    add(carGeo.lamp, M.glow, 0, scoot ? 1.1 : 0.78, scoot ? -0.36 : -0.75); add(carGeo.lamp, tailMat, 0, scoot ? 0.5 : 0.56, scoot ? 0.35 : 0.82);
+    if (withRider) {
+      const rg = new THREE.Group(); g.add(rg);
+      const addR = (geo, m, px, py, pz) => { const o = new THREE.Mesh(geo, m); o.position.set(px, py, pz); rg.add(o); return o; };
+      const rh = scoot ? 1.0 : 0.62;
+      addR(new THREE.BoxGeometry(0.3, 0.42, 0.2), riderMat.jacket, 0, rh + 0.26, scoot ? -0.05 : 0.05);
+      addR(new THREE.SphereGeometry(0.12, 10, 8), riderMat.skin, 0, rh + 0.58, scoot ? -0.05 : 0.05);
+      for (const s of [-0.1, 0.1]) addR(new THREE.BoxGeometry(0.1, scoot ? 0.5 : 0.4, 0.14), riderMat.jacket, s, rh - (scoot ? 0.15 : 0.25), scoot ? 0 : 0.15);
+      return rg;
+    }
+  }
+  return null;
+}
 const headL = new THREE.SpotLight(0xfff0d0, 0, 45, 0.55, 0.5, 1.2); scene.add(headL); scene.add(headL.target);
-function makeVehicle(id, cellK, x, z, yaw, mat) {
+function makeVehicle(id, cellK, x, z, yaw, mat, kind = "car", withRider = false) {
   if (vehicles.some((v) => v.id === id)) return;
+  const k = VKIND[kind] || VKIND.car;
   const g = new THREE.Group(), add = (geo, m, px, py, pz) => { const o = new THREE.Mesh(geo, m); o.position.set(px, py, pz); g.add(o); return o; };
-  add(carGeo.body, mat, 0, 0.6, 0); add(carGeo.cab, mat, 0, 1.2, 0.2); add(carGeo.win, M.win, 0, 1.2, 0.2);
-  add(carGeo.bump, M.dark, 0, 0.42, -2.18); add(carGeo.bump, M.dark, 0, 0.42, 2.18);
-  for (const s of [-0.6, 0.6]) { add(carGeo.lamp, M.glow, s, 0.72, -2.16); add(carGeo.lamp, tailMat, s, 0.72, 2.16); }
+  const riderGrp = buildVehicleBody(g, add, kind, mat, withRider);
   const wheels = [];
-  for (const [a, b] of [[-0.85, -1.35], [0.85, -1.35], [-0.85, 1.35], [0.85, 1.35]]) {
-    const p = new THREE.Group(); p.position.set(a, 0.34, b); p.add(new THREE.Mesh(carGeo.wheel, M.tire)); g.add(p); wheels.push(p); }
+  for (const [a, b] of k.wheels) { const p = new THREE.Group(); p.position.set(a, k.wheelR, b); p.add(new THREE.Mesh(wheelGeoFor(k.wheelR), M.tire)); g.add(p); wheels.push(p); }
   g.position.set(x, 0, z); g.rotation.y = yaw; scene.add(g);
-  const veh = { id, cellK, g, x, z, yaw, v: 0, steer: 0, roll: 0, moved: false, wheels, hp: 30, dead: false, ai: null };
+  const veh = { id, cellK, g, x, z, yaw, v: 0, steer: 0, roll: 0, moved: false, wheels, hp: Math.max(6, Math.round(30 * k.mass)), dead: false, ai: null,
+    kind, mass: k.mass, hw: k.hw, hl: k.hl, wb: k.wb, vmax: k.vmax, turbo: k.turbo, accel: k.accel, rev: k.rev, fric: k.fric, brake: k.brake, front: k.front, bike: !!k.bike, wheelR: k.wheelR, riderGrp };
   vehicles.push(veh); g.traverse((o) => { if (o.isMesh) { o.userData.veh = veh; vehMeshes.push(o); } }); return veh;
 }
 function removeVehicle(v) { v.g.removeFromParent(); vehicles.splice(vehicles.indexOf(v), 1);
-  v.g.traverse((o) => { const i = vehMeshes.indexOf(o); if (i >= 0) vehMeshes.splice(i, 1); }); const w = wrecks.findIndex((q) => q.v === v); if (w >= 0) wrecks.splice(w, 1); }
+  v.g.traverse((o) => { const i = vehMeshes.indexOf(o); if (i >= 0) vehMeshes.splice(i, 1); }); const w = wrecks.findIndex((q) => q.v === v); if (w >= 0) wrecks.splice(w, 1);
+  const li = launches.indexOf(v); if (li >= 0) launches.splice(li, 1); }
 function dropVehicles(k) { for (const v of [...vehicles]) if ((k === null || (v.cellK === k && !v.moved)) && v !== G.car) removeVehicle(v); }
-function pushOutCar(o, R, v, hw = 0.92, hl = 2.2, off = 0) {   // circle vs the car's rotated box (or its cabin: off = its z offset)
+// --- ram physics: a vehicle that's rammed by something much heavier gets thrown clear, tumbles and lands
+function launchVehicle(v, fx, fz, sp) {
+  if (v.launchT > 0 || v.dead) return;
+  const L = Math.hypot(fx, fz) || 1; fx /= L; fz /= L;
+  if (G.car === v) exitCar();   // thrown off whatever you were riding
+  v.launchT = 1.6; v.lvx = fx * sp * 0.9; v.lvz = fz * sp * 0.9; v.lvy = 4 + sp * 0.35; v.lspin = (Math.random() - 0.5) * 6; v.ly = 0;
+  v.wasAi = v.ai; v.ai = null;
+  launches.push(v);
+  G.shake = Math.max(G.shake, Math.min(1, sp / 14));
+  if (AC) noise(AC.currentTime, 0.3, "lowpass", 1200, 100, Math.min(1.4, sp / 10));
+}
+function updateLaunches(dt) {
+  for (let i = launches.length - 1; i >= 0; i--) {
+    const v = launches[i]; v.launchT -= dt;
+    v.lvy -= 22 * dt; v.ly = Math.max(0, v.ly + v.lvy * dt); v.x += v.lvx * dt; v.z += v.lvz * dt; v.yaw += v.lspin * dt;
+    v.lvx *= 1 - Math.min(1, dt * 0.6); v.lvz *= 1 - Math.min(1, dt * 0.6);
+    if (v.ly <= 0 && v.lvy < 0) { v.lvy = -v.lvy * 0.3; if (Math.abs(v.lvy) < 1.2) { v.ly = 0; v.lvy = 0; } }
+    v.g.position.set(v.x, v.ly, v.z); v.g.rotation.set(0, v.yaw, Math.min(0.4, (1.6 - v.launchT) * 0.3) * Math.sign(v.lspin || 1), "YXZ");
+    if (v.bossThrow && !v.bossThrowHit && !G.car && Math.hypot(v.x - P.x, v.z - P.z) < 2.2 && Math.abs(v.ly - P.y) < 2) {
+      v.bossThrowHit = true; hurtPlayer(35); G.shake = Math.max(G.shake, 0.8); if (AC) noise(AC.currentTime, 0.3, "lowpass", 1200, 100, 1.2);
+    }
+    if (v.launchT <= 0 && v.ly <= 0.02) { launches.splice(i, 1); v.ai = v.wasAi; v.roll = 0; v.v = 0; v.bossThrow = false; }
+  }
+}
+function pushOutCar(o, R, v, hw, hl, off = 0) {   // circle vs the car's rotated box (or its cabin: off = its z offset)
+  if (hw === undefined) hw = v.hw !== undefined ? v.hw : 0.92;
+  if (hl === undefined) hl = v.hl !== undefined ? v.hl : 2.2;
   const c = Math.cos(v.yaw), s = Math.sin(v.yaw), dx = o.x - v.x, dz = o.z - v.z;
   const lx = c * dx - s * dz, lz = s * dx + c * dz - off;
   if (Math.abs(lx) > hw + R || Math.abs(lz) > hl + R) return false;
@@ -2859,7 +3255,7 @@ function engineOff() {
 const carHud = document.getElementById("carHud");
 function nearestCar() {
   let best = null, bd = 3.4;
-  if (P.y < 0.6) for (const v of vehicles) if (!v.dead) { const d = Math.hypot(v.x - P.x, v.z - P.z); if (d < bd) { bd = d; best = v; } }
+  if (P.y < 0.6) for (const v of vehicles) if (!v.dead && !(v.launchT > 0)) { const d = Math.hypot(v.x - P.x, v.z - P.z); if (d < bd) { bd = d; best = v; } }
   return best;
 }
 function toggleCar() {
@@ -2867,6 +3263,7 @@ function toggleCar() {
   if (G.car) { exitCar(); return; }
   const v = nearestCar(); if (!v) return;
   document.body.classList.add("driving"); G.car = v; v.moved = true; v.ai = null; v.v = 0; G.camYaw = v.yaw; G.hidden = false; hideEl.style.opacity = 0;
+  if (v.riderGrp) v.riderGrp.visible = false;   // you've just dumped the rider off
   W.keyFire = W.mouseFire = false; setTrigger(); W.aiming = false; audio(); engineOn();
   noise(AC.currentTime, 0.15, "lowpass", 1200, 300, 0.4);
 }
@@ -2883,34 +3280,46 @@ function driveStep(dt) {
   const v = G.car;
   const thr = (keys.ArrowUp || keys.KeyW ? 1 : 0) - (keys.ArrowDown || keys.KeyS ? 1 : 0);
   const st = (keys.ArrowLeft || keys.KeyA ? 1 : 0) - (keys.ArrowRight || keys.KeyD ? 1 : 0);
-  const vmax = keys.ShiftLeft || keys.ShiftRight ? 27 : 17;
-  if (thr > 0) v.v += (v.v < 0 ? 20 : 8) * dt;
-  else if (thr < 0) v.v -= (v.v > 0 ? 20 : 6) * dt;
-  else v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), 3.5 * dt);
-  if (keys.Space) v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), 25 * dt);   // hand brake
-  v.v = Math.max(-7, Math.min(vmax, v.v));
-  const sMax = 0.6 / (1 + Math.abs(v.v) * 0.045);
+  const vum = 1 + 0.1 * G.up.vehicle;
+  const vmax = (keys.ShiftLeft || keys.ShiftRight ? v.turbo : v.vmax) * vum;
+  if (thr > 0) v.v += (v.v < 0 ? v.accel * 2.5 : v.accel) * vum * dt;
+  else if (thr < 0) v.v -= (v.v > 0 ? v.accel * 2.5 : v.rev) * vum * dt;
+  else v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), v.fric * dt);
+  if (keys.Space) v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), v.brake * dt);   // hand brake
+  v.v = Math.max(-v.vmax * 0.4, Math.min(vmax, v.v));
+  const sMax = (v.bike ? 0.5 : 0.6) / (1 + Math.abs(v.v) * 0.045);
   v.steer += (st * sMax - v.steer) * Math.min(1, dt * 7);
-  v.yaw += v.v * Math.tan(v.steer) / 2.7 * dt;
+  v.yaw += v.v * Math.tan(v.steer) / v.wb * dt;
   const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), dist = v.v * dt, n = Math.max(1, Math.ceil(Math.abs(dist) / 0.2));
   const v0 = Math.abs(v.v); let hit = 0;
+  const samOff = v.hl * (13 / 22), samR = v.hw;
   for (let i = 0; i < n; i++) {
     v.x += fx * dist / n; v.z += fz * dist / n;
     if (Math.abs(v.v) > 3) for (const p of props) if (!p.down && Math.abs(p.x - v.x) < 5 && Math.abs(p.z - v.z) < 5) {
       const o = { x: p.x, z: p.z }; if (pushOutCar(o, p.r + 0.15, v)) { knockProp(p, fx * Math.sign(v.v), fz * Math.sign(v.v), Math.abs(v.v)); v.v *= 0.8; } }
+    if (v0 > 3) for (const o of vehicles) {   // ram physics: the lighter vehicle gets launched clear of the heavier one
+      if (o === v || o.dead || o.launchT > 0) continue;
+      const dx = o.x - v.x, dz = o.z - v.z, d = Math.hypot(dx, dz), touch = (v.hw + v.hl * 0.5 + o.hw + o.hl * 0.5) * 0.62;
+      if (d > touch || d < 1e-4) continue;
+      const ratio = v.mass / o.mass;
+      if (ratio > 1.5) { launchVehicle(o, dx, dz, Math.min(22, v0 * ratio * 0.5)); v.v *= 0.82; }
+      else if (ratio < 1 / 1.5) { launchVehicle(v, -dx, -dz, Math.min(22, v0 / ratio * 0.5)); break; }
+    }
     for (let it = 0; it < 2; it++) {
       let cx = 0, cz = 0;
-      for (const a of [1.3, -1.3]) { const o = { x: v.x + fx * a, z: v.z + fz * a, y: 0, selfCar: v }, x0 = o.x, z0 = o.z; collideCircle(o, 0.92); cx += (o.x - x0) / 2; cz += (o.z - z0) / 2; }
+      for (const a of [samOff, -samOff]) { const o = { x: v.x + fx * a, z: v.z + fz * a, y: 0, selfCar: v }, x0 = o.x, z0 = o.z; collideCircle(o, samR); cx += (o.x - x0) / 2; cz += (o.z - z0) / 2; }
       if (Math.hypot(cx, cz) > 0.004) { v.x += cx; v.z += cz; hit = Math.max(hit, Math.abs(cx * fx + cz * fz) / Math.hypot(cx, cz)); }
     }
+    if (G.car !== v) break;   // just got launched out of its own driver's seat
   }
+  if (G.car !== v) return;   // the collision above threw the player's own vehicle away: it now flies under updateLaunches
   if (hit > 0.5 && v0 > 1) {   // head-on into something: stop (a glancing scrape just slows)
     if (v0 > 7) { G.shake = Math.min(1, v0 / 20); if (AC) noise(AC.currentTime, 0.35, "lowpass", 1400, 60, Math.min(1.4, v0 / 12)); if (v0 > 16) hurtPlayer((v0 - 16) * 2); }
     v.v *= -0.15;
   } else if (hit > 0) v.v *= 1 - Math.min(0.5, dt * 3);
   carVsBodies(v, fx, fz, v.v);
   // looks: wheels, body roll, headlights
-  for (let i = 0; i < 4; i++) { const w = v.wheels[i]; w.children[0].rotation.x -= dist / 0.34; if (i < 2) w.rotation.y = v.steer; }
+  for (let i = 0; i < v.wheels.length; i++) { const w = v.wheels[i]; w.children[0].rotation.x -= dist / v.wheelR; if (i < v.front) w.rotation.y = v.steer; }
   v.roll += (-v.steer * v.v * 0.012 - v.roll) * Math.min(1, dt * 6);
   v.g.position.set(v.x, 0, v.z); v.g.rotation.set(0, v.yaw, v.roll, "YXZ");
   headL.intensity = night ? 160 : 0; headL.position.set(v.x + fx * 2.3, 0.9, v.z + fz * 2.3); headL.target.position.set(v.x + fx * 14, 0, v.z + fz * 14);
@@ -2920,21 +3329,21 @@ function driveStep(dt) {
 function carCamera(dt) {
   const v = G.car; let d = v.yaw - G.camYaw; d = Math.atan2(Math.sin(d), Math.cos(d));
   G.camYaw += d * Math.min(1, dt * 4);
-  const back = 6.4, bx = Math.sin(G.camYaw), bz = Math.cos(G.camYaw);
+  const back = 4.2 + v.hl, bx = Math.sin(G.camYaw), bz = Math.cos(G.camYaw);   // scale with the vehicle's own length: a bus needs far more clearance than a scooter
   let k = back;   // pull in if a wall is between the car and the camera
   for (let s = 1.5; s <= back; s += 0.5) { const o = { x: v.x + bx * s, z: v.z + bz * s, y: 1.5 }, x0 = o.x, z0 = o.z; collideCircle(o, 0.2);
     if (Math.hypot(o.x - x0, o.z - z0) > 0.01) { k = s - 0.5; break; } }
   camera.position.set(v.x + bx * k, 2.2 + k * 0.12, v.z + bz * k);
-  camera.lookAt(v.x - bx * 3, 1.1, v.z - bz * 3);
+  camera.lookAt(v.x - bx * v.hl * (3 / 2.2), 1.1, v.z - bz * v.hl * (3 / 2.2));
 }
 function updateCarHud() {
-  if (G.car) { carHud.innerHTML = `🚗 <b>${Math.round(Math.abs(G.car.v) * 3.6)}</b> קמ״ש &nbsp;·&nbsp; <small>${MOBILE ? "🚗 לצאת · ג'ויסטיק עד הסוף = טורבו · 🛑 בלם" : "C לצאת · Shift טורבו · Space בלם"}</small>`; carHud.style.opacity = 1; }
-  else if (started && nearestCar()) { carHud.innerHTML = MOBILE ? `🚗 געו בכפתור <b>רכב</b> כדי להיכנס` : `🚗 לחצו <b>C</b> כדי להיכנס לרכב`; carHud.style.opacity = 1; }
+  if (G.car) { const ic = VKIND[G.car.kind].icon; carHud.innerHTML = `${ic} <b>${Math.round(Math.abs(G.car.v) * 3.6)}</b> קמ״ש &nbsp;·&nbsp; <small>${MOBILE ? `${ic} לצאת · ג'ויסטיק עד הסוף = טורבו · 🛑 בלם` : "C לצאת · Shift טורבו · Space בלם"}</small>`; carHud.style.opacity = 1; }
+  else if (started && nearestCar()) { const ic = VKIND[nearestCar().kind].icon; carHud.innerHTML = MOBILE ? `${ic} געו בכפתור <b>רכב</b> כדי להיכנס` : `${ic} לחצו <b>C</b> כדי להיכנס לרכב`; carHud.style.opacity = 1; }
   else carHud.style.opacity = 0;
 }
 
 // ---------------------------------------------------------------- city life: knock-over props, traffic, pedestrians, exploding cars
-const props = [], brokenProps = new Set(), flyers = [], vehMeshes = [], peds = [], pedParts = [], wrecks = [];
+const props = [], brokenProps = new Set(), flyers = [], vehMeshes = [], peds = [], pedParts = [], wrecks = [], shops = [];
 function makeProp(id, cellK, x, z, r, build) {   // a separate, knock-over-able object (lamp, tree, bench...) built by an ordinary builder
   if (brokenProps.has(id)) return;
   const saved = B; B = { geo: new Map(), cols: [], lights: [], doors: [], extra: [], surf: [], hides: [], stairs: [], bldg: [] };
@@ -3010,6 +3419,7 @@ function damageVehicle(v, dmg, pt) {
 function explodeCar(v) {
   if (v.dead) return; v.dead = true; v.ai = null; v.v = 0;
   if (G.car === v) exitCar();
+  { const li = launches.indexOf(v); if (li >= 0) launches.splice(li, 1); }
   const pt = new THREE.Vector3(v.x, 1, v.z); explode(pt); boomLight.intensity = 900;
   const d = Math.hypot(P.x - v.x, P.z - v.z); if (d < 6) hurtPlayer((6 - d) * 10);
   for (const p of peds) if (!p.dead) { const e = Math.hypot(p.x - v.x, p.z - v.z); if (e < 6) killPed(p, p.x - v.x, p.z - v.z, 9 - e); }
@@ -3063,7 +3473,8 @@ function spawnTraffic() {
     const dir = Math.random() < 0.5 ? 1 : -1, ai = { e, dir, spd: 7, wait: 0, ghost: 0 }; lanePiece(ai); ai.s = Math.random() * 0.8;
     const [x, z] = bez(ai.p, ai.s); if (Math.hypot(x - P.x, z - P.z) < 22) continue;
     if (vehicles.some((v) => Math.hypot(v.x - x, v.z - z) < 7)) continue;
-    makeVehicle("t" + trafficN++, null, x, z, 0, CARM[Math.floor(Math.random() * CARM.length)]);
+    const kind = pickWeighted(TRAFFIC_KINDS, Math.random);
+    makeVehicle("t" + trafficN++, null, x, z, 0, matForKind(kind, Math.random), kind, !!VKIND[kind].bike);
     const v = vehicles[vehicles.length - 1]; v.ai = ai; v.moved = true; return;
   }
 }
@@ -3081,13 +3492,13 @@ function updateTraffic(dt) {
     for (const p of peds) if (!p.dead && ahead(p.x, p.z, 1.4)) block = 1;
     if (ai.ghost <= 0) for (const o of vehicles) if (o !== v && ahead(o.x, o.z, 1.9)) block = 2;
     if (block) { ai.spd = Math.max(0, ai.spd - 22 * dt); ai.wait += dt; if (block === 2 && ai.wait > 3) { ai.ghost = 2; ai.wait = 0; } }
-    else { ai.spd = Math.min(ai.turn ? 5 : 9, ai.spd + 5 * dt); ai.wait = 0; }
+    else { ai.spd = Math.min(ai.turn ? v.vmax * (5 / 17) : v.vmax * (9 / 17), ai.spd + 5 * dt); ai.wait = 0; }
     ai.ghost -= dt;
     const ds = ai.spd * dt; ai.s += ds / ai.len;
     if (ai.s >= 1) { const over = (ai.s - 1) * ai.len; if (ai.turn) lanePiece(ai); else turnPiece(ai); ai.s = Math.min(0.99, over / ai.len); }
     const [x, z] = bez(ai.p, ai.s), [x2, z2] = bez(ai.p, Math.min(1, ai.s + 0.02)), [x1, z1] = bez(ai.p, Math.max(0, ai.s - 0.02));
     v.x = x; v.z = z; v.yaw = Math.atan2(-(x2 - x1), -(z2 - z1)); v.v = ai.spd;
-    for (const w of v.wheels) w.children[0].rotation.x -= ds / 0.34;
+    for (const w of v.wheels) w.children[0].rotation.x -= ds / v.wheelR;
     v.g.position.set(x, 0, z); v.g.rotation.set(0, v.yaw, 0);
     carVsBodies(v, -Math.sin(v.yaw), -Math.cos(v.yaw), ai.spd);
   }
@@ -3158,13 +3569,13 @@ function updatePeds(dt) {
   }
 }
 function updateCity(dt) {
-  updateFlyers(dt); updateWrecks(dt);
+  updateFlyers(dt); updateWrecks(dt); updateLaunches(dt);
   if (!THEME.city) return;
   updateTraffic(dt); updatePeds(dt);
 }
 function clearCityLife() {
   for (const p of [...peds]) removePed(p);
-  dropProps(null); brokenProps.clear(); flyers.length = 0;
+  dropProps(null); brokenProps.clear(); flyers.length = 0; launches.length = 0;
   for (const w of wrecks) w.fire.removeFromParent(); wrecks.length = 0;
 }
 
@@ -3670,6 +4081,10 @@ const BTN = {
   tbReload: { down: () => startReload() },
   tbWeapon: { down: () => nextMode(false) },
   tbCar:    { down: () => toggleCar() },
+  tbShop:   { down: () => toggleShop() },
+  tbSlow:   { down: () => useAbility("slow") },
+  tbInvis:  { down: () => useAbility("invis") },
+  tbShield: { down: () => useAbility("shield") },
   tbMap:    { down: () => { mapBig = !mapBig; document.body.classList.toggle("bigMap", mapBig); } },
   tbLight:  { down: () => { flashOn = !flashOn; setMood(night); } },
   tbDay:    { down: () => setMood(!night) },
@@ -3724,6 +4139,10 @@ addEventListener("touchend", touchEnd); addEventListener("touchcancel", touchEnd
 if (MOBILE) stickLabel();
 if (MOBILE) setInterval(() => {   // buttons that depend on the situation
   document.getElementById("tbCar").style.display = THEME.city || G.car ? "" : "none";
+  document.getElementById("tbShop").style.display = nearestShop() ? "" : "none";
+  document.getElementById("tbSlow").style.display = G.slowCharges > 0 ? "" : "none";
+  document.getElementById("tbInvis").style.display = G.invisCharges > 0 ? "" : "none";
+  document.getElementById("tbShield").style.display = G.shieldCharges > 0 ? "" : "none";
   document.getElementById("tbAim").classList.toggle("on", W.aiming);
   document.getElementById("tbAssist").classList.toggle("on", TC.assist);
   document.getElementById("tbLight").classList.toggle("on", flashOn);
@@ -3779,9 +4198,9 @@ function tick(now) {
       L.forwardX.value = f.x; L.forwardY.value = f.y; L.forwardZ.value = f.z; L.upX.value = 0; L.upY.value = 1; L.upZ.value = 0; }
     else { L.setPosition(P.x, P.y + EYE, P.z); L.setOrientation(f.x, f.y, f.z, 0, 1, 0); }
   }
-  hpBar.style.width = G.hp + "%"; hpText.textContent = "בריאות " + Math.ceil(G.hp);
+  hpBar.style.width = G.hp + "%"; hpText.textContent = "בריאות " + Math.ceil(G.hp) + (G.armor > 0 ? " · שריון " + Math.ceil(G.armor) : "");
   if (frame % 3 === 0) {
-    drawMap(); updateCarHud();
+    drawMap(); updateCarHud(); updateShopHud(); updateAbilityHud();
     const ci = cellInfo(pcx, pcz);
     const tn = THEME.prison ? prisonName(ci.type) : ci.type;
     const name = tn === "throne" || tn === "court" || tn === "lift" || tn === "hub" || tn === "yard" || tn === "square" || tn === "park" || THEME.wild ? TYPES[tn] : `${TYPES[tn]} · ${THEME.palettes[ci.pal].name}`;
@@ -3799,7 +4218,7 @@ function step(dt) {
     if (started) driveStep(dt);
     Object.assign(P, { x: G.car.x, z: G.car.z, y: 0, vy: 0, yaw: G.car.yaw });
   } else {
-  if (started) {
+  if (started && !G.shopOpen && !G.liftPanelOpen) {
     if (keys.ArrowLeft) P.yaw += TURN * dt;
     if (TC.turn) P.yaw -= TC.turn * dt;   // touch joystick in "turn" mode
     if (MOBILE) aimAssist(dt);
@@ -3808,7 +4227,7 @@ function step(dt) {
     const s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
     W.moving += ((f || s ? 1 : 0) - W.moving) * Math.min(1, dt * 8);
     if (f || s) {
-      const sp = (keys.ShiftLeft || keys.ShiftRight ? RUN : WALK) * (1 - 0.45 * W.aim) * dt / Math.hypot(f, s);
+      const sp = (keys.ShiftLeft || keys.ShiftRight ? RUN : WALK) * (1 + 0.08 * G.up.spd) * (1 - 0.45 * W.aim) * (P.iceT > 0 ? 0.45 : 1) * dt / Math.hypot(f, s);
       const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), rx = Math.cos(P.yaw), rz = -Math.sin(P.yaw);
       const steps = Math.ceil(sp / 0.15);
       for (let i = 0; i < steps; i++) { P.x += (fx * f + rx * s) * sp / steps; P.z += (fz * f + rz * s) * sp / steps;
@@ -3845,6 +4264,44 @@ setMood(opts.has("night") && !opts.has("day"));   // day by default
 if (opts.has("shot")) document.getElementById("hud").style.display = "none";   // clean screenshots (README)
 if (opts.has("level")) startLevel(+opts.get("level")); else banner("קומה 1", THEME.name);
 startEl.addEventListener("click", begin);
+// ---------------------------------------------------------------- stage 2: local save (level, money, weapons, upgrades, abilities, hp, records)
+const SAVE_KEY = "ipSave1";
+function saveGame() {
+  if (!started && !G.dead) return;   // never overwrite a real save with the idle pre-game state
+  try {
+    G.records.bestLevel = Math.max(G.records.bestLevel, G.level); G.records.bestKills = Math.max(G.records.bestKills, G.kills);
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      level: G.level, money: G.money, armor: G.armor, hp: G.hp, up: G.up,
+      wMode: W.mode, wAmmo: W.ammo, wSp: W.sp,
+      slowCharges: G.slowCharges, invisCharges: G.invisCharges, shieldCharges: G.shieldCharges,
+      kills: G.kills, records: G.records, savedAt: Date.now(),
+    }));
+  } catch (e) {}
+}
+function loadSaveData() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { return null; } }
+function applySave(s) {
+  G.money = s.money || 0; G.armor = s.armor || 0;
+  G.up = Object.assign({ spd: 0, jump: 0, power: 0, vehicle: 0 }, s.up || {});
+  G.slowCharges = s.slowCharges || 0; G.invisCharges = s.invisCharges || 0; G.shieldCharges = s.shieldCharges || 0;
+  G.kills = s.kills || 0; G.records = Object.assign({ bestLevel: 1, bestKills: 0 }, s.records || {});
+  for (const k in SPECIAL) W.sp[k] = (s.wSp && s.wSp[k]) || 0;
+  W.mode = s.wMode && (s.wMode === "m16" || W.sp[s.wMode] > 0) ? s.wMode : "m16";
+  startLevel(s.level || 1);
+  if (s.hp > 0) G.hp = s.hp;
+  if (s.wAmmo != null) W.ammo = s.wAmmo;
+  updateAmmoHud(); updateMoneyHud();
+}
+setInterval(saveGame, 8000);
+addEventListener("beforeunload", saveGame);
+addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveGame(); });
+const startBtnsEl = document.getElementById("startBtns"), newGameBtn = document.getElementById("newGameBtn"), continueBtn = document.getElementById("continueBtn"), recordsMsgEl = document.getElementById("recordsMsg");
+const savedGame = loadSaveData();
+if (savedGame && !opts.has("auto") && !opts.has("level")) {
+  startBtnsEl.style.display = "flex";
+  recordsMsgEl.innerHTML = `משחק שמור: קומה ${savedGame.level || 1} · 💰${savedGame.money || 0} &nbsp;·&nbsp; שיא: קומה ${savedGame.records?.bestLevel || 1}, ${savedGame.records?.bestKills || 0} הרוגים`;
+  newGameBtn.addEventListener("click", (e) => { e.stopPropagation(); localStorage.removeItem(SAVE_KEY); startBtnsEl.style.display = "none"; begin(); });
+  continueBtn.addEventListener("click", (e) => { e.stopPropagation(); startBtnsEl.style.display = "none"; applySave(savedGame); begin(); });
+}
 if (opts.has("auto")) { startEl.style.display = "none"; started = true; }
 if (opts.has("hold")) for (const k of opts.get("hold").split(",")) keys[k] = true;   // test hook: hold keys
 if (opts.has("sim")) {   // test hook: simulate N frames at 60 fps synchronously, report position + loaded cells
@@ -4114,6 +4571,77 @@ if (opts.has("climbtest")) {   // walk up a house staircase; then a zombie must 
   document.body.dataset.trace = tr.join(' | ') + ' || stairs=' + JSON.stringify(hc.stairs.map(s=>s.path.map(p=>p.map(v=>+v.toFixed(1))))) + ' bldg=' + JSON.stringify(hc.bldg.map(b=>[b.x0,b.x1,b.z0,b.z1,b.inX,b.inZ,b.outX,b.outZ].map(v=>+v.toFixed(1)))) + ' P=' + P.x.toFixed(1)+','+P.z.toFixed(1);
   document.body.dataset.climb = `stairY=${y1.toFixed(2)},roofY=${y2.toFixed(2)},zombieT=${t.toFixed(1)},zombieY=${(z.y || 0).toFixed(2)},maxY=${top.toFixed(2)},d=${z.d.toFixed(2)},at=${z.x.toFixed(1)},${z.z.toFixed(1)}`;
 }
+if (opts.has("towertest")) {   // walk up a city tower's real office floors, flight by flight, via its internal stairwell
+  G.spawnT = 1e9; started = true;
+  let tc = null, td = 1e9;
+  for (const c of cells.values()) if (c.info.type === "tower" && c.stairs.length > 1) { const d = Math.hypot(c.stairs[0].path[0][0], c.stairs[0].path[0][1]); if (d < td) { td = d; tc = c; } }
+  const flights = tc.stairs;
+  pcx = cellOf(flights[0].path[1][0]); pcz = cellOf(flights[0].path[1][1]); refreshCells(pcx, pcz, true);
+  const reached = [0];
+  for (const f of flights) {
+    P.x = f.path[1][0]; P.z = f.path[1][1]; P.y = f.yb;
+    P.yaw = Math.atan2(-(f.path[2][0] - P.x), -(f.path[2][1] - P.z)); keys.ArrowUp = true;
+    for (let i = 0; i < 220 && P.y < f.yt - 0.3; i++) step(1 / 60);
+    keys.ArrowUp = false; reached.push(+P.y.toFixed(2));
+  }
+  document.body.dataset.tower = `flights=${flights.length},y=${reached.join(",")},topY=${flights[flights.length - 1].yt.toFixed(1)}`;
+}
+if (opts.has("savetest")) {   // save the current progress to localStorage, reset in memory, then load it back and check every field round-trips
+  G.spawnT = 1e9; started = true;
+  G.money = 777; G.armor = 55; G.up.spd = 2; G.up.power = 1; G.slowCharges = 3; G.kills = 42; W.sp.fire = 10; W.mode = "fire"; W.ammo = 7; G.hp = 80;
+  saveGame();
+  const hasRaw = !!localStorage.getItem(SAVE_KEY);
+  G.money = 0; G.armor = 0; G.up = { spd: 0, jump: 0, power: 0, vehicle: 0 }; G.slowCharges = 0; G.kills = 0; W.sp.fire = 0; W.mode = "m16"; W.ammo = 30; G.hp = 100;
+  applySave(loadSaveData());
+  const roundTrip = `hasRaw=${hasRaw},money=${G.money},armor=${G.armor},upSpd=${G.up.spd},upPower=${G.up.power},slowCh=${G.slowCharges},kills=${G.kills},fireAmmo=${W.sp.fire},mode=${W.mode},ammo=${W.ammo},hp=${G.hp},level=${G.level}`;
+  started = false; G.dead = false; G.money = 999;   // simulate the idle pre-game start screen trying to autosave: must NOT clobber the real save
+  saveGame(); started = true;
+  const guarded = JSON.parse(localStorage.getItem(SAVE_KEY)).money;
+  document.body.dataset.save = `${roundTrip},idleGuardMoney=${guarded}`;
+  localStorage.removeItem(SAVE_KEY);
+}
+if (opts.has("stairview")) {   // stand at the bottom of a tower's 2nd flight, looking straight up the shaft (screenshot)
+  G.spawnT = 1e9; started = true;
+  let tc = null, td = 1e9;
+  for (const c of cells.values()) if (c.info.type === "tower" && c.stairs.length > 2) { const d = Math.hypot(c.stairs[0].path[0][0], c.stairs[0].path[0][1]); if (d < td) { td = d; tc = c; } }
+  const f = tc.stairs[1];
+  P.x = f.path[1][0]; P.z = f.path[1][1]; P.y = f.yb + 0.3; pcx = cellOf(P.x); pcz = cellOf(P.z); refreshCells(pcx, pcz, true);
+  P.yaw = Math.atan2(-(f.path[2][0] - P.x), -(f.path[2][1] - P.z)); P.pitch = 0.25;
+}
+if (opts.has("shopview")) {   // stand at the nearest shop and open the buy panel (screenshot)
+  G.spawnT = 1e9; started = true; G.money = 340;
+  let sc = null, sd = 1e9;
+  for (const s of shops) { const d = Math.hypot(s.x - P.x, s.z - P.z); if (d < sd) { sd = d; sc = s; } }
+  P.x = sc.x; P.z = sc.z; P.y = 0; pcx = cellOf(P.x); pcz = cellOf(P.z); refreshCells(pcx, pcz, true);
+  openShop();
+}
+if (opts.has("moneytest")) {   // killing zombies and the boss pays money; abilities use charges, run for their duration, and the shield blocks damage
+  G.spawnT = 1e9; started = true; G.money = 0; G.slowCharges = 1; G.invisCharges = 1; G.shieldCharges = 1;
+  const z = makeZombie(P.x, P.z - 3, false); z.hp = 1; z.emerge = 0;
+  damageZombie(z, "head", new THREE.Vector3(z.x, 1.6, z.z), new THREE.Vector3(0, 0, 1), 1);
+  const afterKill = G.money;
+  const b = makeZombie(P.x, P.z - 3, false); b.boss = true; b.hp = 1; b.emerge = 0;
+  damageZombie(b, "head", new THREE.Vector3(b.x, 1.6, b.z), new THREE.Vector3(0, 0, 1), 1);
+  const afterBoss = G.money;
+  useAbility("slow"); const slowOn = G.slowT, slowCh = G.slowCharges;
+  useAbility("invis"); const invisOn = G.invisT;
+  useAbility("shield"); const shieldOn = G.shieldT;
+  G.hp = 50; hurtPlayer(30); const hpAfterShield = G.hp;
+  document.body.dataset.money = `afterKill=${afterKill},afterBoss=${afterBoss},slowOn=${slowOn.toFixed(1)},slowCh=${slowCh},invisOn=${invisOn.toFixed(1)},shieldOn=${shieldOn.toFixed(1)},hpAfterShield=${hpAfterShield}`;
+}
+if (opts.has("shoptest")) {   // walk up to a shop and buy life, armor (which then absorbs a hit), an upgrade level, and a weapon
+  G.spawnT = 1e9; started = true; G.money = 500; G.armor = 0; G.hp = 60;
+  let sc = null, sd = 1e9;
+  for (const s of shops) { const d = Math.hypot(s.x - P.x, s.z - P.z); if (d < sd) { sd = d; sc = s; } }
+  P.x = sc.x; P.z = sc.z; P.y = 0; pcx = cellOf(P.x); pcz = cellOf(P.z); refreshCells(pcx, pcz, true);
+  const near = !!nearestShop(), m0 = G.money;
+  buyLife(); const hp1 = G.hp, m1 = G.money;
+  buyArmor(); const ar1 = G.armor, m2 = G.money;
+  hurtPlayer(40); const hp2 = G.hp, ar2 = G.armor;
+  const up0 = G.up.spd; buyUpgrade("spd"); const up1 = G.up.spd, m3 = G.money;
+  const sp0 = W.sp.fire; buyWeapon("fire"); const sp1 = W.sp.fire, m4 = G.money;
+  document.body.dataset.shop = `near=${near},m0=${m0},hp1=${hp1},m1=${m1},armor1=${ar1},m2=${m2},hp2=${hp2.toFixed(1)},armor2=${ar2.toFixed(1)},up=${up0}->${up1},m3=${m3},fire=${sp0}->${sp1},m4=${m4}`;
+}
 if (opts.has("hidetest")) {   // player in a hiding spot: a zombie 8 m away must not see / chase
   G.spawnT = 1e9; started = true;
   let h = null;
@@ -4155,6 +4683,31 @@ if (opts.has("showdrops")) { G.spawnT = 1e9; const fx = -Math.sin(P.yaw), fz = -
   Object.keys(SPECIAL).forEach((k, i) => { for (const kk in SPECIAL) SPECIAL[kk].w = kk === k ? 1 : 0;
     dropWeapon({ x: P.x + fx * (3 + i * 1.4) + (i % 2 ? 0.9 : -0.9), z: P.z + fz * (3 + i * 1.4) }); });
   const md = opts.get("showdrops") || "fire"; W.sp[md] = SPECIAL[md].ammo; W.mode = md; updateAmmoHud(); }
+if (opts.has("bossattacktest")) {   // each boss kind's special attack fires without crashing and does its immediate, synchronous thing
+  G.spawnT = 1e9; started = true; G.hp = 100;
+  const out = [];
+  for (const kind of ["city", "ice", "wild", "prison"]) {
+    const b = spawnBoss([P.x + 6, P.z]); b.kind = kind; b.emerge = 0; b.exposed = 0; b.d = 10;
+    if (kind === "city") makeVehicle("bat_city", null, P.x + 3, P.z, 0, CARM[0]);
+    bossSpecialAttack(b);
+    if (kind === "city") out.push(`city:exposed=${b.exposed.toFixed(1)},carThrown=${vehicles.some((v) => v.bossThrow)}`);
+    else if (kind === "ice") out.push(`ice:exposed=${b.exposed.toFixed(1)}`);
+    else if (kind === "wild") out.push(`wild:leapT=${(b.leapT || 0).toFixed(2)}`);
+    else out.push(`prison:exposed=${b.exposed.toFixed(1)},zombies=${zombies.length}`);
+    removeZombie(b);
+  }
+  for (const v of [...vehicles]) if (v.id === "bat_city") removeVehicle(v);
+  document.body.dataset.bossattack = out.join(" | ");
+}
+if (opts.has("liftview")) { G.spawnT = 1e9; started = true; G.records.bestLevel = 3; openLiftPanel(); G.liftInput = opts.get("liftview") || ""; renderLiftPanel(); }
+if (opts.has("liftpaneltest")) {   // elevator floor-select panel: type a floor and warp, or get turned away if it's above the record
+  G.spawnT = 1e9; started = true; G.records.bestLevel = 3;
+  openLiftPanel(); const openOk = G.liftPanelOpen;
+  G.liftInput = "2"; confirmLiftPanel(); const after2 = `level=${G.level},open=${G.liftPanelOpen}`;
+  openLiftPanel(); G.liftInput = "9"; confirmLiftPanel(); const after9 = `level=${G.level},open=${G.liftPanelOpen},hasMsg=${liftMsgEl.textContent.includes("9")}`;
+  closeLiftPanel();
+  document.body.dataset.liftpanel = `openOk=${openOk},after2=${after2},after9=${after9}`;
+}
 if (opts.has("bosstest")) {   // boss 9 m ahead; shoot it until it dies -> the elevator must appear
   G.spawnT = 1e9; G.levelKills = killTarget(); started = true;
   const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), b = spawnBoss([P.x + fx * 9, P.z + fz * 9]);
