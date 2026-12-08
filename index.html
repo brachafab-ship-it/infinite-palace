@@ -2492,7 +2492,7 @@ function updateZombies(dt) {
     G.spawnT -= dt;
     const want = Math.min(42, 12 + 5 * (G.level - 1) + Math.floor(G.levelKills / 2));
     if (G.spawnT <= 0) { G.spawnT = 0.6; if (zombies.filter((z) => z.state !== "dead").length < want) trySpawn(); }
-    if (!THEME.wild && G.time - G.lastHurt > 6) G.hp = Math.min(100, G.hp + 4 * dt);
+    if (G.time - G.lastHurt > 6) G.hp = Math.min(100, G.hp + 4 * dt);   // passive regen everywhere, including the wild (hunting hearts there still heals faster/instantly on top of this)
   }
   for (let i = zombies.length - 1; i >= 0; i--) {
     const z = zombies[i];
@@ -4767,7 +4767,7 @@ if (opts.has("bosstest")) {   // boss 9 m ahead; shoot it until it dies -> the e
 }
 if (opts.has("showboss")) { G.spawnT = 1e9; G.levelKills = killTarget(); const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw);
   const b = spawnBoss([P.x + fx * 9, P.z + fz * 9]); b.emerge = 0; b.yaw = Math.atan2(-fx, -fz); b.curSpeed = 1; b.phase = 1; animZombie(b, 0.016); }
-if (opts.has("regentest")) {   // does hp regen on this level after 6s untouched? (floor 3 / wild is the only one that should say no)
+if (opts.has("regentest")) {   // does hp regen on this level after 6s untouched? now true on every floor, including the wild
   G.spawnT = 1e9; started = true; G.hp = 50; G.lastHurt = -1e9;
   for (let t = 0; t < 8; t += 1 / 30) { G.time += 1 / 30; updateZombies(1 / 30); }
   document.body.dataset.regen = `level=${G.level},theme=${THEME.name},wild=${!!THEME.wild},hpAfter8s=${G.hp.toFixed(1)}`;
