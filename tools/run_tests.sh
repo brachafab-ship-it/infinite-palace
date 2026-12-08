@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Runs the game's built-in automatic tests in headless Chrome and prints each result line.
+# Usage:  bash tools/run_tests.sh            (all tests)
+#         bash tools/run_tests.sh killtest   (only tests whose name contains "killtest")
+# Each test is a URL hash ("hook"). The game runs a scripted scenario and writes the result into a data-* attribute.
+set -u
+cd "$(dirname "$0")/.."
+
+# find Chrome (Windows / macOS / Linux)
+CH=""
+for c in "/c/Program Files/Google/Chrome/Application/chrome.exe" \
+         "/c/Program Files (x86)/Google/Chrome/Application/chrome.exe" \
+         "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+         "$(command -v google-chrome 2>/dev/null)" "$(command -v chromium 2>/dev/null)"; do
+  [ -n "$c" ] && [ -x "$c" ] && { CH="$c"; break; }
+done
+[ -z "$CH" ] && { echo "Chrome not found"; exit 1; }
+
+# file:// URL of index.html (works with spaces in the path)
+ABS="$(pwd)/index.html"
+case "$ABS" in /[a-z]/*) ABS="${ABS:1:1}:${ABS:2}"; ABS="${ABS^}";; esac   # /c/Users -> C:/Users (Git Bash)
+URL="file:///${ABS// /%20}"
+URL="${URL/file:\/\/\/\//file:///}"
+
+# hook | attribute it writes | what a pass looks like
+TESTS=(
+  "auto&killtest|kill|state=dead within 3 shots"
+  "auto&drivetest|drive|inCar=true, moved ~45-50 m, zombie=dead, out=true"
+  "auto&nozombies&lifetest|life|traffic>0, offRoad=0, lampDown=true, carDead=true"
+  "auto&climbtest|climb|player reaches y≈3 and ≈6, zombie reaches the roof"
+  "auto&hidetest|hide|hidden=true"
+  "auto&nozombies&jumptest|jump|single ≈1.2 m, double ≈3.3 m"
+  "auto&nozombies&falltest|fall|3m=0, 6m≈15, 12m≈58, 25m=dead; bench 0.53; car 1.48"
+  "auto&nozombies&wildtest|wild|lion dies, heart heals, zebra flees, monkey jumps and dies"
+  "auto&level=2&bosstest=0.12|boss|boss dead, lift appears"
+  "auto&level=4&crushtest=in|crush|dead (caught in the door)"
+  "auto&level=4&crushtest=safe|crush|alive"
+  "auto&stuckfire|stuck|trigger released by itself"
+  "mobile&auto&nozombies&touchtest|touch|joystick moves/turns, drag looks, fire shoots, jump vy=7.5, assist lock=true"
+  "mobile&auto&drivetest|drive|same as drivetest, in phone mode"
+)
+
+fail=0
+for t in "${TESTS[@]}"; do
+  IFS='|' read -r hook attr expect <<< "$t"
+  [ $# -gt 0 ] && [[ "$hook" != *"$1"* ]] && continue
+  out=$("$CH" --headless=new --use-angle=swiftshader --enable-unsafe-swiftshader --window-size=844,390 \
+        --virtual-time-budget=20000 --dump-dom "$URL#$hook" 2>/dev/null | grep -oE "data-$attr=\"[^\"]*\"" | head -1)
+  printf '\n▶ %s\n  expect: %s\n  got:    %s\n' "$hook" "$expect" "${out:-<no result — test did not finish or JS error>}"
+  [ -z "$out" ] && fail=1
+done
+exit $fail

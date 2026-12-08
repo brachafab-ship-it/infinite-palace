@@ -3842,6 +3842,7 @@ document.getElementById("startMsg").innerHTML = MOBILE ? "געו במסך כדי
 const begin = () => { audio(); goFullscreen(); if (G.dead) return resetGame(); startEl.style.display = "none"; started = true; if (!MOBILE) cv.requestPointerLock?.(); };
 if (opts.has("nolight")) flashOn = false;
 setMood(opts.has("night") && !opts.has("day"));   // day by default
+if (opts.has("shot")) document.getElementById("hud").style.display = "none";   // clean screenshots (README)
 if (opts.has("level")) startLevel(+opts.get("level")); else banner("קומה 1", THEME.name);
 startEl.addEventListener("click", begin);
 if (opts.has("auto")) { startEl.style.display = "none"; started = true; }
@@ -4007,8 +4008,9 @@ if (opts.has("wildtest")) {   // floor 3: terrain; a lion attacks (weakly); shoo
     P.x = t0.x + 6; P.z = t0.z + 6; pcx = cellOf(P.x); pcz = cellOf(P.z);
     let jumped = 0; for (let i = 0; i < 120; i++) { G.time += 1 / 30; updateWild(1 / 30); if (M0.jump && !M0.wasJ) jumped++; M0.wasJ = !!M0.jump; }
     for (let i = 0; i < 60 && M0.jump; i++) { G.time += 1 / 30; updateWild(1 / 30); }
-    let ms = 0; P.x = M0.x + 4; P.z = M0.z + 4;
-    while (!M0.dead && ms < 40) { W.reload = 0; W.ammo = 30; W.mode = "m16"; M0.alarmT = -1; M0.nextJ = 9; scene.updateMatrixWorld(true);
+    let ms = 0;
+    while (!M0.dead && ms < 40) { const ang = 0.785 + Math.floor(ms / 3) * 0.9; P.x = M0.x + Math.cos(ang) * 5.5; P.z = M0.z + Math.sin(ang) * 5.5;   // walk around the tree if leaves hide it
+      W.reload = 0; W.ammo = 30; W.mode = "m16"; M0.alarmT = -1; M0.nextJ = 9; scene.updateMatrixWorld(true);
       camera.position.set(P.x, EYE, P.z); camera.lookAt(M0.x, M0.y + 0.35, M0.z); camera.updateMatrixWorld(); fire(); ms++; }
     for (let i = 0; i < 90; i++) { G.time += 1 / 30; updateWild(1 / 30); }
     mres = `perchY=${y0.toFixed(1)},jumps=${jumped},mShots=${ms},mDead=${M0.dead},mGroundY=${M0.y.toFixed(2)},mHeal=${M0.S.heal}`; }
