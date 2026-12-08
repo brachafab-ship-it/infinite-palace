@@ -4789,8 +4789,27 @@ if (MP_ON) {
   const mpAnswerOutWrap = document.getElementById("mpAnswerOutWrap"), mpAnswerOutEl = document.getElementById("mpAnswerOut"), mpCopyAnswerBtn = document.getElementById("mpCopyAnswer");
   mpBtn.style.display = "block";
   const mpSetStatus = (s) => { mpStatusEl.textContent = s; };
-  const RTC_CFG = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };   // STUN only: to find each player's own reachable address, not a relay for game traffic
-  let mpPC = null, mpDC = null;
+  // STUN finds each player's own reachable address. Most home networks connect directly after that. Some
+  // routers (symmetric NAT, some mobile carriers) can't be traversed with STUN alone — for those, traffic falls
+  // back to relaying through the free public TURN server below (openrelay.metered.ca, published for public use;
+  // unlike the STUN-only case, a relayed connection's game traffic does pass through that third-party server).
+  const RTC_CFG = { iceServers: [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun.relay.metered.ca:80" },
+    { urls: "turn:global.relay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
+    { urls: "turn:global.relay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" },
+    { urls: "turn:global.relay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" },
+  ] };
+  let mpPC = null, mpDC = null, mpConnectTimeout = null;
+  function mpWatchConnection(pc) {
+    clearTimeout(mpConnectTimeout);
+    mpConnectTimeout = setTimeout(() => { if (pc.connectionState !== "connected") mpSetStatus("לא הצלחנו להתחבר תוך 15 שניות — בדקו שהעתקתם את הקוד/התשובה במלואם, או נסו שוב"); }, 15000);
+    pc.addEventListener("connectionstatechange", () => {
+      if (pc.connectionState === "failed") mpSetStatus("החיבור נכשל (ככל הנראה חסימת רשת/NAT) — נסו לרענן ולהתחיל מחדש");
+      else if (pc.connectionState === "disconnected") mpSetStatus("החיבור התנתק");
+      else if (pc.connectionState === "connected") clearTimeout(mpConnectTimeout);
+    });
+  }
   mpBtn.addEventListener("click", () => { mpPanel.style.display = mpPanel.style.display === "block" ? "none" : "block"; });
   mpCloseBtn.addEventListener("click", () => { mpPanel.style.display = "none"; });
   const mpCopy = (el) => { el.select(); try { navigator.clipboard.writeText(el.value); } catch (e) {} };
@@ -4841,7 +4860,7 @@ if (MP_ON) {
   }
   mpCreateBtn.addEventListener("click", () => mpDoCreate().catch((e) => mpSetStatus("שגיאה: " + e)));
   mpConnectBtn.addEventListener("click", async () => {
-    try { await mpPC.setRemoteDescription(JSON.parse(atob(mpAnswerInEl.value.trim()))); mpSetStatus("מתחבר..."); }
+    try { await mpPC.setRemoteDescription(JSON.parse(atob(mpAnswerInEl.value.trim()))); mpSetStatus("מתחבר..."); mpWatchConnection(mpPC); }
     catch (e) { mpSetStatus("הקוד לא תקין — בדקו שהעתקתם את כל הטקסט"); }
   });
   mpJoinStartBtn.addEventListener("click", () => { mpIdle.style.display = "none"; mpJoining.style.display = "block"; });
@@ -4850,6 +4869,7 @@ if (MP_ON) {
       const offer = JSON.parse(atob(mpOfferInEl.value.trim()));
       mpPC = new RTCPeerConnection(RTC_CFG);
       mpPC.ondatachannel = (ev) => mpWireDataChannel(ev.channel);
+      mpWatchConnection(mpPC);
       await mpPC.setRemoteDescription(offer);
       const answer = await mpPC.createAnswer(); await mpPC.setLocalDescription(answer);
       await mpWaitIce(mpPC);
