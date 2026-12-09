@@ -35,6 +35,7 @@
   #hpBar { height: 100%; width: 100%; background: linear-gradient(#d23a2a, #7a1010); transition: width .15s; }
   #hurt { position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0;
           background: radial-gradient(ellipse at center, rgba(0,0,0,0) 45%, rgba(150,0,0,.55) 75%, rgba(90,0,0,.95) 100%); }
+  #thunderFx { position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0; background: #e8f0ff; }
   #hitm { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -52%); font: bold 26px Arial; z-index: 3;
           pointer-events: none; opacity: 0; color: #fff; text-shadow: 0 0 3px #000; }
   #obj { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 2; color: #f3e6c4; font-size: 15px;
@@ -199,7 +200,7 @@
 </div>
 <div id="cross"><i id="c1"></i><i id="c2"></i><i id="c3"></i><i id="c4"></i></div>
 <div id="obj"></div><div id="boss"><span id="bossName"></span><div id="bossOuter"><div id="bossBar"></div></div></div><div id="banner"><b></b><span></span></div><div id="fade"></div>
-<div id="hurt"></div><div id="hitm">✕</div>
+<div id="hurt"></div><div id="thunderFx"></div><div id="hitm">✕</div>
 <div id="hp"><span id="hpText">בריאות 100</span><div id="hpOuter"><div id="hpBar"></div></div></div>
 <div id="ammo"><b id="ammoN">30</b> <span id="ammoMax">/ 30</span><small id="ammoMode">אוטומטי</small><small id="ammoInv"></small></div><div id="pickMsg"></div><div id="carHud"></div><div id="shopHud"></div><div id="hide">🫥 במחבוא — הזומבים לא רואים אותך</div><div id="scope"></div>
 <div id="money">💰 0</div><div id="abilityHud"></div>
@@ -546,7 +547,7 @@ const THEMES = [
       { name: "סמטת הלבנים", wall: ["#a65e44", "#4a2418"], floor: ["#7a5430", "#5a3c22"] }],
     wall: "stucco", floor: "planks", trim: 0x9a9a94, column: 0xd8d4cc, ceil: ["#d8d4cc", "#9a9a94"],
     fog: 0x0a0d18, hemi: 0x7080b8, lamp: 0xffb868 },
-  { name: "קומת הכסף והקרח", palettes: [
+  { name: "קומת הכסף והקרח", ice: true, palettes: [
       { name: "אולם הקרח", wall: ["#bcd6e6", "#5f8fb0"], floor: ["#f2f7fb", "#8fb4d0"] },
       { name: "אולם הכסף", wall: ["#9aa4ae", "#eef3f8"], floor: ["#e6ebf0", "#4c5a6e"] },
       { name: "אולם החצות", wall: ["#18243c", "#8fb4dc"], floor: ["#d6e2ee", "#18243c"] },
@@ -1396,6 +1397,8 @@ const NIGHT_SKY = canvasTex(4, 256, (g, w, h) => {
   g.fillStyle = s; g.fillRect(0, 0, w, h);
 }, false);
 let night = true, flashOn = true, poolBase = 40;
+const DAY_LEN = 150, NIGHT_LEN = 110;   // auto day/night cycle: seconds per phase (manual N/L toggles also reset this via setMood)
+let dayNightT = DAY_LEN;
 function applyTheme(level) {
   THEME = THEMES[(level - 1) % THEMES.length];
   for (const p of PM) { p.wall.map.dispose(); p.floor.map.dispose(); p.wall.dispose(); p.floor.dispose(); p.band.dispose(); }
@@ -1411,6 +1414,7 @@ function applyTheme(level) {
 }
 function setMood(n) {
   night = n;
+  dayNightT = n ? NIGHT_LEN : DAY_LEN;
   scene.background = n ? NIGHT_SKY : DAY_SKY;
   scene.fog.color.set(n ? THEME.fog : FOG); scene.fog.near = n ? 4 : 22; scene.fog.far = n ? 42 : 66;
   hemi.intensity = n ? (THEME.wild ? 0.5 : 0.2) : 1.1; hemi.color.set(n ? THEME.hemi : 0xfff1dc); hemi.groundColor.set(n ? 0x140e0a : 0x6a5238);
@@ -1423,6 +1427,71 @@ function setMood(n) {
 }
 scene.add(camera);
 renderer.autoClear = false;
+
+// ---------------------------------------------------------------- stage 4: weather (rain/snow per theme, with thunder+sound during storms)
+const WEATHER_N = MOBILE ? 140 : 420, WEATHER_R = 26, WEATHER_H = 24;
+const weatherPos = new Float32Array(WEATHER_N * 3), weatherPhase = new Float32Array(WEATHER_N);
+for (let i = 0; i < WEATHER_N; i++) {
+  weatherPos[i * 3] = (Math.random() - 0.5) * WEATHER_R * 2; weatherPos[i * 3 + 1] = Math.random() * WEATHER_H; weatherPos[i * 3 + 2] = (Math.random() - 0.5) * WEATHER_R * 2;
+  weatherPhase[i] = Math.random() * 6.28;
+}
+const weatherGeo = new THREE.BufferGeometry(); weatherGeo.setAttribute("position", new THREE.BufferAttribute(weatherPos, 3));
+const rainMat = new THREE.PointsMaterial({ color: 0xaac8ff, size: 0.16, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending });
+const snowMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.26, transparent: true, opacity: 0.9, depthWrite: false });
+const weatherPts = new THREE.Points(weatherGeo, rainMat); weatherPts.visible = false; weatherPts.frustumCulled = false; scene.add(weatherPts);
+const thunderFxEl = document.getElementById("thunderFx");
+let weather = "clear", weatherT = 6 + Math.random() * 14, thunderT = 99, thunderFlash = 0;   // ambient-only, not saved (like night/flashOn above)
+function pickWeather() {
+  if (THEME.ice) return Math.random() < 0.55 ? "snow" : "clear";
+  if (THEME.city || THEME.prison) return Math.random() < 0.4 ? "rain" : "clear";
+  return "clear";   // the wild floor keeps clear skies
+}
+function triggerThunder() {
+  thunderFlash = 1;
+  if (AC) { const a = AC, t = a.currentTime; noise(t, 0.12, "highpass", 4200, 1400, 0.55); noise(t + 0.09, 1.3, "lowpass", 220, 45, 0.75); }
+}
+let rainAmbNode = null, rainAmbGain = null, rainAmbKind = null;
+function setRainAmbience(kind) {   // kind: null (silence) | "rain" | "snow" (soft wind) — looping filtered noise, faded in/out
+  if (rainAmbKind === kind) return;
+  rainAmbKind = kind;
+  if (rainAmbNode) { const old = rainAmbNode, oldG = rainAmbGain; oldG.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + 1.2); setTimeout(() => { try { old.stop(); } catch (e) {} }, 1300); rainAmbNode = null; rainAmbGain = null; }
+  if (kind) {
+    const src = AC.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    const f = AC.createBiquadFilter(); f.type = kind === "rain" ? "bandpass" : "lowpass"; f.frequency.value = kind === "rain" ? 2600 : 500; f.Q.value = kind === "rain" ? 0.5 : 0.8;
+    const g = AC.createGain(); g.gain.value = 0.0001;
+    src.connect(f).connect(g).connect(master); src.start();
+    g.gain.exponentialRampToValueAtTime(kind === "rain" ? 0.22 : 0.09, AC.currentTime + 1.5);
+    rainAmbNode = src; rainAmbGain = g;
+  }
+}
+function updateWeather(dt, now) {
+  weatherT -= dt;
+  if (weatherT <= 0) { weather = pickWeather(); weatherT = 20 + Math.random() * 40; }
+  const active = weather !== "clear";
+  weatherPts.visible = active;
+  if (active) {
+    weatherPts.material = weather === "snow" ? snowMat : rainMat;
+    weatherPts.position.set(P.x, 0, P.z);
+    const speed = weather === "snow" ? 2.4 : 15;
+    for (let i = 0; i < WEATHER_N; i++) {
+      let y = weatherPos[i * 3 + 1] - speed * dt;
+      if (weather === "snow") weatherPos[i * 3] += Math.sin(now * 0.0012 + weatherPhase[i]) * dt * 0.7;
+      if (y < 0) y = WEATHER_H + Math.random() * 4;
+      weatherPos[i * 3 + 1] = y;
+    }
+    weatherGeo.attributes.position.needsUpdate = true;
+  }
+  if (active && weather === "rain" && night && (THEME.city || THEME.prison)) {
+    thunderT -= dt;
+    if (thunderT <= 0) { triggerThunder(); thunderT = 6 + Math.random() * 14; }
+  } else thunderT = 3 + Math.random() * 6;
+  if (thunderFlash > 0) { thunderFlash = Math.max(0, thunderFlash - dt * 2.2); thunderFxEl.style.opacity = thunderFlash * 0.35; }
+  if (AC) setRainAmbience(active ? weather : null);
+}
+function updateDayNight(dt) {
+  dayNightT -= dt;
+  if (dayNightT <= 0) setMood(!night);   // setMood resets dayNightT to the new phase's full length
+}
 
 // ---------------------------------------------------------------- weapon: M16-style rifle built from primitives, drawn in its own
 // scene on top of the world (so it never clips into walls)
@@ -2263,6 +2332,7 @@ function startLevel(n) {
   G.level = n; G.levelKills = 0; G.spawnT = 3; G.hp = 100; G.bossState = "none"; G.boss = null; bossEl.style.display = "none";
   if (G.car) exitCar(); dropVehicles(null); clearCityLife(); clearWild();
   applyTheme(n); setMood(night);
+  weather = "clear"; weatherT = 10 + Math.random() * 20; weatherPts.visible = false;
   while (zombies.length) removeZombie(zombies[0]);
   for (const k of [...cells.keys()]) removeCell(k);
   holes.length = 0; queue = []; dfKey = ""; visited.clear();
@@ -4232,6 +4302,8 @@ function tick(now) {
   updateRide(dt);
   updateCity(dt);
   updateWild(dt);
+  updateWeather(dt, now);
+  updateDayNight(dt);
   bannerT -= dt; if (bannerT <= 0) bannerEl.style.opacity = 0;
   if (frame % 6 === 0) updateObjective();
   // effects: hurt vignette (+ persistent when low), hit marker, flickering chandeliers, 3D sound listener
@@ -4310,6 +4382,8 @@ if (opts.has("nolight")) flashOn = false;
 setMood(opts.has("night") && !opts.has("day"));   // day by default
 if (opts.has("shot")) document.getElementById("hud").style.display = "none";   // clean screenshots (README)
 if (opts.has("level")) startLevel(+opts.get("level")); else banner("קומה 1", THEME.name);
+if (opts.has("rain")) { weather = "rain"; weatherT = 1e9; }   // force weather for screenshots/tests (must come after startLevel, which otherwise resets weather to clear)
+if (opts.has("snow")) { weather = "snow"; weatherT = 1e9; }
 startEl.addEventListener("click", begin);
 // ---------------------------------------------------------------- stage 2: local save (level, money, weapons, upgrades, abilities, hp, records)
 const SAVE_KEY = "ipSave1";
@@ -4550,6 +4624,39 @@ if (opts.has("wildview")) {   // floor 3 screenshot: a line-up of animals in fro
     ? [["lion", -2.5, 6, 0.6], ["croc", 2.5, 7, -0.9], ["hyena", -6, 10, 1.2], ["leopard", 5.5, 11, -1.4], ["tapir", 0.5, 12, 1.6], ["boar", -1, 4.5, -2.2]]
     : [["elephant", -6, 16, 1.0], ["giraffe", 6, 17, -0.7], ["rhino", 1, 12, 1.5], ["zebra", -3.5, 7, 0.9], ["gazelle", 3, 6, -0.6], ["boar", -0.5, 4.5, -1.8]];
   for (const [k, dx, dz, y] of A) { const a = makeAnimal(k, P.x + dx, P.z + dz); a.yaw = y; }
+}
+if (opts.has("weatherview")) {   // screenshot: force the requested weather and stand in the open so it's clearly visible
+  G.spawnT = 1e9; started = true; startLevel(+(opts.get("lvl") || 1));
+  weather = opts.get("weatherview") || "rain"; weatherT = 1e9;
+  P.x = 0; P.z = -9; P.yaw = Math.PI; P.pitch = 0; pcx = cellOf(P.x); pcz = cellOf(P.z); refreshCells(pcx, pcz, true);
+}
+if (opts.has("weathertest")) {   // weather particles + thunder: force rain on floor 1, snow on floor 2, confirm floor 3 (wild) stays clear
+  startLevel(1); weather = "rain"; weatherT = 1e9; night = true; setMood(true); thunderT = 0;
+  let flashed = false;
+  for (let i = 0; i < 300; i++) { G.time += 1 / 30; updateWeather(1 / 30, G.time * 1000); if (thunderFlash > 0) flashed = true; }
+  const rainVisible = weatherPts.visible, rainIsRainMat = weatherPts.material === rainMat;
+  startLevel(2); weather = "snow"; weatherT = 1e9;
+  for (let i = 0; i < 60; i++) updateWeather(1 / 30, 0);
+  const snowVisible = weatherPts.visible, snowIsSnowMat = weatherPts.material === snowMat;
+  startLevel(3);   // wild: forcing "rain" here should be overridden back to clear by pickWeather on the next cycle
+  weather = "rain"; weatherT = 0.01;
+  for (let i = 0; i < 5; i++) updateWeather(1 / 30, 0);
+  const wildStaysClear = weather === "clear";
+  document.body.dataset.weather = `rainVisible=${rainVisible},rainMat=${rainIsRainMat},thunderFlashed=${flashed},snowVisible=${snowVisible},snowMat=${snowIsSnowMat},wildClear=${wildStaysClear}`;
+}
+if (opts.has("daynighttest")) {   // auto day/night cycle flips once per phase length; rain/snow ambience loop starts/switches/stops cleanly
+  setMood(false);   // day
+  let flips = 0;
+  for (let i = 0; i < Math.ceil((DAY_LEN + 5) / (1 / 30)); i++) { const before = night; updateDayNight(1 / 30); if (night !== before) flips++; }
+  const flippedToNight = night === true && flips === 1;
+  audio();
+  setRainAmbience("rain");
+  const rainOn = !!rainAmbNode && rainAmbKind === "rain";
+  setRainAmbience("snow");
+  const switchedToSnow = rainAmbKind === "snow";
+  setRainAmbience(null);
+  const silenced = rainAmbKind === null;
+  document.body.dataset.daynight = `flippedToNight=${flippedToNight},rainOn=${rainOn},switchedToSnow=${switchedToSnow},silenced=${silenced}`;
 }
 if (opts.has("falltest")) {   // fall damage by height; jump onto a bench and onto a car; head bumps a ceiling indoors
   G.spawnT = 1e9; started = true; const out = [];
