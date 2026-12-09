@@ -41,6 +41,7 @@ TESTS=(
   "auto&cloudtest|cloud|count=5 or 9, dimmerAtNight=true, moved=true (clouds drift slowly)"
   "auto&dusttest|dust|moved=true, recycled=true (motes drift up and loop), colorMatches=true (tinted by the floor's lamp color)"
   "auto&campfiretest|campfire|found=true, near=true, sparkGrew=true (campfire smoke particles spawn when the player is close)"
+  "auto&shadowtest|shadow|mapEnabled=true, sunCastsShadow=true, expectShadows=true, followsPlayer=true (desktop); mobile&auto&shadowtest should show false/false/false/true"
   "auto&hidetest|hide|hidden=true"
   "auto&nozombies&jumptest|jump|single ≈1.2 m, double ≈3.3 m"
   "auto&nozombies&falltest|fall|3m=0, 6m≈15, 12m≈58, 25m=dead; bench 0.53; car 1.48"
@@ -51,6 +52,7 @@ TESTS=(
   "auto&stuckfire|stuck|trigger released by itself"
   "mobile&auto&nozombies&touchtest|touch|joystick moves/turns, drag looks, fire shoots, jump vy=7.5, assist lock=true"
   "mobile&auto&drivetest|drive|same as drivetest, in phone mode"
+  "mobile&auto&shadowtest|shadow|mapEnabled=false, sunCastsShadow=false, expectShadows=false, followsPlayer=false (shadows off on phones to protect performance, so there's no frustum to follow)"
 )
 
 fail=0
