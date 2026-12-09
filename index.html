@@ -1423,24 +1423,29 @@ function setMood(n) {
   poolBase = n ? 9 : 40;
   POOL.forEach((l) => l.color.set(n ? THEME.lamp : 0xffc98a));
   flashlight.intensity = n && flashOn ? 5 : 0;
+  cloudMat.opacity = n ? 0.12 : 0.55;
   whemi.intensity = n ? 0.45 : 1.5; wsun.intensity = n ? 0.5 : 1.8;   // (weapon lights: setMood is only called after setup)
 }
 scene.add(camera);
 renderer.autoClear = false;
 
 // ---------------------------------------------------------------- stage 4: weather (rain/snow per theme, with thunder+sound during storms)
+// decoRng: a separate seeded RNG just for one-time cosmetic layout (weather/cloud positions), so adding more ambient
+// visuals here never shifts the shared Math.random() stream that combat/AI consume (which would silently change
+// gameplay randomness, e.g. how many shots a test zombie takes before dying).
+const decoRng = rng(90210);
 const WEATHER_N = MOBILE ? 140 : 420, WEATHER_R = 26, WEATHER_H = 24;
 const weatherPos = new Float32Array(WEATHER_N * 3), weatherPhase = new Float32Array(WEATHER_N);
 for (let i = 0; i < WEATHER_N; i++) {
-  weatherPos[i * 3] = (Math.random() - 0.5) * WEATHER_R * 2; weatherPos[i * 3 + 1] = Math.random() * WEATHER_H; weatherPos[i * 3 + 2] = (Math.random() - 0.5) * WEATHER_R * 2;
-  weatherPhase[i] = Math.random() * 6.28;
+  weatherPos[i * 3] = (decoRng() - 0.5) * WEATHER_R * 2; weatherPos[i * 3 + 1] = decoRng() * WEATHER_H; weatherPos[i * 3 + 2] = (decoRng() - 0.5) * WEATHER_R * 2;
+  weatherPhase[i] = decoRng() * 6.28;
 }
 const weatherGeo = new THREE.BufferGeometry(); weatherGeo.setAttribute("position", new THREE.BufferAttribute(weatherPos, 3));
 const rainMat = new THREE.PointsMaterial({ color: 0xaac8ff, size: 0.16, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending });
 const snowMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.26, transparent: true, opacity: 0.9, depthWrite: false });
 const weatherPts = new THREE.Points(weatherGeo, rainMat); weatherPts.visible = false; weatherPts.frustumCulled = false; scene.add(weatherPts);
 const thunderFxEl = document.getElementById("thunderFx");
-let weather = "clear", weatherT = 6 + Math.random() * 14, thunderT = 99, thunderFlash = 0;   // ambient-only, not saved (like night/flashOn above)
+let weather = "clear", weatherT = 6 + decoRng() * 14, thunderT = 99, thunderFlash = 0;   // ambient-only, not saved (like night/flashOn above)
 function pickWeather() {
   if (THEME.ice) return Math.random() < 0.55 ? "snow" : "clear";
   if (THEME.city || THEME.prison) return Math.random() < 0.4 ? "rain" : "clear";
@@ -1491,6 +1496,26 @@ function updateWeather(dt, now) {
 function updateDayNight(dt) {
   dayNightT -= dt;
   if (dayNightT <= 0) setMood(!night);   // setMood resets dayNightT to the new phase's full length
+}
+// drifting cloud sprites, high above and unaffected by ground fog, dimmer at night
+const cloudTex = canvasTex(128, 64, (g, w, h) => {
+  const grd = g.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, w / 2);
+  grd.addColorStop(0, "rgba(255,255,255,0.9)"); grd.addColorStop(0.6, "rgba(255,255,255,0.45)"); grd.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = grd; g.fillRect(0, 0, w, h);
+}, false);
+const cloudMat = new THREE.SpriteMaterial({ map: cloudTex, transparent: true, opacity: 0.55, depthWrite: false, fog: false });
+const cloudGroup = new THREE.Group(); scene.add(cloudGroup);
+const CLOUD_N = MOBILE ? 5 : 9;
+const CLOUDS = Array.from({ length: CLOUD_N }, () => {
+  const s = new THREE.Sprite(cloudMat);
+  const a = decoRng() * 6.28, r = 60 + decoRng() * 70, sc = 30 + decoRng() * 30;
+  s.position.set(Math.cos(a) * r, 40 + decoRng() * 18, Math.sin(a) * r); s.scale.set(sc, sc * 0.45, 1);
+  cloudGroup.add(s);
+  return { s, a, r, spin: (decoRng() < 0.5 ? -1 : 1) * (0.006 + decoRng() * 0.01) };
+});
+function updateClouds(dt) {
+  cloudGroup.position.set(P.x, 0, P.z);
+  for (const c of CLOUDS) { c.a += c.spin * dt; c.s.position.x = Math.cos(c.a) * c.r; c.s.position.z = Math.sin(c.a) * c.r; }
 }
 
 // ---------------------------------------------------------------- weapon: M16-style rifle built from primitives, drawn in its own
@@ -4304,6 +4329,7 @@ function tick(now) {
   updateWild(dt);
   updateWeather(dt, now);
   updateDayNight(dt);
+  updateClouds(dt);
   bannerT -= dt; if (bannerT <= 0) bannerEl.style.opacity = 0;
   if (frame % 6 === 0) updateObjective();
   // effects: hurt vignette (+ persistent when low), hit marker, flickering chandeliers, 3D sound listener
@@ -4657,6 +4683,14 @@ if (opts.has("daynighttest")) {   // auto day/night cycle flips once per phase l
   setRainAmbience(null);
   const silenced = rainAmbKind === null;
   document.body.dataset.daynight = `flippedToNight=${flippedToNight},rainOn=${rainOn},switchedToSnow=${switchedToSnow},silenced=${silenced}`;
+}
+if (opts.has("cloudtest")) {   // cloud sprites: present, drift over time, dimmer at night than day
+  setMood(false); const dayOp = cloudMat.opacity;
+  const x0 = CLOUDS[0].s.position.x, z0 = CLOUDS[0].s.position.z;
+  for (let i = 0; i < 120; i++) updateClouds(1 / 30);
+  const moved = Math.hypot(CLOUDS[0].s.position.x - x0, CLOUDS[0].s.position.z - z0) > 0.5;
+  setMood(true); const nightOp = cloudMat.opacity;
+  document.body.dataset.cloud = `count=${CLOUDS.length},dayOp=${dayOp},nightOp=${nightOp},dimmerAtNight=${nightOp < dayOp},moved=${moved}`;
 }
 if (opts.has("falltest")) {   // fall damage by height; jump onto a bench and onto a car; head bumps a ceiling indoors
   G.spawnT = 1e9; started = true; const out = [];

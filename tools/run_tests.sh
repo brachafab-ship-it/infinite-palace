@@ -38,6 +38,7 @@ TESTS=(
   "auto&level=3&regentest|regen|floor 3 (wild): hp also regenerates passively now, on top of the heart-hunting bonus heal"
   "auto&weathertest|weather|rainVisible=true rainMat=true thunderFlashed=true; snowVisible=true snowMat=true; wildClear=true (floor 3 forces weather back to clear)"
   "auto&daynighttest|daynight|flippedToNight=true (day auto-flips to night once, after ~150s); rainOn=true, switchedToSnow=true, silenced=true"
+  "auto&cloudtest|cloud|count=5 or 9, dimmerAtNight=true, moved=true (clouds drift slowly)"
   "auto&hidetest|hide|hidden=true"
   "auto&nozombies&jumptest|jump|single ≈1.2 m, double ≈3.3 m"
   "auto&nozombies&falltest|fall|3m=0, 6m≈15, 12m≈58, 25m=dead; bench 0.53; car 1.48"
