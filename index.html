@@ -1286,7 +1286,7 @@ function buildEdge(cx, cz, axis) {
 function buildCell(cx, cz) {
   const info = cellInfo(cx, cz), X = cx * CELL, Z = cz * CELL;
   const R = rng(Math.floor(hash(cx, cz, 9) * 4294967296));
-  B = { geo: new Map(), cols: [], lights: [], doors: [], extra: [], surf: [], hides: [], stairs: [], bldg: [] };
+  B = { geo: new Map(), cols: [], lights: [], doors: [], extra: [], surf: [], hides: [], stairs: [], bldg: [], fires: [] };
   const h = info.h;
   if (THEME.wild) {
     buildWildCell(cx, cz, X, Z, info, R);
@@ -1363,7 +1363,7 @@ function buildCell(cx, cz) {
     const g = mergeGeometries(list, false); list.forEach((x) => x.dispose());
     const m = new THREE.Mesh(g, mat); group.add(m); meshes.push(m);
   }
-  const out = { group, meshes, cols: B.cols, lights: B.lights, info, doors: B.doors, surf: B.surf, hides: B.hides, stairs: B.stairs, bldg: B.bldg, trees: B.trees || [] };
+  const out = { group, meshes, cols: B.cols, lights: B.lights, info, doors: B.doors, surf: B.surf, hides: B.hides, stairs: B.stairs, bldg: B.bldg, trees: B.trees || [], fires: B.fires || [] };
   B = null;
   return out;
 }
@@ -1524,6 +1524,11 @@ for (let i = 0; i < DUST_N; i++) { dustPos[i * 3] = (decoRng() - 0.5) * DUST_R *
 const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
 const dustMat = new THREE.PointsMaterial({ color: 0xffe3b0, size: 0.045, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending });
 const dustPts = new THREE.Points(dustGeo, dustMat); dustPts.frustumCulled = false; scene.add(dustPts);
+function updateCampfireSmoke() {   // wisps of smoke rising from the wild floor's campfires, same style as vehicle-wreck smoke
+  if (!THEME.wild || frame % 10 !== 0) return;
+  for (const c of cells.values()) if (c.fires) for (const f of c.fires)
+    if (Math.hypot(f.x - P.x, f.z - P.z) < 22) particles(f, upDir, smokeMat, 2, 0.7, 1.6);
+}
 function updateDust(dt, now) {
   dustPts.position.set(P.x, 0, P.z);
   dustMat.color.set(THEME.lamp);
@@ -3826,7 +3831,7 @@ function campfire(x, z) {
   for (let i = 0; i < 3; i++) { const g = new THREE.CylinderGeometry(0.08, 0.08, 1.1, 6); g.rotateZ(Math.PI / 2); wg(M.trunk, g, x, 0.1, z, i * 1.05); }
   for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; const g = new THREE.DodecahedronGeometry(0.16, 0); wg(WILDM.rock, g, x + Math.cos(a) * 0.75, 0.08, z + Math.sin(a) * 0.75); }
   cyl(WILDM.fire, 0.01, 0.32, 0.8, x, 0.5, z, 6); cyl(WILDM.fire, 0.01, 0.18, 0.55, x + 0.15, 0.4, z - 0.1, 5);
-  B.lights.push(new THREE.Vector3(x, 1.3, z)); collider(x - 0.6, x + 0.6, z - 0.6, z + 0.6, 0, 0.5);
+  B.lights.push(new THREE.Vector3(x, 1.3, z)); B.fires.push(new THREE.Vector3(x, 0.85, z)); collider(x - 0.6, x + 0.6, z - 0.6, z + 0.6, 0, 0.5);
   for (const [a, b] of [[2.2, 0], [-2.2, 0.3]]) { const g = new THREE.CylinderGeometry(0.22, 0.22, 1.8, 8); g.rotateZ(Math.PI / 2); wg(M.trunk, g, x + a * 0.2, 0.22, z + a, 0.3 + b); }
 }
 function pondAt(X, Z, R) {
@@ -4349,6 +4354,7 @@ function tick(now) {
   updateDayNight(dt);
   updateClouds(dt);
   updateDust(dt, now);
+  updateCampfireSmoke();
   bannerT -= dt; if (bannerT <= 0) bannerEl.style.opacity = 0;
   if (frame % 6 === 0) updateObjective();
   // effects: hurt vignette (+ persistent when low), hit marker, flickering chandeliers, 3D sound listener
@@ -4717,6 +4723,20 @@ if (opts.has("dusttest")) {   // ambient dust motes: drift upward, recycle, tint
   const recycled = Array.from({ length: DUST_N }, (_, i) => dustPos[i * 3 + 1]).some((y) => y < DUST_H * 0.5);
   const colorMatches = dustMat.color.getHex() === new THREE.Color(THEME.lamp).getHex();
   document.body.dataset.dust = `count=${DUST_N},moved=${dustPos[1] !== y0},recycled=${recycled},colorMatches=${colorMatches}`;
+}
+if (opts.has("campfiretest")) {   // wild floor campfires: tracked per cell, and emit smoke particles when the player is nearby
+  startLevel(3); clearWild();
+  let fireCell = null;
+  for (const c of cells.values()) if (c.fires && c.fires.length) { fireCell = c; break; }
+  let near = false, sparkGrew = false;
+  if (fireCell) {
+    const f = fireCell.fires[0];
+    P.x = f.x + 3; P.z = f.z; pcx = cellOf(P.x); pcz = cellOf(P.z); refreshCells(pcx, pcz, true);
+    near = Math.hypot(f.x - P.x, f.z - P.z) < 22;
+    const n0 = sparks.length; frame = 10; updateCampfireSmoke();
+    sparkGrew = sparks.length > n0;
+  }
+  document.body.dataset.campfire = `found=${!!fireCell},near=${near},sparkGrew=${sparkGrew}`;
 }
 if (opts.has("falltest")) {   // fall damage by height; jump onto a bench and onto a car; head bumps a ceiling indoors
   G.spawnT = 1e9; started = true; const out = [];
