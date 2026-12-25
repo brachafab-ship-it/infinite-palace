@@ -15,9 +15,18 @@
   #hud .k { display: inline-block; min-width: 18px; padding: 0 5px; border: 1px solid #a8843f; border-radius: 4px;
             background: rgba(255,215,122,.12); font-size: 12px; direction: ltr; }
   #stats { margin-top: 6px; color: #ffd77a; }
+  body:not(.mobile) #hud { display: none; max-height: calc(100vh - 70px); overflow-y: auto; top: 52px; z-index: 4; }
+  body:not(.mobile).showHelp #hud { display: block; }
+  #helpBtn { position: fixed; top: 12px; right: 12px; z-index: 4; color: #ffd77a; background: rgba(25,14,6,.72); border: 1px solid #a8843f;
+    border-radius: 8px; padding: 5px 12px; font: bold 14px "Segoe UI", Arial, sans-serif; cursor: pointer; user-select: none; }
+  #helpBtn:hover { background: rgba(60,36,14,.85); }
+  body.mobile #helpBtn, body.mobile #hudClose { display: none; }
+  #hudClose { float: left; background: none; border: 1px solid #a8843f; color: #ffd77a; border-radius: 6px; cursor: pointer; font: bold 13px Arial; padding: 1px 7px; }
   #map { position: fixed; bottom: 14px; left: 14px; border: 2px solid #a8843f; border-radius: 8px; z-index: 2; }
   #start { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-           background: radial-gradient(#3a2410ee, #0c0603f5); color: #ffd77a; z-index: 5; cursor: pointer; text-align: center; }
+           background: radial-gradient(rgba(12,6,3,.62), rgba(12,6,3,.3) 70%), url(assets/ui_start_bg.jpg) center / cover, #1a0e06; color: #ffd77a; z-index: 5; cursor: pointer; text-align: center;
+           text-shadow: 0 2px 8px #000, 0 0 3px #000; }
+  #start::before { content: ""; width: min(24vh, 190px); height: min(24vh, 190px); margin-bottom: 8px; background: url(assets/ui_emblem.png) center / contain no-repeat; }
   #start h2 { font-size: 46px; margin: 0 0 10px; letter-spacing: 2px; }
   #start p { color: #f3e6c4; font-size: 18px; margin: 4px; }
   #startBtns { display: none; gap: 14px; margin-top: 14px; }
@@ -119,7 +128,7 @@
   #tbWeapon { right: calc(92px + env(safe-area-inset-right)); bottom: 168px; }
   #tbCar { right: calc(200px + env(safe-area-inset-right)); bottom: 16px; }
   #tbShop { right: calc(200px + env(safe-area-inset-right)); bottom: 82px; }
-  #tbMap { left: 132px; top: 8px; } #tbLight { left: 182px; top: 8px; } #tbDay { left: 232px; top: 8px; } #tbAuto { left: 282px; top: 8px; } #tbHelp { left: 332px; top: 8px; } #tbStick { left: 382px; top: 8px; } #tbAssist { left: 432px; top: 8px; }
+  #tbMap { left: 132px; top: 8px; } #tbLight { left: 182px; top: 8px; } #tbDay { left: 232px; top: 8px; } #tbAuto { left: 282px; top: 8px; } #tbHelp { left: 332px; top: 8px; } #tbStick { left: 382px; top: 8px; } #tbAssist { left: 432px; top: 8px; } #tbMusic { left: 482px; top: 8px; }
   #tbSlow { left: 482px; top: 8px; } #tbInvis { left: 532px; top: 8px; } #tbShield { left: 582px; top: 8px; }
   body.driving #tbFire, body.driving #tbJump, body.driving #tbAim, body.driving #tbReload, body.driving #tbWeapon, body.driving #tbShop { display: none; }
   body.driving #tbBrake { display: flex !important; }
@@ -175,17 +184,19 @@
 <div id="startBtns"><button id="newGameBtn">🆕 משחק חדש</button><button id="continueBtn">▶ המשך משחק</button></div>
 <p id="recordsMsg"></p>
 </div>
+<div id="helpBtn" title="F1">❔ עזרה (F1)</div>
 <div id="hud">
+  <button id="hudClose" title="F1">✕ סגור</button>
   <h1>הארמון האינסופי</h1>
   <div class="mob"><b>מגע:</b> אגודל שמאל = ג'ויסטיק: קדימה/אחורה = הליכה, ימינה/שמאלה = להסתובב (דחיפה עד הסוף = ריצה) · גרירה בצד ימין = הסתכלות וכיוון מדויק ·
   🧲 סיוע כיוון (פועל מההתחלה): כשאויב או חיה נמצאים בערך מולך, הנשק מתכוונן אליהם לבד למעלה/למטה וקצת הצידה — הכוונת נצבעת אדום וזה הזמן לירות ·
   כפתור ↻/⇆ "ג'ויסטיק" מחליף לשיטת משחקי היריות: ימינה/שמאלה = צעד הצידה, ומסתובבים רק בגרירה · 🔫 ירי (אפשר לגרור תוך כדי ירי כדי לכוון) ·
   ⤊ קפיצה (פעמיים מהר = גבוה יותר) · 🎯 כיוון · ⟳ טעינה · 🔄 החלפת נשק · 🚗 כניסה/יציאה מרכב (ברכב: ג'ויסטיק = גז ↑ רוורס ↓ הגה ←→, עד הסוף = טורבו, 🛑 בלם) ·
-  🗺 מפה · 🔦 פנס · 🌓 יום/לילה · ∞/1 צרור או בודד<br></div>
+  🗺 מפה · 🔦 פנס · 🌓 יום/לילה · ∞/1 צרור או בודד · 🎵 מוזיקה<br></div>
   <div class="desk"><span class="k">↑</span><span class="k">↓</span> הליכה &nbsp; <span class="k">←</span><span class="k">→</span> סיבוב<br>
   <span class="k">A</span><span class="k">D</span> צעד הצידה &nbsp; <span class="k">Shift</span> ריצה<br>
   עכבר: להסתכל מסביב (קליק כדי לנעול, <span class="k">Esc</span> לשחרר)<br>
-  <span class="k">M</span> מפה &nbsp; <span class="k">H</span> חזרה לאולם הכס<br>
+  <span class="k">M</span> מפה &nbsp; <span class="k">H</span> חזרה לאולם הכס &nbsp; <span class="k">O</span> מוזיקה<br>
   <b>נשק:</b> <span class="k">Space</span> / <span class="k">F</span> / קליק = ירי<br>
   קליק ימני / <span class="k">E</span> = כיוון &nbsp; <span class="k">R</span> / <span class="k">↑</span><span class="k">↑</span> טעינה &nbsp; <span class="k">B</span> אוטומטי/בודד<br></div>
   <b>נשק מיוחד:</b> זומבי מת משאיר רובה זוהר — עברו עליו כדי לקחת. <span class="k">Q</span> / <span class="k">1</span>-<span class="k">9</span>,<span class="k">0</span> החלפה (13 נשקים)<br>
@@ -221,7 +232,7 @@
   <div class="tb" id="tbCar"><span>🚗</span>רכב</div>
   <div class="tb" id="tbShop"><span>🛒</span>חנות</div>
   <div class="tb sm" id="tbMap"><span>🗺</span>מפה</div><div class="tb sm" id="tbLight"><span>🔦</span>פנס</div>
-  <div class="tb sm" id="tbDay"><span>🌓</span>יום/לילה</div><div class="tb sm" id="tbAuto"><span>∞</span>צרור</div><div class="tb sm" id="tbHelp"><span>?</span>עזרה</div><div class="tb sm" id="tbStick"><span>↻</span>ג'ויסטיק</div><div class="tb sm" id="tbAssist"><span>🧲</span>סיוע כיוון</div>
+  <div class="tb sm" id="tbDay"><span>🌓</span>יום/לילה</div><div class="tb sm" id="tbAuto"><span>∞</span>צרור</div><div class="tb sm" id="tbHelp"><span>?</span>עזרה</div><div class="tb sm" id="tbMusic"><span>🎵</span>מוזיקה</div><div class="tb sm" id="tbStick"><span>↻</span>ג'ויסטיק</div><div class="tb sm" id="tbAssist"><span>🧲</span>סיוע כיוון</div>
   <div class="tb sm" id="tbSlow"><span>⏱</span>האטה</div><div class="tb sm" id="tbInvis"><span>👻</span>היעלמות</div><div class="tb sm" id="tbShield"><span>🛡</span>מגן</div>
 </div>
 <div id="rotate"><b>📱↻</b>סובבו את הטלפון לרוחב</div>
@@ -292,6 +303,52 @@ function canvasTex(w, h, draw, repeat = true) {
   return t;
 }
 const R0 = Math.random;
+
+// ---------------------------------------------------------------- ART: photo textures from assets/pack-*.js (one pack per floor + "common").
+// Every image is optional: whatever is missing (or #noart) keeps the canvas-drawn look. The packs are scripts with base64 images because
+// WebGL may not read image files when the game is opened by double-click (file://).
+const ART_ON = !/(^|[#&])noart/.test(location.hash), ART = {}, artPacks = {}, artTexs = new Map();
+const PACK_OF = ["city", "ice", "wild", "prison"], packOf = (level) => PACK_OF[(level - 1) % PACK_OF.length];
+function loadPack(name) {   // resolves to true / false, never rejects
+  if (!ART_ON) return Promise.resolve(false);
+  return artPacks[name] || (artPacks[name] = new Promise((done) => {
+    const s = document.createElement("script"); s.src = `assets/pack-${name}.js`;
+    s.onerror = () => { delete artPacks[name]; s.remove(); done(false); };
+    s.onload = async () => {
+      const src = window.IP_ART[name]; delete window.IP_ART[name]; s.remove();
+      await Promise.all(Object.entries(src).map(async ([k, url]) => { const im = new Image(); if (await new Promise((r) => { im.onload = () => r(true); im.onerror = () => r(false); im.src = url; })) ART[k] = shrinkArt(k, im); }));   // (onload, not decode(): headless tests wait for it)
+      artPacks[name].ready = true; done(true);
+    };
+    document.head.appendChild(s);
+  }));
+}
+function shrinkArt(k, im) {   // phones: half-size textures (a quarter of the memory)
+  if (!MOBILE || im.width < 1000 || /^(sky|cut|fx)_/.test(k)) return im;
+  const c = document.createElement("canvas"); c.width = im.width >> 1; c.height = im.height >> 1; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); return c;
+}
+function artTex(name, rep = 1, rot = 0) {   // shared, cached texture; rep = how many times it repeats per UV unit
+  const im = ART[name]; if (!im) return null;
+  const k = `${name},${rep},${rot}`; if (artTexs.has(k)) return artTexs.get(k);
+  const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  if (!/^(cut|fx|art)_/.test(name)) t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(rep, rep); t.rotation = rot; t.needsUpdate = true; artTexs.set(k, t); return t;
+}
+function dress(mat, name, rep = 1, color = 0xffffff, bump = 0, rot = 0) {   // put a photo texture on an existing material (no-op when it is missing)
+  const t = artTex(name, rep, rot); if (!t) return false;
+  mat.map = t; mat.color.set(color); if (bump && !MOBILE) { mat.bumpMap = t; mat.bumpScale = bump; } mat.needsUpdate = true; return true;
+}
+// plants: crossed cards with a cut-out photo. The normals point up, so both sides are lit the same way.
+const CUTM = new Map(), noRay = () => {};   // noRay: bullets fly through leaves
+function cutMat(name, color = 0xffffff) {
+  const k = name + color; if (!ART[name]) return null;
+  if (!CUTM.has(k)) { const m = new THREE.MeshStandardMaterial({ map: artTex(name), color, alphaTest: 0.4, roughness: 0.95, alphaToCoverage: !MOBILE }); m.userData.cut = true; CUTM.set(k, m); }
+  return CUTM.get(k);
+}
+function upNormals(g) { const n = g.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0); return g; }
+function card(mat, w, h, x, y, z, ry = 0, tilt = 0) {
+  for (const back of [0, Math.PI]) { const g = new THREE.PlaneGeometry(w, h); g.rotateY(back); if (tilt) g.rotateX(tilt); g.rotateY(ry); g.translate(x, y, z); push(mat, upNormals(g)); }
+}
+function cards(name, w, h, x, y, z, n = 2, ry = 0, color) { const m = cutMat(name, color); for (let i = 0; i < n; i++) card(m, w, h, x, y, z, ry + i * Math.PI / n); }
 function veins(g, x, y, s, col) {
   g.strokeStyle = col;
   for (let i = 0; i < 5; i++) {
@@ -644,6 +701,9 @@ const SIGNS = [["אגף תאים — כניסה לסגל בלבד", "#1d3f7a", "
   .map(([t, bg, fg, sm]) => std({ map: signTex(t, bg, fg, sm), roughness: 0.6 }));
 M.mirror = std({ color: 0xd8e0e8, metalness: 1, roughness: 0.06 });
 const doorGeo = new THREE.BoxGeometry(1, 1, 1), lampGeo = new THREE.SphereGeometry(0.16, 12, 8);
+M.carpet = std({ color: 0x8e1420, roughness: 0.95 }); M.carpetX = std({ color: 0x8e1420, roughness: 0.95 });   // the pattern runs along z / along x
+M.billboard = std({ color: 0x404040, roughness: 0.5 });
+const PAINT_ART = ["art_landscape1", "art_portrait1", "art_landscape2", "art_landscape3", "art_portrait2", "art_landscape4"];
 const PAINTINGS = Array.from({ length: 12 }, (_, i) => std({ map: paintingTex(i), roughness: 0.7 }));
 
 // ---------------------------------------------------------------- world layout (pure functions of the cell coordinates)
@@ -713,8 +773,22 @@ function box(mat, w, h, d, x, y, z, tm = 2) {
   }
   g.translate(x, y, z); push(mat, g);
 }
-function cyl(mat, rt, rb, h, x, y, z, seg = 16) { const g = new THREE.CylinderGeometry(rt, rb, h, seg); g.translate(x, y, z); push(mat, g); }
+function cyl(mat, rt, rb, h, x, y, z, seg = 16) {
+  const g = new THREE.CylinderGeometry(rt, rb, h, seg), uv = g.attributes.uv, p = g.attributes.position, n = g.attributes.normal, ku = Math.max(1, Math.round(Math.PI * Math.max(rt, rb)));
+  for (let i = 0; i < uv.count; i++) if (Math.abs(n.getY(i)) > 0.99) uv.setXY(i, p.getX(i) / 2, p.getZ(i) / 2); else uv.setXY(i, uv.getX(i) * ku, uv.getY(i) * h / 2);   // 1 UV unit = 2 m, like box()
+  g.translate(x, y, z); push(mat, g);
+}
+function leafBall(r, x, y, z, sx, sy, sz, mat) {   // photo version of a ball of leaves; false = draw the ball
+  if (mat === WILDM.acacia) { if (!ART.cut_acacia) return false;
+    const w = 2.5 * r * sx, h = w * ART.cut_acacia.height / ART.cut_acacia.width; cards("cut_acacia", w, h, x, y + h * 0.1, z, 3, x); return true; }
+  if (!ART.cut_leaves) return false;
+  const c = mat === WILDM.jleaf ? 0x9fb890 : mat === WILDM.jleaf2 ? 0xc4d8a8 : 0xffffff, w = 2.7 * r * Math.max(sx, sz), h = Math.max(2.7 * r * sy, w * 0.55);
+  cards("cut_leaves", w, h, x, y, z, 3, x * 1.7 + z, c);
+  if (r > 1.2) for (const s of [-1, 1]) card(cutMat("cut_leaves", c), w, w * 0.8, x, y + 0.1 * h * s, z, x + s, -Math.PI / 2 + 0.35 * s);   // a canopy is seen from below
+  return true;
+}
 function sphere(mat, r, x, y, z, sx = 1, sy = 1, sz = 1) {
+  if ((mat === M.leaf || mat === WILDM.acacia || mat === WILDM.jleaf || mat === WILDM.jleaf2) && leafBall(r, x, y, z, sx, sy, sz, mat)) return;
   const g = new THREE.SphereGeometry(r, 14, 10); g.scale(sx, sy, sz); g.translate(x, y, z); push(mat, g);
 }
 function collider(x0, x1, z0, z1, y0, y1) {   // optional y0..y1: only blocks what overlaps that height band
@@ -934,6 +1008,7 @@ function cityTower(F, pal, X, Z, R) {
   F.box(M.stoneB, -A, A, -A, A, 7.8, 8.1, 2);
   F.box(TM, -A, A, -A, A, 8.1, H, 12);
   F.box(M.stoneB, -A - 0.2, A + 0.2, -A - 0.2, A + 0.2, H, H + 0.5, 2);
+  if (H % 10 === 0 && ART.city_billboard2) { F.box(M.dark, -4.6, 4.6, -A - 0.14, -A, 8.8, 13.4, 1); signPlane(F, M.billboard, 0, -A - 0.16, 11.1, 8.8, 4.2); }
   { const [x, z] = F.W(2, 2); cyl(M.steel, 0.08, 0.15, 9, x, H + 4.5, z, 8); sphere(M.redL, 0.25, x, H + 9.1, z); }
   // lobby: reception desk (hide behind), elevator doors, stair to the mezzanine
   F.solid(M.wood2, 1.5, 4.5, -1.5, -0.7, 0, 1.1); F.box(M.lobby, 1.4, 4.6, -1.6, -0.6, 1.1, 1.16, 1);
@@ -1159,7 +1234,7 @@ function buildLift(X, Z, h) {
   box(M.mirror, 2.6, 2.3, 0.02, X, 1.45, Z + O - th - 0.012, 1);
   box(M.dark, 0.22, 0.5, 0.04, X + 1.15, 1.3, Z - O + th + 0.03, 1);
   for (let i = 0; i < 4; i++) sphere(M.glow, 0.03, X + 1.15, 1.12 + i * 0.12, Z - O + th + 0.06);
-  box(M.red, 2.4, 0.03, 9, X, 0.015, Z - O - 4.5, 3);                       // red carpet leading to the door
+  box(M.carpet, 2.4, 0.03, 9, X, 0.015, Z - O - 4.5, 2.4);                  // red carpet leading to the door
   chandelier(X, h - 3, Z - 6, 1.3, h); chandelier(X, h - 3, Z + 6, 1.3, h);
   B.lights.push(new THREE.Vector3(X, Hh - 0.4, Z));
   const d = { kind: "lift", axis: 1, ox: X, oz: fz, c: 0, w: 1.8, h: 2.6, th: 0.1, f: 1, st: "opening", t: 0.6, boxes: [],
@@ -1253,7 +1328,10 @@ function buildEdge(cx, cz, axis) {
             g.rotateY(axis ? (sign < 0 ? Math.PI : 0) : (sign < 0 ? -Math.PI / 2 : Math.PI / 2));
             const n = sign * (T + 0.09);
             g.translate(ox + (axis ? tc : n), yc, oz + (axis ? n : tc));
-            push(PAINTINGS[Math.floor(R() * PAINTINGS.length)], g);
+            const pi = Math.floor(R() * PAINTINGS.length), im = ART[PAINT_ART[pi % PAINT_ART.length]];
+            if (im) { const uv = g.attributes.uv, k = (pw / ph) / (im.width / im.height);   // crop the photo to the frame instead of stretching it (keep the top: faces)
+              for (let i = 0; i < 4; i++) if (k > 1) uv.setY(i, 1 - (1 - uv.getY(i)) / k); else uv.setX(i, 0.5 + (uv.getX(i) - 0.5) * k); }
+            push(PAINTINGS[pi], g);
           }
         }
       }
@@ -1319,7 +1397,7 @@ function buildCell(cx, cz) {
   if (t === "lift") buildLift(X, Z, h);
   else if (THEME.prison) buildPrisonCell(cx, cz, X, Z, h, info, R);
   else if (t === "throne") {
-    box(M.red, 4, 0.03, 20, X, 0.015, Z - 1, 4);
+    box(M.carpet, 4, 0.03, 20, X, 0.015, Z - 1, 4);
     for (const sx of [-1, 1]) box(M.gold, 0.2, 0.035, 20, X + sx * 2.1, 0.018, Z - 1, 4);
     box(M.marble, 9, 0.5, 6, X, 0.25, Z + 8, 2); box(M.marble, 7, 0.5, 4.6, X, 0.75, Z + 8.5, 2);
     box(M.red, 6, 0.04, 4, X, 1.02, Z + 8.5, 2);
@@ -1334,7 +1412,7 @@ function buildCell(cx, cz) {
     const alongZ = R() < 0.5, P = (a, b) => (alongZ ? [X + a, Z + b] : [X + b, Z + a]);
     for (const s of [-1, 1]) for (const k of [-8, -4, 0, 4, 8]) column(...P(s * 6.2, k), h, 0.55);
     const [cxp, czp] = P(0, 0);
-    box(M.red, alongZ ? 3 : CELL - 3, 0.03, alongZ ? CELL - 3 : 3, cxp, 0.015, czp, 3);
+    box(alongZ ? M.carpet : M.carpetX, alongZ ? 3 : CELL - 3, 0.03, alongZ ? CELL - 3 : 3, cxp, 0.015, czp, 3);
     for (const k of [-7, 0, 7]) chandelier(...[P(0, k)].map(([a, b]) => [a, h - 3.5, b])[0], 1.4, h);
     for (const s of [-1, 1]) if (R() < 0.7) statue(...P(s * 9.5, (R() - 0.5) * 10), R() * 6);
     for (const s of [-1, 1]) for (const k of [-6, 6]) if (R() < 0.5) bench(...P(s * 3.2, k), !alongZ);
@@ -1361,7 +1439,8 @@ function buildCell(cx, cz) {
   for (const m of B.extra) group.add(m);
   for (const [mat, list] of B.geo) {
     const g = mergeGeometries(list, false); list.forEach((x) => x.dispose());
-    const m = new THREE.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true; group.add(m); meshes.push(m);
+    const m = new THREE.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true; group.add(m);
+    if (mat.userData.cut) m.raycast = noRay; else meshes.push(m);
   }
   const out = { group, meshes, cols: B.cols, lights: B.lights, info, doors: B.doors, surf: B.surf, hides: B.hides, stairs: B.stairs, bldg: B.bldg, trees: B.trees || [], fires: B.fires || [] };
   B = null;
@@ -1427,6 +1506,75 @@ function applyTheme(level) {
   M.gold.color.set(THEME.trim); M.marble.color.set(THEME.column);
   M.ceil.map.dispose(); M.ceil.map = cofferTex(...THEME.ceil); M.ceil.needsUpdate = true;
   M.glow.color.set(THEME.lamp); M.glow.emissive.set(THEME.lamp);
+  applyArt();
+  const pack = packOf(level);
+  if (ART_ON && !(artPacks[pack] && artPacks[pack].ready)) loadPack(pack).then((ok) => {   // not here yet: play with the drawn look, switch when it arrives
+    if (!ok || packOf(LEVEL) !== pack) return;
+    applyArt(); refreshSky();
+    if (THEME.wild) { for (const k of [...cells.keys()]) removeCell(k); holes.length = 0; refreshCells(pcx, pcz, true); assignLights(); }   // plants are different geometry
+  });
+}
+// photo textures for the current floor (called on every floor change and when a pack arrives)
+let litFacade = null;
+function applyArt() {
+  if (!ART_ON) return;
+  const bare = (m, color) => { m.map = m.bumpMap = null; m.color.set(color); m.needsUpdate = true; };
+  // shared materials
+  dress(M.concW, "prison_cinder", 1.25, 0xc4c0b6, 1.5); dress(M.trunk, "wild_bark", 0.8, 0xffffff, 2); dress(WILDM.bark, "wild_bark", 0.7, 0xd8ccc0, 2); dress(M.grass, "wild_woodland", 0.6);
+  bare(M.marble, THEME.column); bare(M.steel, 0x5c6165);
+  if (THEME.city) {
+    dress(M.asphalt, "city_asphalt", 1.3, 0xd8d8d8, 1); dress(M.sidewalk, "city_sidewalk", 1.8, 0xb4b2ae, 1); dress(M.roof, "city_roof", 0.8, 0xb8b4ac);
+    dress(M.billboard, "city_billboard2"); if (M.billboard.map) { M.billboard.emissive.set(0xffffff); M.billboard.emissiveMap = M.billboard.map; M.billboard.emissiveIntensity = 0.35; }
+    const tint = [0xe0dcd4, 0xa4bcdc, 0xd4a898, 0xd8dce4, 0xffffff];
+    PM.forEach((p, i) => { if (i === 4) dress(p.wall, "city_brick", 1.2, 0xffffff, 2); else dress(p.wall, "city_plaster", 0.6, tint[i], 1); dress(p.floor, "city_woodfloor", 1, [0xffffff, 0xe8d8c0, 0xb89878, 0xfff0d8, 0xc8a888][i]); });
+    if (ART.city_facade) {
+      if (!litFacade) litFacade = canvasTex(512, 512, (g, w, h) => {   // only the lit windows glow at night
+        g.drawImage(ART.city_facade, 0, 0, w, h); const d = g.getImageData(0, 0, w, h), a = d.data;
+        for (let i = 0; i < a.length; i += 4) { const k = Math.max(0, Math.min(1, (a[i] - a[i + 2] - 5) / 40)); a[i] *= k; a[i + 1] *= k; a[i + 2] *= k; }
+        g.putImageData(d, 0, 0); });
+      litFacade.repeat.set(0.55, 0.55);
+      TOWERM.forEach((m, i) => { dress(m, "city_facade", 0.55, [0xffffff, 0xe0d4c4, 0xa8b4c8][i]); m.emissiveMap = litFacade; m.emissiveIntensity = 0.9; m.metalness = 0.3; m.roughness = 0.3; });
+    }
+  } else if (THEME.ice) {
+    dress(M.marble, "palace_marble_floor", 0.5); dress(M.ceil, "palace_ceiling", 0.5); dress(M.fresco, "palace_fresco", 2);
+    dress(M.carpet, "palace_carpet"); dress(M.carpetX, "palace_carpet", 1, 0xffffff, 0, Math.PI / 2);
+    dress(PM[0].wall, "palace_ice_wall", 0.6, 0xd0d8e0); dress(PM[1].wall, "palace_wallpaper", 0.8, 0xe4e0da); dress(PM[2].wall, "palace_wallpaper", 0.8, 0x4a5c88); dress(PM[3].wall, "palace_wallpaper", 0.8);
+    PM.forEach((p, i) => dress(p.floor, i === 0 || i === 3 ? "palace_checker" : "palace_marble_floor", 1, i === 2 ? 0x98a8c8 : 0xd4d6da));
+    PAINTINGS.forEach((m, i) => dress(m, PAINT_ART[i % PAINT_ART.length]));
+  } else if (THEME.wild) {
+    dress(WILDM.sav, "wild_savanna", 1.2, 0xc0b8ac, 1); dress(WILDM.wood, "wild_woodland", 1.2, 0xd8d8d0, 1); dress(WILDM.jung, "wild_jungle", 1.2, 0xffffff, 1);
+    dress(WILDM.rock, "wild_rock", 1.5, 0xffffff, 2); dress(WILDM.mud, "wild_mud", 0.6);
+  } else if (THEME.prison) {
+    dress(M.asphalt, "prison_yard", 1, 0xe0e0e0, 1); dress(M.pceil, "prison_concrete", 0.8, 0xb8b6b0); dress(M.marble, "prison_concrete", 0.7, 0xf0ece4); dress(M.steel, "prison_steel", 1, 0xffffff);
+    PM.forEach((p, i) => { dress(p.wall, "prison_cinder", 1.25, [0xc4c0b4, 0xb0bcc4, 0xd0ccc4, 0xa4a29c][i], 1.5); dress(p.floor, "prison_concrete", 1, [0xb0b0b0, 0xa4acb4, 0xb0a89c, 0x949494][i]); });
+  }
+}
+function applyFxArt() {   // once, when the common pack is in: zombies, blood, fire, smoke, muzzle flash, clouds
+  ZSKIN.forEach((m, i) => { const c = [0xc8d8b0, 0xd8d4b8, 0xe4ecc8, 0xd8b8a8, 0xb0d0c4][i]; if (dress(m, "zombie_skin", 1.5, c)) { m.bumpMap = m.emissiveMap = m.map; m.emissive.set(c); m.emissiveIntensity = 0.14; } });
+  const cloth = (m, c) => { if (dress(m, "cloth_torn", 1.2, c)) { m.emissiveMap = m.map; m.emissive.set(c); m.emissiveIntensity = 0.1; } };
+  ZSHIRT.forEach((m, i) => cloth(m, [0xe8e0d0, 0x5c7ca8, 0xc85c4c, 0xffffff, 0x88906c][i])); ZPANTS.forEach((m, i) => cloth(m, [0x50586c, 0x9c7c5c, 0x64785c][i])); cloth(ZORANGE, 0xff8430); cloth(ZGUARD, 0x44609c);
+  const put = (m, name) => { const t = artTex(name); if (t) { m.map = t; m.needsUpdate = true; } return !!t; };
+  put(bloodMat, "fx_blood"); put(holeMat, "fx_bullethole"); put(flashSprite.material, "fx_muzzle"); put(zFlashSprite.material, "fx_muzzle"); put(cloudMat, "fx_cloud");
+  if (put(smokeMat, "fx_smoke")) { smokeMat.size = 1.3; smokeMat.color.set(0x8a8682); smokeMat.opacity = 0.4; }
+  if (put(SPHalo.fire, "fx_fire")) { SPHalo.fire.color.set(0xffffff); SPHalo.fire.fog = false; }
+  if (put(SPHalo.boom, "fx_explosion")) { SPHalo.boom.color.set(0xffffff); SPHalo.boom.blending = THREE.NormalBlending; }
+}
+// sky: a 360-degree photo; everything below the horizon melts into the fog colour, so the far edge of the world is not visible
+const skies = new Map(); let skyKey = "";
+function refreshSky() {
+  const storm = weather === "rain", name = storm ? "sky_storm" : night ? "sky_night" : "sky_day", im = ART[name];
+  if (!im) { skyKey = ""; return; }
+  const fog = night ? THEME.fog : storm ? 0x8a929a : FOG; scene.fog.color.set(fog);
+  const k = name + fog; if (k === skyKey && scene.background === skies.get(k)) return; skyKey = k;
+  if (!skies.has(k)) {
+    const t = canvasTex(im.width, im.height, (g, w, h) => {
+      const c = new THREE.Color(fog), rgb = [c.r, c.g, c.b].map((v) => Math.round(255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055))).join();
+      g.drawImage(im, 0, 0, w, h); if (night && storm) { g.fillStyle = "rgba(2,4,10,.82)"; g.fillRect(0, 0, w, h); }
+      const s = g.createLinearGradient(0, h * 0.4, 0, h * 0.5); s.addColorStop(0, `rgba(${rgb},0)`); s.addColorStop(1, `rgba(${rgb},1)`); g.fillStyle = s; g.fillRect(0, h * 0.4, w, h * 0.6);
+    }, false);
+    t.mapping = THREE.EquirectangularReflectionMapping; skies.set(k, t);
+  }
+  scene.background = skies.get(k);
 }
 function setMood(n) {
   night = n;
@@ -1439,7 +1587,8 @@ function setMood(n) {
   poolBase = n ? 9 : 40;
   POOL.forEach((l) => l.color.set(n ? THEME.lamp : 0xffc98a));
   flashlight.intensity = n && flashOn ? 5 : 0;
-  cloudMat.opacity = n ? 0.12 : 0.55;
+  cloudMat.opacity = n ? 0.12 : 0.55; if (ART.fx_bullethole) holeMat.color.set(n ? 0x3a3a3a : 0xc8c8c8);
+  refreshSky();
   whemi.intensity = n ? 0.45 : 1.5; wsun.intensity = n ? 0.5 : 1.8;   // (weapon lights: setMood is only called after setup)
 }
 scene.add(camera);
@@ -1485,10 +1634,12 @@ function setRainAmbience(kind) {   // kind: null (silence) | "rain" | "snow" (so
     rainAmbNode = src; rainAmbGain = g;
   }
 }
+let skyWeather = "clear";
 function updateWeather(dt, now) {
   weatherT -= dt;
   if (weatherT <= 0) { weather = pickWeather(); weatherT = 20 + Math.random() * 40; }
   const active = weather !== "clear";
+  if (weather !== skyWeather) { skyWeather = weather; refreshSky(); }
   weatherPts.visible = active;
   if (active) {
     weatherPts.material = weather === "snow" ? snowMat : rainMat;
@@ -1541,7 +1692,10 @@ const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute("position", new
 const dustMat = new THREE.PointsMaterial({ color: 0xffe3b0, size: 0.045, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending });
 const dustPts = new THREE.Points(dustGeo, dustMat); dustPts.frustumCulled = false; scene.add(dustPts);
 function updateCampfireSmoke() {   // wisps of smoke rising from the wild floor's campfires, same style as vehicle-wreck smoke
-  if (!THEME.wild || frame % 10 !== 0) return;
+  if (!THEME.wild) return;
+  for (const c of cells.values()) if (c.fires) for (const f of c.fires) if (f.spr) {   // flames flicker
+    const t = G.time * 9 + f.x; f.spr.scale.set(1.25 + 0.1 * Math.sin(t * 1.7), 1.7 + 0.16 * Math.sin(t) + 0.08 * Math.sin(t * 2.3), 1); f.spr.position.y = 0.05 + f.spr.scale.y / 2; }
+  if (frame % 10 !== 0) return;
   for (const c of cells.values()) if (c.fires) for (const f of c.fires)
     if (Math.hypot(f.x - P.x, f.z - P.z) < 22) particles(f, upDir, smokeMat, 2, 0.7, 1.6);
 }
@@ -1661,6 +1815,107 @@ function noise(t, dur, type, f0, f1, vol) {
   const g = a.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
   n.connect(f).connect(g).connect(master); n.start(t, Math.random() * 0.5); n.stop(t + dur + 0.02);
 }
+// ---------------------------------------------------------------- MUSIC: a procedural soundtrack per floor, synthesized live (no files).
+// city = tense electronic beat · ice palace = dark harpsichord-and-bells waltz · wild = tribal drums and flute · prison = heavy metal clanks and low strings.
+// During the boss fight the floor's tune plays faster and louder. O (or 🎵 on phones) mutes / unmutes; the choice is remembered.
+const MUSIC = { on: (() => { try { return localStorage.getItem("ipMusic") !== "off"; } catch (e) { return true; } })(),
+  bus: null, next: 0, step: 0, theme: "", vol: -1, motif: [], count: 0 };
+const MT = (m) => 440 * Math.pow(2, (m - 69) / 12);   // midi note -> Hz
+function mRand(seed) { let s = seed >>> 0; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); }
+function mVoice(t, f, dur, o) {   // one synth note. o: type, vol, att(ack), sus(tain)+rel(ease), lp (low-pass Hz), q, det(une), vib(rato depth), slide (end Hz)
+  const a = AC, osc = a.createOscillator(), g = a.createGain(); MUSIC.count++;
+  osc.type = o.type || "sine"; osc.frequency.setValueAtTime(f, t);
+  if (o.slide) osc.frequency.exponentialRampToValueAtTime(o.slide, t + dur);
+  if (o.det) osc.detune.value = o.det;
+  let node = osc;
+  if (o.lp) { const fl = a.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = o.lp; fl.Q.value = o.q || 0.7; node.connect(fl); node = fl; }
+  if (o.vib) { const l = a.createOscillator(), lg = a.createGain(); l.frequency.value = 5.2; lg.gain.value = f * o.vib; l.connect(lg).connect(osc.frequency); l.start(t); l.stop(t + dur + 0.1); }
+  const v = o.vol || 0.2, at = o.att || 0.005;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + at);
+  if (o.sus) { g.gain.setValueAtTime(v, t + Math.max(at, dur - (o.rel || 0.1))); g.gain.linearRampToValueAtTime(0.0001, t + dur); }
+  else g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(dur, at + 0.01));
+  node.connect(g).connect(MUSIC.bus); osc.start(t); osc.stop(t + dur + 0.05);
+}
+function mNoise(t, dur, type, f, vol, q = 1) {
+  const a = AC, n = a.createBufferSource(); n.buffer = noiseBuf; MUSIC.count++;
+  const fl = a.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+  const g = a.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  n.connect(fl).connect(g).connect(MUSIC.bus); n.start(t, Math.random() * 0.5); n.stop(t + dur + 0.02);
+}
+const mKick = (t, v = 0.9) => mVoice(t, 140, 0.32, { slide: 42, vol: v });
+const mTom = (t, f, v = 0.6) => mVoice(t, f, 0.38, { slide: f * 0.55, vol: v });
+const mSnare = (t, v = 0.35) => { mNoise(t, 0.16, "bandpass", 1800, v, 0.8); mVoice(t, 190, 0.1, { type: "triangle", vol: v * 0.5 }); };
+const mHat = (t, v = 0.08) => mNoise(t, 0.04, "highpass", 8000, v);
+const mClank = (t, v = 0.25) => { mNoise(t, 0.25, "bandpass", 2600, v, 12); for (const r of [1, 2.76, 5.4]) mVoice(t, 380 * r, 0.4 / r, { type: "square", lp: 4000, vol: v * 0.12 }); };
+const mBell = (t, f, v = 0.09, d = 1.4) => { mVoice(t, f, d, { vol: v }); mVoice(t, f * 4.01, d * 0.3, { vol: v * 0.25 }); };
+// prog = one chord per bar: [root midi note, 0 = minor / 1 = major]; scale/key = the melody's notes
+const MTHEMES = {
+  city:   { bpm: 112, bar: 16, prog: [[57, 0], [53, 1], [48, 1], [55, 1]], scale: [0, 2, 3, 5, 7, 8, 10], key: 69, dens: 0.35 },
+  ice:    { bpm: 132, bar: 12, prog: [[50, 0], [55, 0], [57, 1], [50, 0], [58, 1], [55, 0], [57, 1], [57, 1]], scale: [0, 2, 3, 5, 7, 8, 11], key: 74, dens: 0.5 },
+  wild:   { bpm: 100, bar: 16, prog: [[52, 0], [52, 0], [50, 1], [55, 1]], scale: [0, 3, 5, 7, 10], key: 76, dens: 0.3 },
+  prison: { bpm: 84,  bar: 16, prog: [[48, 0], [44, 1], [41, 0], [43, 1]], scale: [0, 1, 3, 5, 7, 8, 11], key: 72, dens: 0.15 },
+};
+const mChord = (c) => [c[0], c[0] + (c[1] ? 4 : 3), c[0] + 7];
+function mNote(th, d) { const n = th.scale.length, o = Math.floor(d / n); return th.key + 12 * o + th.scale[((d % n) + n) % n]; }
+function makeMotif(name, th) {   // a 2-bar melody, fixed per floor, so the tune is recognisable and repeats
+  const R = mRand(name.charCodeAt(0) * 7919 + th.bpm), m = []; let d = 0;
+  for (let i = 0; i < th.bar * 2; i++) {
+    const strong = i % 4 === 0, p = strong ? th.dens * 1.8 : th.dens * 0.6;
+    if (R() < p) { d = Math.max(-3, Math.min(8, d + Math.round((R() - 0.5) * 4))); m.push(d); } else m.push(null);
+  }
+  return m;
+}
+function playStep(name, th, step, t, sd, boss) {
+  const s = step % th.bar, bar = Math.floor(step / th.bar), ch = th.prog[bar % th.prog.length], cn = mChord(ch), r = ch[0];
+  const mel = MUSIC.motif[step % (th.bar * 2)], barT = sd * th.bar;
+  if (name === "city") {
+    if (s === 0 || s === 8 || (boss && (s === 6 || s === 10 || s === 14))) mKick(t);
+    if (s === 4 || s === 12) mSnare(t);
+    if (s % 2 === 0 || boss) mHat(t, s % 4 === 2 ? 0.1 : 0.06);
+    if (s % 2 === 0) mVoice(t, MT(r - 24 + (s % 4 === 2 ? 12 : 0)), sd * 1.8, { type: "sawtooth", lp: 650, q: 5, vol: 0.2 });
+    mVoice(t, MT(cn[[0, 1, 2, 1][s % 4]] + 12), sd * 0.9, { type: "square", lp: 1800, vol: 0.035 });
+    if (s === 0) for (const n of cn) for (const dt of [-7, 7]) mVoice(t, MT(n), barT, { type: "sawtooth", lp: 900, att: 0.4, sus: true, rel: 0.4, vol: 0.022, det: dt });
+    if (mel != null && bar % 4 >= 2) mVoice(t, MT(mNote(th, mel)), sd * 2, { type: "square", lp: 2600, vol: 0.05 });
+  } else if (name === "ice") {   // waltz: bass on beat 1, chord on beats 2 and 3, bells on top
+    if (s === 0) { mVoice(t, MT(r - 12), sd * 6, { type: "sawtooth", lp: 2200, vol: 0.24 }); if (boss) mTom(t, 70, 0.7); }
+    if (s === 4 || s === 8) for (const n of cn) mVoice(t, MT(n), sd * 2.5, { type: "sawtooth", lp: 3000, vol: 0.075 });
+    if (boss && s % 2 === 0) mVoice(t, MT(r + 12), sd * 0.8, { type: "sawtooth", lp: 2000, vol: 0.03 });
+    if (mel != null) mBell(t, MT(mNote(th, mel)), 0.15);
+    if (s === 0) for (const n of cn) mVoice(t, MT(n - 12), barT, { type: "triangle", att: 0.5, sus: true, rel: 0.5, vol: 0.07 });
+  } else if (name === "wild") {   // tribal drums, shaker, a drone, and a flute melody
+    const toms = { 0: 100, 3: 100, 6: 150, 8: 100, 10: 210, 11: 210, 14: 150 };
+    if (toms[s]) mTom(t, toms[s], s % 8 === 0 ? 0.7 : 0.45);
+    if (boss && (s === 2 || s === 5 || s === 13)) mTom(t, 130, 0.5);
+    mNoise(t, 0.05, "highpass", 6000, s % 2 === 0 ? 0.04 : 0.02);
+    if (s === 0 && bar % 2 === 0) { mVoice(t, MT(40), barT * 2, { type: "triangle", lp: 500, att: 0.6, sus: true, rel: 0.6, vol: 0.08 });
+      mVoice(t, MT(47), barT * 2, { type: "triangle", lp: 500, att: 0.6, sus: true, rel: 0.6, vol: 0.05 }); }
+    if (mel != null) { const f = MT(mNote(th, mel)); mVoice(t, f, sd * 3, { att: 0.06, sus: true, rel: 0.15, vib: 0.012, vol: 0.07 }); mNoise(t, sd * 1.5, "bandpass", f * 2, 0.012, 3); }
+  } else {   // prison: heartbeat, metal clanks, low strings, a sour bell
+    if (s === 0 || s === 3 || (boss && (s === 8 || s === 11))) mKick(t, s === 0 ? 0.8 : 0.55);
+    if (s === 8 || (bar % 2 === 1 && s === 14)) mClank(t);
+    if (s % 4 === 2 || (boss && s % 2 === 1)) mNoise(t, 0.03, "bandpass", 5000, 0.05, 6);
+    if (s === 0) for (const n of [r - 12, r - 5, r + 3 - (ch[1] ? -1 : 0)]) mVoice(t, MT(n), barT, { type: "sawtooth", lp: 520, att: 0.8, sus: true, rel: 0.5, vol: 0.075 });
+    if (mel != null) mBell(t, MT(mNote(th, mel) - 12), 0.09, 2);
+  }
+}
+function updateMusic() {
+  if (!AC) return;
+  if (!MUSIC.bus) { MUSIC.bus = AC.createGain(); MUSIC.bus.gain.value = 0; MUSIC.bus.connect(AC.destination); }
+  const play = MUSIC.on && started && !G.dead && !document.hidden, boss = G.bossState === "alive";
+  const want = play ? (boss ? 0.7 : 0.56) : 0, now = AC.currentTime;
+  if (want !== MUSIC.vol) { MUSIC.vol = want; MUSIC.bus.gain.setTargetAtTime(want, now, want ? 0.8 : 0.25); }
+  if (!play) { MUSIC.next = 0; return; }
+  const name = THEME.city ? "city" : THEME.ice ? "ice" : THEME.wild ? "wild" : "prison", th = MTHEMES[name];
+  if (name !== MUSIC.theme) { MUSIC.theme = name; MUSIC.step = 0; MUSIC.motif = makeMotif(name, th); }
+  if (MUSIC.next < now) MUSIC.next = now + 0.05;
+  const sd = 60 / (th.bpm * (boss ? 1.22 : 1)) / 4;
+  while (MUSIC.next < now + 0.25) { playStep(name, th, MUSIC.step, MUSIC.next, sd, boss); MUSIC.step++; MUSIC.next += sd; }
+}
+function toggleMusic() {
+  MUSIC.on = !MUSIC.on; try { localStorage.setItem("ipMusic", MUSIC.on ? "on" : "off"); } catch (e) {}
+  if (MUSIC.on) audio();
+  banner(MUSIC.on ? "🎵 מוזיקה: פועלת" : "🎵 מוזיקה: כבויה", "מקש O מדליק ומכבה");
+}
 function shotSound() {
   const a = audio(), t = a.currentTime;
   noise(t, 0.22, "lowpass", 7000, 300, 1.0);
@@ -1720,13 +1975,13 @@ function fire() {
   for (const p of props) if (Math.abs(p.x - P.x) < 50 && Math.abs(p.z - P.z) < 50) targets.push(...p.g.children);
   const bdir = dir.clone();
   lastShotT = G.time;
-  for (const z of zombies) if (z.state !== "dead" && Math.hypot(z.x - P.x, z.z - P.z) < 40) z.aware = Math.max(z.aware, 6);  // gunfire is heard
+  // zombies come after the player only when they see them, when they are shot, or when the player shoots a person (alertZombies)
   const hit = ray.intersectObjects(targets, false)[0];
   const zh = zombieParts.length ? ray.intersectObjects(zombieParts, false)[0] : null;
   if (hit && (!zh || hit.distance < zh.distance)) {
     const hv = hit.object.userData.veh, hp = hit.object.userData.ped;
     if (hv) damageVehicle(hv, sp ? ({ boom: 30, gold: 30, sniper: 8, shotgun: 6, plasma: 10, vortex: 30 })[W.mode] || 3 : 1, hit.point);
-    if (hp) { killPed(hp, bdir.x, bdir.z, 2); if (!sp) return; }
+    if (hp) { if (!hp.dead) alertZombies(hp.x, hp.z); killPed(hp, bdir.x, bdir.z, 2); if (!sp) return; }
     const ha = hit.object.userData.animal;
     if (ha) { hitAnimal(ha, sp ? 90 : 38 * (0.9 + Math.random() * 0.2), bdir, hit.point, !!hit.object.userData.head); if (!sp) return; }
   }
@@ -1737,8 +1992,15 @@ function fire() {
     return;
   }
   if (!hit || !hit.face) return;
-  addDecal(hit, holeMat, 0.7 + Math.random() * 0.5);
-  particles(hit.point, tmpN, sparkMat, 12, 2.5, 0.35);
+  addDecal(hit, holeMat, (0.7 + Math.random() * 0.5) * (ART.fx_bullethole ? 1.7 : 1));
+  particles(hit.point, tmpN, sparkMat, 12, 2.5, 0.35); sparkPop(hit.point);
+}
+const sparkSpr = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); sparkSpr.visible = false; scene.add(sparkSpr);
+let sparkT = 0;
+function sparkPop(pt) {   // a short flash of photo sparks where a bullet hits a wall
+  const t = artTex("fx_sparks"); if (!t) return;
+  if (sparkSpr.material.map !== t) { sparkSpr.material.map = t; sparkSpr.material.needsUpdate = true; }
+  sparkSpr.position.copy(pt).addScaledVector(tmpN, 0.12); sparkSpr.material.rotation = decoRng() * 6.28; sparkSpr.scale.set(0.6, 0.5, 1); sparkSpr.visible = true; sparkT = 0.07;
 }
 function addDecal(hit, mat, scale) {
   tmpN.copy(hit.face.normal).transformDirection(hit.object.matrixWorld);
@@ -1796,6 +2058,7 @@ function updateWeapon(dt, now) {
   const css = [[-gap - 10, -1, 10, 2], [gap, -1, 10, 2], [-1, -gap - 10, 2, 10], [-1, gap, 2, 10]];
   cross.forEach((el, i) => { const [l, t, w, h] = css[i];
     Object.assign(el.style, { left: l + "px", top: t + "px", width: w + "px", height: h + "px", opacity: 1 - W.aim }); });
+  sparkT -= dt; if (sparkT <= 0) sparkSpr.visible = false;
   // shells and sparks
   for (let i = shells.length - 1; i >= 0; i--) {
     const s = shells[i]; s.life -= dt; s.v.y -= 5 * dt; s.m.position.addScaledVector(s.v, dt); s.m.rotation.x += dt * 20;
@@ -1918,7 +2181,12 @@ function collide() {
 }
 
 const keys = {};
+function toggleHelp(e) { if (e) { e.preventDefault(); e.stopPropagation(); } document.body.classList.toggle("showHelp"); }
+document.getElementById("helpBtn").addEventListener("click", toggleHelp);
+document.getElementById("hudClose").addEventListener("click", toggleHelp);
 addEventListener("keydown", (e) => {
+  if (e.code === "F1") { toggleHelp(e); return; }   // desktop: open / close the instructions
+  if (e.code === "KeyO" && !e.repeat) { toggleMusic(); return; }   // music on / off
   keys[e.code] = true;
   if (e.code === "Delete" && started) { toggleLiftPanel(); e.preventDefault(); return; }
   if (G.liftPanelOpen) {
@@ -2137,6 +2405,7 @@ function makeZombie(x, z, runner) {
     mesh(sph(0.03), skin, head, sx * 0.055, 0.075, 0.07).scale.set(0.8, 0.6, 0.6);           // gaunt cheekbones
   }
   mesh(bxz(0.024, 0.028, 0.02), ZM.socket, head, 0, 0.088, 0.112);                       // rotted nose
+  for (const sx of [-1, 1]) mesh(sph(0.026), skin, head, sx * 0.097, 0.1, -0.005, "head").scale.set(0.42, 1, 0.72);   // ears
   mesh(bxz(0.085, 0.05, 0.04), ZM.mouth, head, 0, 0.045, 0.08);
   for (let i = 0; i < 6; i++) if (R() < 0.8) mesh(bxz(0.011, 0.016 + R() * 0.01, 0.008), ZM.teeth, head, -0.03 + i * 0.012, 0.058, 0.1);
   const jaw = piv(head, 0, 0.055, 0.02);
@@ -2618,6 +2887,10 @@ function trySpawn() {
 
 // --- per-frame update
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
+const HUNT_T = 30;   // seconds a zombie keeps chasing after it last saw the player
+function alertZombies(x, z) {   // the player shot a person: the scream brings every zombie within 60 m
+  for (const q of zombies) if (q.state !== "dead" && Math.hypot(q.x - x, q.z - z) < 60) q.aware = Math.max(q.aware, HUNT_T);
+}
 function updateZombies(dt) {
   G.time += dt;
   G.slowT = Math.max(0, G.slowT - dt); G.invisT = Math.max(0, G.invisT - dt); G.shieldT = Math.max(0, G.shieldT - dt); P.iceT = Math.max(0, P.iceT - dt);
@@ -2653,9 +2926,9 @@ function updateZombies(dt) {
     }
     z.emerge = Math.max(0, z.emerge - dt / (z.boss ? 3.5 : 1.6));
     z.losT -= dt;
-    if (z.losT <= 0) { z.losT = 0.35 + Math.random() * 0.2; z.sees = z.d < 30 && !(G.hidden && z.d > 2.2) && G.invisT <= 0 && losClear(z.x, z.z, P.x, P.z, z.y || 0, P.y); if (z.sees) z.aware = Math.max(z.aware, 8); }
+    if (z.losT <= 0) { z.losT = 0.35 + Math.random() * 0.2; z.sees = z.d < 30 && !(G.hidden && z.d > 2.2) && G.invisT <= 0 && losClear(z.x, z.z, P.x, P.z, z.y || 0, P.y); if (z.sees) z.aware = Math.max(z.aware, HUNT_T); }   // once seen, it keeps hunting the player (it knows the way) until it loses them
     if ((G.hidden && z.d > 2.2) || G.invisT > 0) { z.sees = false; z.aware = Math.min(z.aware, 1.2); }   // hidden/invisible: they lose track of you
-    else if (z.d < 5 && Math.abs(z.dy) < 2.5) z.aware = Math.max(z.aware, 3);
+    else if (z.d < 5 && Math.abs(z.dy) < 2.5) z.aware = Math.max(z.aware, 8);
     z.aware -= dt; z.wpT -= dt;
     const chasing = z.aware > 0 && !G.dead && started;
     let [tx, tz] = chasing ? chaseTarget(z) : wanderTarget(z);
@@ -3478,13 +3751,14 @@ function driveStep(dt) {
     v.x += fx * dist / n; v.z += fz * dist / n;
     if (Math.abs(v.v) > 3) for (const p of props) if (!p.down && Math.abs(p.x - v.x) < 5 && Math.abs(p.z - v.z) < 5) {
       const o = { x: p.x, z: p.z }; if (pushOutCar(o, p.r + 0.15, v)) { knockProp(p, fx * Math.sign(v.v), fz * Math.sign(v.v), Math.abs(v.v)); v.v *= 0.8; } }
-    if (v0 > 3) for (const o of vehicles) {   // ram physics: the lighter vehicle gets launched clear of the heavier one
+    if (v0 > 3) for (const o of vehicles) {   // ram physics: hit a SMALLER vehicle from any side and it is thrown and flips; the player is never hurt or thrown by a crash
       if (o === v || o.dead || o.launchT > 0) continue;
-      const dx = o.x - v.x, dz = o.z - v.z, d = Math.hypot(dx, dz), touch = (v.hw + v.hl * 0.5 + o.hw + o.hl * 0.5) * 0.62;
-      if (d > touch || d < 1e-4) continue;
-      const ratio = v.mass / o.mass;
-      if (ratio > 1.5) { launchVehicle(o, dx, dz, Math.min(22, v0 * ratio * 0.5)); v.v *= 0.82; }
-      else if (ratio < 1 / 1.5) { launchVehicle(v, -dx, -dz, Math.min(22, v0 / ratio * 0.5)); break; }
+      const dx = o.x - v.x, dz = o.z - v.z, d = Math.hypot(dx, dz); if (d < 1e-4 || d > 12) continue;
+      const sg = Math.sign(v.v) || 1, bx = v.x + fx * sg * v.hl, bz = v.z + fz * sg * v.hl;   // our leading bumper, tested against the other vehicle's box
+      const ofx = -Math.sin(o.yaw), ofz = -Math.cos(o.yaw), rx = bx - o.x, rz = bz - o.z;
+      const bump = Math.abs(rx * ofx + rz * ofz) <= o.hl + 0.4 && Math.abs(rx * ofz - rz * ofx) <= o.hw + 0.4;
+      if (!bump || v.mass <= o.mass + 1e-6) continue;   // same size or bigger: you just stop against it (the body collision below)
+      launchVehicle(o, dx, dz, Math.min(22, Math.max(10, v0 * (v.mass / o.mass) * 0.6))); v.v *= 0.85;
     }
     for (let it = 0; it < 2; it++) {
       let cx = 0, cz = 0;
@@ -3530,7 +3804,7 @@ function makeProp(id, cellK, x, z, r, build) {   // a separate, knock-over-able 
   const saved = B; B = { geo: new Map(), cols: [], lights: [], doors: [], extra: [], surf: [], hides: [], stairs: [], bldg: [] };
   build();
   const g = new THREE.Group();
-  for (const [mat, list] of B.geo) { const geo = mergeGeometries(list, false); list.forEach((q) => q.dispose()); geo.translate(-x, 0, -z); g.add(new THREE.Mesh(geo, mat)); }
+  for (const [mat, list] of B.geo) { const geo = mergeGeometries(list, false); list.forEach((q) => q.dispose()); geo.translate(-x, 0, -z); const m = new THREE.Mesh(geo, mat); if (mat.userData.cut) m.raycast = noRay; g.add(m); }
   const cols = B.cols.map((b) => [b[0] - x, b[1] - x, b[2] - z, b[3] - z, ...b.slice(4)]), lights = B.lights;
   B = saved; B.lights.push(...lights);
   g.position.set(x, 0, z); scene.add(g);
@@ -3685,29 +3959,185 @@ function updateTraffic(dt) {
   }
   if (n < 7 && frame % 20 === 0) spawnTraffic();
 }
-// --- pedestrians: walk around the blocks on the sidewalks; run from zombies
-const PEDM = {
-  skin: [0xe8c0a0, 0xc89070, 0x8a5a3a, 0x5a3a26, 0xf2d0b0].map((c) => std({ color: c, roughness: 0.8 })),
-  top: [0x2a5aa8, 0xb83030, 0x30804a, 0xe0d8c0, 0x6a3a8a, 0xe0a020, 0x303030, 0x2aa0b0].map((c) => std({ color: c, roughness: 0.85 })),
-  legs: [0x20283a, 0x3a3a3a, 0x6a5a40, 0x1a1a1a, 0x30406a].map((c) => std({ color: c, roughness: 0.9 })),
-  hair: [0x1a1410, 0x3a2414, 0x8a6a30, 0x606060].map((c) => std({ color: c, roughness: 0.9 })),
+// --- living people on every floor: city walkers, palace servants, the forest tribe, prison staff. They walk around and run from zombies.
+// One detailed body (head with face, ears, hair; arms with elbows, hands and fingers; legs with knees and shoes) + an outfit per floor.
+const HMAT = new Map(), hmat = (c, r = 0.85, mt = 0) => { const k = `${c},${r},${mt}`; if (!HMAT.has(k)) HMAT.set(k, std({ color: c, roughness: r, metalness: mt })); return HMAT.get(k); };
+const clothMat = (name, tint, plain, r) => { const t = artTex(name, 2.5); if (!t) return hmat(plain, r);   // photo cloth when it is loaded, plain colour otherwise
+  const k = `${name},${tint}`; if (!HMAT.has(k)) HMAT.set(k, std({ map: t, color: tint, roughness: 0.95 })); return HMAT.get(k); };
+const DENIM = { 0x20283a: 0x7888a8, 0x30406a: 0xffffff, 0x4a5a7a: 0xe8f0ff };
+const HSKIN = [0xf2d2b6, 0xe4b894, 0xcf9a72, 0xa8724c, 0x7c4e30, 0x553420];
+const HHAIR = [0x16110c, 0x3a2414, 0x6a4422, 0xa8803c, 0x7a7a78, 0x0a0806];
+const PED_TOPS = [0x2a5aa8, 0xb83030, 0x30804a, 0xe0d8c0, 0x6a3a8a, 0xe0a020, 0x303030, 0x2aa0b0, 0xd87090, 0x4a6a3a];
+const PED_LEGS = [0x20283a, 0x3a3a3a, 0x6a5a40, 0x1a1a1a, 0x30406a, 0x4a5a7a];
+const hS = (r, a = 14, b = 10) => new THREE.SphereGeometry(r, a, b), hC = (r, l) => new THREE.CapsuleGeometry(r, l, 4, 10);
+const hB = (w, h, d) => new THREE.BoxGeometry(w, h, d), hY = (a, b, l, n = 12) => new THREE.CylinderGeometry(a, b, l, n);
+const hg = (k, f) => geo("h:" + k, () => mergeGeometries(f().map(([g, x, y, z, sc, rx, rz]) => {   // one merged, cached geometry per body part
+  if (sc) g.scale(sc[0], sc[1], sc[2]); if (rx) g.rotateX(rx); if (rz) g.rotateZ(rz); g.translate(x, y, z); return g; }), false));
+const HG = {   // built facing +z; the whole figure is turned around to face -z like every other object
+  torso: (fem) => hg("torso" + fem, () => [[hC(fem ? 0.145 : 0.16, 0.2), 0, 1.33, 0, [1, 1, 0.62]], [hC(fem ? 0.122 : 0.135, 0.12), 0, 1.1, 0, [1, 1, 0.62]],
+    ...[-1, 1].map((s) => [hS(fem ? 0.06 : 0.072), s * (fem ? 0.165 : 0.19), 1.44, 0]),
+    ...(fem ? [-1, 1].map((s) => [hS(0.062), s * 0.058, 1.3, 0.07, [1, 0.9, 0.8]]) : [])]),
+  pelvis: () => hg("pelvis", () => [[hS(0.16), 0, 0.97, 0, [1, 0.7, 0.68]]]),
+  neck: () => hg("neck", () => [[hY(0.047, 0.058, 0.15), 0, 1.55, 0]]),
+  head: () => hg("head", () => [[hS(0.11, 20, 16), 0, 0.11, 0, [0.86, 1.04, 1]], [hS(0.08, 16, 12), 0, 0.045, 0.02, [0.9, 0.78, 0.95]],   // skull, jaw
+    [hS(0.036), 0, 0.012, 0.068, [1, 0.8, 0.85]],                                                                                 // chin
+    [hB(0.018, 0.034, 0.022), 0, 0.1, 0.1, null, -0.15], [hB(0.024, 0.03, 0.03), 0, 0.078, 0.104, null, -0.25], [hS(0.016), 0, 0.066, 0.114],   // nose: bridge, body, tip
+    ...[-1, 1].flatMap((s) => [[hS(0.011), s * 0.013, 0.066, 0.106],                                                               // nose wings
+      [hS(0.03), s * 0.05, 0.07, 0.07, [0.9, 0.7, 0.6]],                                                                          // cheeks
+      [new THREE.SphereGeometry(0.0195, 12, 6, 0, Math.PI * 2, 0, Math.PI * 0.42), s * 0.037, 0.109, 0.085, null, 0.25],           // upper eyelid
+      [hS(0.026), s * 0.095, 0.095, -0.005, [0.45, 1, 0.75]]])]),                                                                 // ears
+  eyes: () => hg("eyes", () => [-1, 1].map((s) => [hS(0.018, 12, 10), s * 0.037, 0.108, 0.085])),
+  iris: () => hg("iris", () => [-1, 1].map((s) => [hS(0.0095, 10, 8), s * 0.037, 0.107, 0.0985])),
+  lips: () => hg("lips", () => [[hB(0.046, 0.009, 0.014), 0, 0.046, 0.095], [hC(0.006, 0.03), 0, 0.036, 0.093, null, 0, Math.PI / 2]]),
+  hair: (st) => hg("hair" + st, () => {
+    const L = [-1, 1].map((s) => [hB(0.036, 0.007, 0.01), s * 0.038, 0.132, 0.094, null, 0, s * -0.12]);   // eyebrows
+    if (st === "bald") return L;
+    L.push([new THREE.SphereGeometry(0.118, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), 0, 0.12, -0.004, [0.93, 1, 1.05]], [hS(0.108), 0, 0.09, -0.032, [0.92, 1, 0.9]]);
+    if (st === "long") L.push([hC(0.088, 0.16), 0, -0.03, -0.055, [1.12, 1, 0.55]]);
+    if (st === "bun") L.push([hS(0.052), 0, 0.17, -0.085]);
+    if (st === "braids") for (const s of [-1, 1]) L.push([hC(0.022, 0.3), s * 0.075, -0.07, -0.01]);
+    return L; }),
+  upper: () => hg("upper", () => [[hS(0.052), 0, 0, 0], [hY(0.05, 0.04, 0.26, 12), 0, -0.14, 0], [hS(0.046), 0, -0.1, 0.006, [1, 1.5, 1]]]),   // shoulder ball, arm, biceps
+  fore: () => hg("fore", () => [[hS(0.041), 0, 0, 0], [hY(0.041, 0.028, 0.25, 12), 0, -0.125, 0], [hS(0.039), 0, -0.07, 0, [1, 1.4, 1]]]),     // elbow ball, forearm
+  wrist: () => hg("wrist", () => [[hS(0.029), 0, 0, 0]]),
+  hand: () => hg("hand", () => [[hB(0.026, 0.08, 0.066), 0, -0.045, 0], ...[-0.024, -0.008, 0.008, 0.024].map((z) => [hC(0.0095, 0.045), 0, -0.108, z]),
+    [hC(0.011, 0.034), 0, -0.05, 0.042, null, 0.6]]),                                                                             // palm, 4 fingers, thumb
+  thigh: () => hg("thigh", () => [[hS(0.078), 0, 0, 0], [hY(0.08, 0.056, 0.44, 12), 0, -0.22, 0], [hS(0.074), 0, -0.14, 0.008, [1, 1.6, 1]]]),   // hip ball, tapered thigh
+  shin: () => hg("shin", () => [[hS(0.058), 0, 0, 0], [hY(0.056, 0.034, 0.42, 12), 0, -0.21, 0], [hS(0.054), 0, -0.13, -0.014, [1, 1.7, 1.05]],    // knee ball, shin, calf
+    [hS(0.036), 0, -0.41, 0]]),                                                                                                        // ankle
+  shoe: () => hg("shoe", () => [[hB(0.095, 0.07, 0.2), 0, -0.445, 0.03], [hS(0.05), 0, -0.45, 0.12, [1, 0.7, 1.2]]]),
 };
-const PEDG = { torso: new THREE.BoxGeometry(0.42, 0.62, 0.24), leg: new THREE.BoxGeometry(0.15, 0.9, 0.17).translate(0, -0.45, 0),
-  arm: new THREE.BoxGeometry(0.11, 0.62, 0.12).translate(0, -0.3, 0), head: new THREE.SphereGeometry(0.13, 12, 10),
-  hair: new THREE.SphereGeometry(0.14, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), shoe: new THREE.BoxGeometry(0.15, 0.08, 0.26).translate(0, -0.88, -0.04) };
+const EYE_WHITE = std({ color: 0xf2eee6, roughness: 0.35 });
+function buildHuman(L) {
+  const g = new THREE.Group(), body = new THREE.Group(), fig = new THREE.Group(); g.add(body); body.add(fig); fig.rotation.y = Math.PI;
+  const add = (gm, m, par, x = 0, y = 0, z = 0, shadow = false) => { const o = new THREE.Mesh(gm, m); o.position.set(x, y, z); o.castShadow = shadow && !MOBILE; par.add(o); return o; };
+  const piv = (par, x, y, z) => { const o = new THREE.Group(); o.position.set(x, y, z); par.add(o); return o; };
+  add(HG.torso(!!L.fem), L.top, fig, 0, 0, 0, true); add(HG.pelvis(), L.legs, fig); add(HG.neck(), L.skin, fig);
+  const head = piv(fig, 0, 1.6, 0);
+  add(HG.head(), L.skin, head, 0, 0, 0, true); add(HG.eyes(), EYE_WHITE, head); add(HG.iris(), L.iris, head); add(HG.lips(), L.lip, head); add(HG.hair(L.hair), L.hairC, head);
+  const arms = [], elbows = [], hands = [], legs = [], knees = [];
+  for (const s of [-1, 1]) {
+    const sh = piv(fig, s * (L.fem ? 0.175 : 0.2), 1.42, 0); sh.rotation.z = s * 0.06; arms.push(sh); add(HG.upper(), L.sleeve, sh);
+    const el = piv(sh, 0, -0.28, 0); el.rotation.x = -0.2; elbows.push(el); add(HG.fore(), L.fore, el);
+    const hd = piv(el, 0, -0.26, 0); hands.push(hd); add(HG.hand(), L.skin, hd); add(HG.wrist(), L.skin, hd);
+    const hp = piv(fig, s * 0.09, 0.95, 0); legs.push(hp); add(HG.thigh(), L.legs, hp, 0, 0, 0, true);
+    const kn = piv(hp, 0, -0.44, 0); knees.push(kn); add(HG.shin(), L.shin || L.legs, kn, 0, 0, 0, true); add(HG.shoe(), L.shoe, kn);
+  }
+  const H = { g, body, fig, head, arms, elbows, hands, legs, knees, carry: [false, false], add, piv };
+  for (const f of L.extras) f(H);
+  return H;
+}
+const pedTray = (H) => {   // butler: left forearm held out flat, a silver tray with glasses on the hand
+  H.carry[0] = true; H.arms[0].rotation.x = -0.35; H.elbows[0].rotation.x = -1.25;
+  const t = H.piv(H.hands[0], 0, -0.05, 0); t.rotation.x = 1.6;
+  H.add(hg("tray", () => [[hY(0.17, 0.17, 0.015, 20), 0, 0.03, 0.06]]), hmat(0xd4d8dc, 0.25, 0.85), t);
+  H.add(hg("glasses", () => [[hY(0.024, 0.018, 0.09, 10), 0.05, 0.08, 0.09], [hY(0.024, 0.018, 0.09, 10), -0.05, 0.08, 0.03]]), hmat(0xe8c060, 0.15, 0.2), t);
+};
+const pedSpear = (H) => {   // tribesman: right forearm forward, a long spear held upright
+  H.carry[1] = true; H.elbows[1].rotation.x = -0.9;
+  const s = H.piv(H.hands[1], 0, -0.06, 0); s.rotation.x = 0.9;
+  H.add(hg("shaft", () => [[hY(0.013, 0.013, 1.9, 6), 0, 0.15, 0]]), hmat(0x6a4a2a, 0.9), s);
+  H.add(hg("spearTip", () => [[new THREE.ConeGeometry(0.03, 0.16, 6), 0, 1.18, 0]]), hmat(0x8a8a86, 0.5, 0.3), s);
+};
+function pedLook() {   // what this person looks like and wears (depends on the floor)
+  const R = Math.random, pk = (a) => a[Math.floor(R() * a.length)];
+  const L = { skin: hmat(pk(HSKIN), 0.7), iris: hmat(pk([0x3a2414, 0x24486a, 0x3a5a2a, 0x1a1008]), 0.2), lip: hmat(0xa0564c, 0.6), hairC: hmat(pk(HHAIR), 0.9),
+    fem: R() < 0.5, shoe: hmat(0x1c1814, 0.6), swing: 1, extras: [], kind: "walker" };
+  L.hair = L.fem ? pk(["long", "bun", "long"]) : pk(["short", "short", "bald"]);
+  const X = (gm, m, where, x = 0, y = 0, z = 0) => L.extras.push((H) => H.add(gm, m, where === "head" ? H.head : H.fig, x, y, z));
+  const dress = (m) => { X(hg("dress", () => [[hY(0.15, 0.31, 0.56, 16), 0, 0.76, 0]]), m, "fig"); L.swing = 0.7; };
+  const cap = (m, v) => { X(hg("cap", () => [[hY(0.112, 0.116, 0.075, 16), 0, 0.215, -0.005]]), m, "head"); X(hg("visor", () => [[hB(0.13, 0.012, 0.08), 0, 0.185, 0.1]]), v, "head"); L.hair = L.fem ? "bun" : "short"; };
+  if (THEME.ice) {   // the palace: butlers carrying trays, maids in aprons, chefs
+    const r = R();
+    if (r < 0.42) { L.kind = "butler"; L.fem = false; L.hair = pk(["short", "short", "bald"]); L.top = L.sleeve = L.fore = L.legs = hmat(0x121216, 0.7);
+      X(hg("shirtFront", () => [[hB(0.09, 0.26, 0.012), 0, 1.36, 0.1]]), hmat(0xf4f2ec), "fig");
+      X(hg("bowTie", () => [[hB(0.07, 0.026, 0.016), 0, 1.5, 0.1]]), hmat(0x101010), "fig");
+      X(hg("tails", () => [[hB(0.3, 0.42, 0.02), 0, 0.92, -0.105, null, 0.08]]), L.top, "fig");
+      L.extras.push(pedTray);
+    } else if (r < 0.82) { L.kind = "maid"; L.fem = true; L.hair = "bun"; L.top = L.sleeve = L.fore = hmat(0x16161c, 0.75); L.legs = hmat(0x2a2224, 0.5); dress(L.top);
+      X(hg("apron", () => [[hB(0.27, 0.46, 0.012), 0, 0.82, 0.23, null, -0.17], [hB(0.19, 0.24, 0.01), 0, 1.25, 0.137]]), hmat(0xf6f4ee), "fig");
+      X(hg("maidCap", () => [[hB(0.15, 0.035, 0.07), 0, 0.235, 0.02]]), hmat(0xf6f4ee), "head");
+    } else { L.kind = "chef"; L.top = L.sleeve = L.fore = hmat(0xf4f2ec); L.legs = hmat(0x3a3a40); L.hair = "short";
+      X(hg("toque", () => [[hY(0.1, 0.095, 0.16, 16), 0, 0.27, 0], [hS(0.125), 0, 0.37, 0, [1, 0.55, 1]]]), hmat(0xf8f8f4), "head"); }
+  } else if (THEME.wild) {   // the forest tribe: leather, fringes, a feathered headband and face paint; the men carry spears
+    L.kind = "tribe"; L.skin = hmat(pk([HSKIN[2], HSKIN[3], HSKIN[4]]), 0.7); L.hairC = hmat(0x0c0a08, 0.8); L.hair = L.fem ? "braids" : pk(["long", "braids"]);
+    const lc = pk([0x8a5a32, 0x7a4a28, 0x9a6a3a]), lea = clothMat("cloth_leather", { 0x8a5a32: 0xd8b8a0, 0x7a4a28: 0xb89478, 0x9a6a3a: 0xffffff }[lc], lc, 0.95);
+    L.top = lea; L.sleeve = L.fore = L.skin; L.legs = L.fem ? L.skin : lea; L.shin = L.skin; L.shoe = hmat(0x6a4424, 0.95);
+    if (L.fem) dress(lea); else X(hg("kilt", () => [[hY(0.165, 0.21, 0.32, 14), 0, 0.82, 0]]), lea, "fig");
+    X(hg("headband", () => [[hY(0.112, 0.112, 0.028, 18), 0, 0.15, -0.004]]), hmat(0xa83a22, 0.8), "head");
+    X(hg("feathers", () => [[hB(0.028, 0.22, 0.004), -0.03, 0.27, -0.1, null, -0.3, 0.25], [hB(0.028, 0.24, 0.004), 0, 0.29, -0.11, null, -0.3, 0],
+      [hB(0.028, 0.2, 0.004), 0.03, 0.26, -0.1, null, -0.3, -0.25]]), hmat(0xf2eee0, 0.9), "head");
+    X(hg("facePaint", () => [-1, 1].flatMap((s) => [[hB(0.034, 0.008, 0.006), s * 0.052, 0.082, 0.09], [hB(0.034, 0.008, 0.006), s * 0.052, 0.068, 0.088]])), hmat(0xc02818, 0.7), "head");
+    X(hg("beads", () => [[new THREE.TorusGeometry(0.13, 0.012, 6, 20), 0, 1.46, 0.02, [1, 0.72, 1], Math.PI / 2 + 0.25]]), hmat(0x30a0a0, 0.4), "fig");
+    if (!L.fem) L.extras.push(pedSpear);
+  } else if (THEME.prison) {   // prison staff and inmates: guards in caps, inmates in orange, the prison doctor in a white coat
+    const r = R();
+    if (r < 0.5) { L.kind = "guard"; L.top = L.sleeve = clothMat("cloth_uniform", 0xffffff, 0x23324e, 0.8); L.fore = R() < 0.5 ? L.top : L.skin; L.legs = clothMat("cloth_uniform", 0xa8a8b0, 0x1a2236, 0.8); cap(hmat(0x1a2236, 0.7), hmat(0x0c0c0c, 0.5));
+      X(hg("belt", () => [[hB(0.3, 0.045, 0.2), 0, 1.02, 0]]), hmat(0x0c0c0c, 0.5), "fig");
+      X(hg("badge", () => [[hB(0.03, 0.035, 0.008), 0.07, 1.37, 0.1]]), hmat(0xd8b040, 0.3, 0.8), "fig");
+    } else if (r < 0.85) { L.kind = "inmate"; L.top = L.sleeve = L.legs = clothMat("cloth_orange", 0xe8e0d8, 0xd86a24, 0.9); L.fore = L.skin; L.hair = L.fem ? "bun" : pk(["short", "bald"]);
+      X(hg("patch", () => [[hB(0.08, 0.05, 0.008), -0.06, 1.34, 0.1]]), hmat(0xf0f0ea), "fig");
+    } else { L.kind = "doctor"; L.top = L.sleeve = L.fore = hmat(0xf2f2ee, 0.8); L.legs = hmat(0x6aa0b0, 0.8);
+      X(hg("coat", () => [[hY(0.15, 0.2, 0.42, 14), 0, 0.82, 0]]), L.top, "fig"); }
+  } else {   // the city: casual clothes, some dresses, caps and backpacks
+    const top = hmat(pk(PED_TOPS)); L.top = L.sleeve = top; L.fore = R() < 0.5 ? top : L.skin; const lc = pk(PED_LEGS); L.legs = DENIM[lc] ? clothMat("cloth_denim", DENIM[lc], lc, 0.9) : hmat(lc, 0.9);
+    if (L.fem && R() < 0.45) { dress(top); L.legs = L.skin; L.fore = L.skin; }
+    if (R() < 0.22) cap(hmat(pk(PED_TOPS), 0.8), hmat(0x202020, 0.6));
+    if (R() < 0.15) X(hg("backpack", () => [[hB(0.26, 0.34, 0.12), 0, 1.27, -0.15]]), hmat(pk([0x2a2a2a, 0x8a2a2a, 0x2a4a8a]), 0.9), "fig");
+  }
+  return L;
+}
 const PED_R = 7.95;
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
-function makePed(cx, cz) {
-  const g = new THREE.Group(), skin = pick(PEDM.skin), top = pick(PEDM.top), legM = pick(PEDM.legs), s = 0.92 + Math.random() * 0.16;
-  const mesh = (geo, m, x, y, z, par = g) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); par.add(o); return o; };
-  const body = new THREE.Group(); g.add(body); body.scale.setScalar(s);
-  mesh(PEDG.torso, top, 0, 1.27, 0, body); mesh(PEDG.head, skin, 0, 1.74, 0, body); mesh(PEDG.hair, pick(PEDM.hair), 0, 1.76, 0.01, body);
-  const limb = (geo, m, x, y) => { const p = new THREE.Group(); p.position.set(x, y, 0); body.add(p); mesh(geo, m, 0, 0, 0, p); if (geo === PEDG.leg) mesh(PEDG.shoe, M.dark, 0, 0, 0, p); return p; };
-  const legs = [limb(PEDG.leg, legM, -0.1, 0.95), limb(PEDG.leg, legM, 0.1, 0.95)], arms = [limb(PEDG.arm, top, -0.27, 1.53), limb(PEDG.arm, top, 0.27, 1.53)];
-  for (const a of arms) a.children[0].material = top;
-  const p = { g, cx, cz, s: Math.random() * PED_R * 8, dir: Math.random() < 0.5 ? 1 : -1, spd: 1.1 + Math.random() * 0.5, ph: Math.random() * 6, legs, arms, dead: false, x: 0, z: 0, flee: 0, flipT: 0 };
-  g.traverse((o) => { if (o.isMesh) { o.userData.ped = p; pedParts.push(o); } });
-  scene.add(g); peds.push(p); placePed(p); return p;
+function makePed(cx, cz, x, z) {   // no (x, z): walks the sidewalk ring of block (cx, cz). With (x, z): roams the halls from there
+  const L = pedLook(), H = buildHuman(L), sc = (L.fem ? 0.9 : 0.97) + Math.random() * 0.12;
+  H.body.scale.setScalar(sc);
+  const p = { g: H.g, cx, cz, s: Math.random() * PED_R * 8, dir: Math.random() < 0.5 ? 1 : -1, spd: (L.kind === "butler" || L.kind === "maid" ? 0.8 : 1.1) + Math.random() * 0.5,
+    ph: Math.random() * 6, legs: H.legs, arms: H.arms, knees: H.knees, elbows: H.elbows, head: H.head, carry: H.carry, swing: L.swing, kind: L.kind, amp: 0,
+    dead: false, x: 0, z: 0, flee: 0, flipT: 0, ring: x === undefined, yaw: Math.random() * 6.28, idle: 0, stuck: 0, look: Math.random() * 6 };
+  p.g.traverse((o) => { if (o.isMesh) { o.userData.ped = p; pedParts.push(o); } });
+  scene.add(p.g); peds.push(p);
+  if (p.ring) placePed(p); else { p.x = x; p.z = z; p.g.position.set(x, 0, z); p.g.rotation.y = p.yaw; }
+  return p;
+}
+function animPed(p, sp, scared, dt) {   // walk cycle: hips swing, knees bend on the forward swing, arms swing opposite, elbows bend more when running
+  p.ph += sp * dt * 2.6;
+  const want = sp < 0.15 ? 0 : (scared ? 0.9 : 0.5) * p.swing;
+  p.amp += (want - p.amp) * Math.min(1, dt * 6);
+  const a = p.amp, sw = Math.sin(p.ph) * a;
+  for (let i = 0; i < 2; i++) {
+    const w = i ? -sw : sw;
+    p.legs[i].rotation.x = w;
+    p.knees[i].rotation.x = 0.06 + Math.max(0, Math.sin(p.ph + (i ? Math.PI : 0) - 1.2)) * a * 1.4;
+    if (!p.carry[i]) { p.arms[i].rotation.x = -w * 0.9; p.elbows[i].rotation.x = -0.18 - a * (scared ? 1.3 : 0.5); }
+  }
+  p.head.rotation.y = a < 0.1 ? Math.sin(G.time * 0.6 + p.look) * 0.5 : p.head.rotation.y * 0.9;   // standing still: look around
+  p.g.position.y = Math.abs(Math.sin(p.ph)) * a * 0.07;
+}
+function pedFree(x, z, m) {   // a spot inside a built hall, clear of walls and furniture (things hanging above head height do not count)
+  const c = cells.get(key(cellOf(x), cellOf(z)));
+  return !!c && !c.cols.some((b) => (b.length <= 4 || b[4] < 1.7) && x > b[0] - m && x < b[1] + m && z > b[2] - m && z < b[3] + m);
+}
+function roamPed(p, dt, scared, zn) {   // returns the speed it actually moved at
+  let tx, tz;
+  if (scared) { const ax = p.x - zn.x, az = p.z - zn.z, d = Math.hypot(ax, az) || 1; tx = p.x + ax / d * 3; tz = p.z + az / d * 3; p.idle = 0; }
+  else {
+    if (p.idle > 0) { p.idle -= dt; return 0; }
+    if (p.tx === undefined || Math.hypot(p.tx - p.x, p.tz - p.z) < 0.5 || p.stuck > 1.2) {   // pick somewhere new in this hall, sometimes stop for a while first
+      p.stuck = 0; p.tx = undefined; const X = cellOf(p.x) * CELL, Z = cellOf(p.z) * CELL;
+      for (let k = 0; k < 8; k++) { const x = X + (Math.random() - 0.5) * 18, z = Z + (Math.random() - 0.5) * 18; if (pedFree(x, z, 0.6)) { p.tx = x; p.tz = z; break; } }
+      p.idle = p.tx === undefined ? 1 : Math.random() < 0.4 ? 1 + Math.random() * 3 : 0; return 0;
+    }
+    tx = p.tx; tz = p.tz;
+  }
+  const sp = scared ? 3.8 : p.spd, dx = tx - p.x, dz = tz - p.z;
+  let dy = Math.atan2(-dx, -dz) - p.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); p.yaw += dy * Math.min(1, dt * 7);
+  const step = sp * dt, o = { x: p.x - Math.sin(p.yaw) * step, z: p.z - Math.cos(p.yaw) * step, y: 0 };
+  collideCircle(o, 0.3);
+  const moved = Math.hypot(o.x - p.x, o.z - p.z);
+  if (moved < step * 0.3) { p.stuck += dt; if (scared && p.stuck > 0.6) { p.yaw += 1.5; p.stuck = 0; } } else if (!scared) p.stuck = Math.max(0, p.stuck - dt);
+  p.x = o.x; p.z = o.z; p.g.position.set(p.x, 0, p.z); p.g.rotation.y = p.yaw;
+  return moved / dt;
 }
 function ringPos(p, s) {
   const Ls = 2 * PED_R, P4 = 4 * Ls; s = ((s % P4) + P4) % P4; const k = Math.floor(s / Ls), u = s - k * Ls - PED_R, X = p.cx * CELL, Z = p.cz * CELL;
@@ -3724,35 +4154,42 @@ function killPed(p, fx, fz, sp) {
   const pt = new THREE.Vector3(p.x, 1.2, p.z), d = new THREE.Vector3(fx, 0.3, fz).normalize();
   particles(pt, d, bloodDropMat, 30, 3, 0.6); fleshSound(pt);
   for (const l of [...p.legs, ...p.arms]) l.rotation.x = (Math.random() - 0.5) * 1.2;
+  for (const l of p.knees) l.rotation.x = Math.random() * 1.2; for (const l of p.elbows) l.rotation.x = -Math.random() * 1.4;
   fling(p.g, fx, fz, Math.min(14, sp * 0.8), 2 + sp * 0.35);
 }
 function updatePeds(dt) {
   for (const p of [...peds]) {
+    if (!p.ring) { p.cx = cellOf(p.x); p.cz = cellOf(p.z); }
     const far = Math.max(Math.abs(p.cx - pcx), Math.abs(p.cz - pcz)) > LOAD_R;
     if (p.dead) { p.deadT += dt; if (p.deadT > 25 || far) removePed(p); continue; }
     if (far) { removePed(p); continue; }
     let zd = 1e9, zn = null; for (const z of zombies) if (z.state !== "dead") { const d = Math.hypot(z.x - p.x, z.z - p.z); if (d < zd) { zd = d; zn = z; } }
     if (zn && zd < 0.9 && Math.abs(zn.y || 0) < 1) { killPed(p, p.x - zn.x, p.z - zn.z, 1.5); continue; }   // caught by a zombie
     const scared = zd < 8; p.flipT -= dt;
+    if (!p.ring) { if (scared && !p.flee && AC && Math.hypot(p.x - P.x, p.z - P.z) < 25) noise(AC.currentTime, 0.5, "bandpass", 1900, 1100, 0.35);
+      p.flee = scared; animPed(p, roamPed(p, dt, scared, zn), scared, dt); continue; }
     if (scared && p.flipT <= 0) {   // run the way that gets away from the zombie
       const [ax, az] = ringPos(p, p.s + p.dir * 1.5); if (Math.hypot(ax - zn.x, az - zn.z) < zd) { p.dir = -p.dir; p.flipT = 1.5; }
       if (!p.flee && AC && Math.hypot(p.x - P.x, p.z - P.z) < 25) noise(AC.currentTime, 0.5, "bandpass", 1900, 1100, 0.35);
     }
     p.flee = scared;
-    const sp = scared ? 4.2 : p.spd; p.s += p.dir * sp * dt; p.ph += sp * dt * 2.6;
-    const sw = Math.sin(p.ph) * (scared ? 0.9 : 0.5);
-    p.legs[0].rotation.x = sw; p.legs[1].rotation.x = -sw; p.arms[0].rotation.x = -sw * 0.9; p.arms[1].rotation.x = sw * 0.9;
-    placePed(p); p.g.position.y = Math.abs(Math.sin(p.ph)) * (scared ? 0.06 : 0.03);
+    const sp = scared ? 4.2 : p.spd; p.s += p.dir * sp * dt;
+    placePed(p); animPed(p, sp, scared, dt);
   }
-  if (peds.filter((p) => !p.dead).length < 16 && frame % 15 === 0) {
+  if (peds.filter((p) => !p.dead).length < (THEME.city ? 16 : MOBILE ? 6 : 10) && frame % 15 === 0) {
     const cx = pcx + Math.floor(Math.random() * 5) - 2, cz = pcz + Math.floor(Math.random() * 5) - 2, t = cellInfo(cx, cz).type;
-    if (t !== "lift") { const p = makePed(cx, cz); if (Math.hypot(p.x - P.x, p.z - P.z) < 10 && frame > 60) removePed(p); }
+    if (THEME.city) { if (t !== "lift") { const p = makePed(cx, cz); if (Math.hypot(p.x - P.x, p.z - P.z) < 10 && frame > 60) removePed(p); } }
+    else if (t !== "lift" && cells.get(key(cx, cz))) {   // other floors: appear somewhere free in a nearby hall, not right next to the player
+      const x = cx * CELL + (Math.random() - 0.5) * 18, z = cz * CELL + (Math.random() - 0.5) * 18;
+      if (pedFree(x, z, 0.8) && (frame <= 60 || Math.hypot(x - P.x, z - P.z) > 12)) makePed(cx, cz, x, z);
+    }
   }
 }
 function updateCity(dt) {
   updateFlyers(dt); updateWrecks(dt); updateLaunches(dt);
+  updatePeds(dt);
   if (!THEME.city) return;
-  updateTraffic(dt); updatePeds(dt);
+  updateTraffic(dt);
 }
 function clearCityLife() {
   for (const p of [...peds]) removePed(p);
@@ -3806,6 +4243,8 @@ function wildInfo(cx, cz) {
 // --- vegetation & rocks (static, merged per cell)
 function wg(mat, geo, x, y, z, ry = 0) { if (ry) geo.rotateY(ry); geo.translate(x, y, z); push(mat, geo); }
 function tuft(mat, x, z, h, R) {
+  const cut = mat === WILDM.dry ? "cut_grass_dry" : "cut_grass_green";
+  if (ART[cut]) { const a = Array.from({ length: 8 }, R), H = h * 1.35; cards(cut, H * (0.9 + a[0] * 0.3), H, x + (a[1] - 0.5) * 0.3, H * 0.46, z + (a[2] - 0.5) * 0.3, 2, a[3] * 3, 0xc4bcac); return; }   // same number of R() calls as the cones
   for (let i = 0; i < 2; i++) { const g = new THREE.ConeGeometry(0.14, h * (0.7 + 0.3 * i), 4); g.rotateZ((R() - 0.5) * 0.5); wg(mat, g, x + (R() - 0.5) * 0.3, h * 0.4, z + (R() - 0.5) * 0.3, R() * 3); }
 }
 function acacia(x, z, R) {
@@ -3832,22 +4271,35 @@ function leafRing(mat, x, y, z, n, len, wid, tilt, R) {   // n flat leaves sprea
   for (let i = 0; i < n; i++) { const g = new THREE.SphereGeometry(1, 8, 6); g.scale(wid, 0.025, len); g.rotateX(-tilt); g.translate(0, len * Math.sin(tilt) * 0.5, len * 0.9);
     wg(mat, g, x, y, z, i / n * Math.PI * 2 + R() * 0.4); }
 }
-function banana(x, z, R) { cyl(WILDM.reed, 0.06, 0.09, 1.5, x, 0.75, z, 6); leafRing(WILDM.palm, x, 1.45, z, 6, 0.95, 0.24, 0.35, R); }
-function fern(x, z, R) { leafRing(WILDM.green, x, 0.12, z, 6, 0.55, 0.13, 0.45, R); }
+function palmLeaf(mat, x, y, z, len, wid, ry) {   // a drooping leaf; the photo shows it diagonally, stem at the bottom left
+  for (const s of [1, -1]) { const g = new THREE.PlaneGeometry(wid * s, len, 1, 4), p = g.attributes.position, uv = g.attributes.uv;
+    for (let i = 0; i < p.count; i++) { const a = p.getY(i) / len + 0.5, t = p.getX(i) / wid;
+      uv.setXY(i, a - t * 0.6, a + t * 0.6); p.setXYZ(i, p.getX(i), Math.sin(a * 2.4) * len * 0.42, a * len * 0.95); }
+    g.rotateY(ry); g.translate(x, y, z); push(mat, upNormals(g)); }
+}
+function banana(x, z, R) { cyl(WILDM.reed, 0.06, 0.09, 1.5, x, 0.75, z, 6);
+  const pm = cutMat("cut_palm"); if (pm) { for (let i = 0; i < 6; i++) palmLeaf(pm, x, 1.4, z, 1.7, 0.75, i / 6 * Math.PI * 2 + R() * 0.4); return; } leafRing(WILDM.palm, x, 1.45, z, 6, 0.95, 0.24, 0.35, R); }
+function fern(x, z, R) { if (ART.cut_fern) { const a = Array.from({ length: 6 }, R); cards("cut_fern", 1.3 + a[0] * 0.5, 0.95 + a[1] * 0.3, x, 0.45, z, 3, a[2] * 3); return; }
+  leafRing(WILDM.green, x, 0.12, z, 6, 0.55, 0.13, 0.45, R); }
 function rock(x, z, r, R) {
   const g = new THREE.DodecahedronGeometry(r, 0); g.scale(1, 0.55 + R() * 0.3, 1 + R() * 0.3); wg(WILDM.rock, g, x, r * 0.3, z, R() * 3);
   if (r > 0.45) collider(x - r * 0.8, x + r * 0.8, z - r * 0.8, z + r * 0.8, 0, r * 0.85);
 }
 function termiteMound(x, z) { cyl(WILDM.termite, 0.12, 0.95, 2.6, x, 1.3, z, 9); cyl(WILDM.termite, 0.05, 0.3, 1.2, x + 0.35, 1.6, z + 0.2, 7); collider(x - 0.8, x + 0.8, z - 0.8, z + 0.8); }
 function wildBush(x, z, mat) {   // a dense bush you can crawl into (hiding spot)
+  if (ART.cut_bush) { const c = mat === WILDM.acacia ? 0xe0d8a0 : mat === WILDM.jleaf ? 0xa0b890 : 0xffffff; B.hides.push({ x0: x - 0.7, x1: x + 0.7, z0: z - 0.7, z1: z + 0.7, y: 0 });
+    cards("cut_bush", 3.6, 2.4, x, 1.1, z, 3, x, c); for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + z; card(cutMat("cut_bush", c), 2.3, 1.8, x + Math.sin(a) * 1.15, 0.8, z + Math.cos(a) * 1.15, a); } return; }
   for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; sphere(mat, 0.8, x + Math.cos(a) * 1.05, 0.75, z + Math.sin(a) * 1.05, 1, 1.15, 1); }
   sphere(mat, 0.55, x, 1.9, z); B.hides.push({ x0: x - 0.7, x1: x + 0.7, z0: z - 0.7, z1: z + 0.7, y: 0 });
 }
+const FLAME = new THREE.SpriteMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
 function campfire(x, z) {
   for (let i = 0; i < 3; i++) { const g = new THREE.CylinderGeometry(0.08, 0.08, 1.1, 6); g.rotateZ(Math.PI / 2); wg(M.trunk, g, x, 0.1, z, i * 1.05); }
   for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; const g = new THREE.DodecahedronGeometry(0.16, 0); wg(WILDM.rock, g, x + Math.cos(a) * 0.75, 0.08, z + Math.sin(a) * 0.75); }
-  cyl(WILDM.fire, 0.01, 0.32, 0.8, x, 0.5, z, 6); cyl(WILDM.fire, 0.01, 0.18, 0.55, x + 0.15, 0.4, z - 0.1, 5);
-  B.lights.push(new THREE.Vector3(x, 1.3, z)); B.fires.push(new THREE.Vector3(x, 0.85, z)); collider(x - 0.6, x + 0.6, z - 0.6, z + 0.6, 0, 0.5);
+  const fireAt = new THREE.Vector3(x, 0.85, z);
+  if (ART.fx_fire) { const s = fireAt.spr = new THREE.Sprite(FLAME); if (!FLAME.map) { FLAME.map = artTex("fx_fire"); FLAME.needsUpdate = true; } s.raycast = noRay; s.position.set(x, 0.9, z); s.scale.set(1.25, 1.7, 1); B.extra.push(s); }
+  else { cyl(WILDM.fire, 0.01, 0.32, 0.8, x, 0.5, z, 6); cyl(WILDM.fire, 0.01, 0.18, 0.55, x + 0.15, 0.4, z - 0.1, 5); }
+  B.lights.push(new THREE.Vector3(x, 1.3, z)); B.fires.push(fireAt); collider(x - 0.6, x + 0.6, z - 0.6, z + 0.6, 0, 0.5);
   for (const [a, b] of [[2.2, 0], [-2.2, 0.3]]) { const g = new THREE.CylinderGeometry(0.22, 0.22, 1.8, 8); g.rotateZ(Math.PI / 2); wg(M.trunk, g, x + a * 0.2, 0.22, z + a, 0.3 + b); }
 }
 function pondAt(X, Z, R) {
@@ -4271,6 +4723,7 @@ const BTN = {
   tbDay:    { down: () => setMood(!night) },
   tbAuto:   { down: () => { W.auto = !W.auto; updateAmmoHud(); } },
   tbHelp:   { down: () => document.body.classList.toggle("showHelp") },
+  tbMusic:  { down: () => toggleMusic() },
   tbAssist: { down: () => { TC.assist = !TC.assist; localStorage.setItem("aimAssist", TC.assist ? "on" : "off"); if (!TC.assist) for (const el of cross) el.style.background = "";
     banner(TC.assist ? "סיוע כיוון: פועל" : "סיוע כיוון: כבוי", TC.assist ? "הנשק נמשך לבד אל אויב שמולך (למעלה/למטה)" : "מכוונים לבד בגרירה בצד ימין"); } },
   tbStick:  { down: () => { TC.mode = TC.mode === "turn" ? "strafe" : "turn"; localStorage.setItem("stickMode", TC.mode); setStickKeys(); stickLabel();
@@ -4364,7 +4817,7 @@ function tick(now) {
   updateZombieFx(dt);
   updateSpecial(dt, now);
   updateRide(dt);
-  updateCity(dt);
+  updateCity(dt); updateMusic();
   updateWild(dt);
   updateWeather(dt, now);
   updateDayNight(dt);
@@ -4437,9 +4890,14 @@ function step(dt) {
   if (ncx !== pcx || ncz !== pcz) { pcx = ncx; pcz = ncz; refreshCells(pcx, pcz, false); }
   visited.add(key(pcx, pcz));
 }
+setInterval(() => { if (started && G.time > 20) loadPack(packOf(LEVEL + 1)); }, 5000);   // the next floor's images load quietly during play
 
 if (MOBILE) document.body.classList.add("mobile");
-// first build: everything in range, then start
+// photo textures of the first floor (+ the saved / requested floor), then the first build: everything in range, then start
+{ let lv = +(new URLSearchParams(location.hash.slice(1)).get("level") || 0);
+  if (!lv) try { lv = JSON.parse(localStorage.getItem("ipSave1")).level || 1; } catch (e) { lv = 1; }
+  await Promise.race([Promise.all([...new Set(["common", "city", packOf(lv)])].map(loadPack)), new Promise((r) => setTimeout(r, 25000))]);   // a slow network must not block the game
+  if (ART.zombie_skin) applyFxArt(); else loadPack("common").then((ok) => { if (ok) { applyFxArt(); applyArt(); refreshSky(); } }); }
 applyTheme(1);
 refreshCells(pcx, pcz, true);
 assignLights();
@@ -4506,6 +4964,16 @@ if (opts.has("shoot")) {   // test hook: fire N shots now (holes, sparks, ammo)
   document.body.dataset.ammo = W.ammo + "," + holes.length;
 }
 if (opts.has("nozombies")) G.spawnT = 1e9;
+if (opts.has("arttest")) (async () => {   // test hook: every floor gets its photo textures, plants are cards that bullets fly through
+  const out = [`images=${Object.keys(ART).length}`];
+  for (let n = 1; n <= 4; n++) {
+    const ok = await loadPack(packOf(n)); startLevel(n); G.spawnT = 1e9; let cut = 0, blocked = 0;
+    for (const c of cells.values()) c.group.traverse((o) => { if (o.isMesh && o.material.userData.cut) { cut++; if (o.raycast !== noRay) blocked++; } });
+    const ground = THEME.wild ? [WILDM.sav, WILDM.wood, WILDM.jung] : PM.flatMap((p) => [p.wall, p.floor]);
+    out.push(`${packOf(n)}:loaded=${ok},photo=${ground.filter((m) => Object.values(ART).includes(m.map.image)).length}/${ground.length},sky=${skyKey !== ""},plants=${cut > 0},blockBullets=${blocked}`);
+  }
+  document.body.dataset.art = out.join(" | ") + ` | total=${Object.keys(ART).length}`;
+})();
 if (opts.has("zombies")) {   // test hook: N zombies standing in front of the player, mid-stride, facing the player
   G.spawnT = 1e9; const n = +opts.get("zombies"), fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw);
   for (let i = 0; i < n; i++) {
@@ -4564,6 +5032,26 @@ if (opts.has("showdoor")) { G.spawnT = 1e9;
   P.yaw = Math.atan2(-(dx - P.x), -(dz - P.z)); pcx = cellOf(P.x); pcz = cellOf(P.z); refreshCells(pcx, pcz, true);
   d.st = "closing"; d.f = +(opts.get("showdoor") || 0.55); d.t = 9; placeDoor(d);
   d.st = "warn"; d.t = 99; }
+if (opts.has("sidecrashtest")) {   // crashes never kill or throw the player; a SMALLER vehicle hit from any side flies, same size or bigger does not
+  G.spawnT = 1e9; started = true; const out = [];
+  const run = (me, other, approach) => {
+    G.dead = false; started = true; if (G.car) exitCar(); dropVehicles(null);
+    try { localStorage.setItem(SAVE_KEY, '{"level":3,"money":999}'); } catch (e) {}
+    const X = 5000, Z = 5000;   // far from any hall: no walls in the way
+    makeVehicle("sc1", null, X, Z, 0, M.white, other); const o = vehicles[vehicles.length - 1];
+    const [mx, mz, my] = approach === "side" ? [X + 9, Z, Math.PI / 2] : [X, Z - 11, Math.PI];
+    makeVehicle("sc2", null, mx, mz, my, M.white, me); const v = vehicles[vehicles.length - 1];
+    document.body.classList.add("driving"); G.car = v; v.moved = true; v.ai = null; G.camYaw = v.yaw;
+    v.v = v.vmax * 0.9; keys.ArrowUp = true;
+    let launched = false; let thrown = false; for (let i = 0; i < 120 && !G.dead; i++) { if (G.car) driveStep(1 / 60); else thrown = true; updateLaunches(1 / 60); if (launches.includes(o)) launched = true; }
+    keys.ArrowUp = false;
+    let saved = false; try { saved = !!localStorage.getItem(SAVE_KEY); } catch (e) {}
+    out.push(`${me}->${approach}:${other}:dead=${G.dead},otherFlew=${launched},saveKept=${saved},meThrown=${thrown}`);
+  };
+  run("moto", "car", "side"); run("moto", "car", "front"); run("car", "car", "side"); run("car", "truck", "front"); run("truck", "car", "side"); run("truck", "car", "front"); run("car", "moto", "front");
+  G.dead = false; startEl.style.display = "none"; try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  document.body.dataset.sidecrash = out.join(" | ");
+}
 if (opts.has("drivetest")) {   // get into the nearest car, drive 4 s, run over a zombie, get out
   G.spawnT = 1e9; started = true;
   let v = null; for (const c of vehicles) if (!v || Math.hypot(c.x, c.z + 9) < Math.hypot(v.x, v.z + 9)) v = c;
@@ -4976,6 +5464,77 @@ if (opts.has("bosstest")) {   // boss 9 m ahead; shoot it until it dies -> the e
 }
 if (opts.has("showboss")) { G.spawnT = 1e9; G.levelKills = killTarget(); const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw);
   const b = spawnBoss([P.x + fx * 9, P.z + fz * 9]); b.emerge = 0; b.yaw = Math.atan2(-fx, -fz); b.curSpeed = 1; b.phase = 1; animZombie(b, 0.016); }
+if (opts.has("pedtest")) {   // living people on this floor: they appear, walk, stay out of walls, look like the floor's people, and a bullet hits them
+  G.spawnT = 1e9; started = true; for (const z of [...zombies]) removeZombie(z);
+  const start = new Map(); let walked = 0;
+  for (let i = 0; i < 900; i++) { frame++; G.time += 1 / 30; updatePeds(1 / 30); if (i === 450) for (const p of peds) start.set(p, [p.x, p.z]); }
+  let n = 0; for (const [p, [x, z]] of start) if (peds.includes(p) && !p.dead) { walked += Math.hypot(p.x - x, p.z - z); n++; }
+  const alive = peds.filter((p) => !p.dead), inWall = alive.filter((p) => !p.ring && !pedFree(p.x, p.z, 0.02)).length;
+  let meshes = 0; if (alive[0]) alive[0].g.traverse((o) => { if (o.isMesh) meshes++; });
+  const kinds = [...new Set(alive.map((p) => p.kind))].sort().join("+");
+  let shot = "none";
+  const cand = alive.slice().sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)).slice(0, 6);
+  for (const t of cand) {   // stand 2.5 m from a person and shoot; try the next one if a car or a lamp was in the way
+    scene.updateMatrixWorld(true); const yaw = Math.atan2(-(t.x - P.x), -(t.z - P.z)), d = Math.hypot(t.x - P.x, t.z - P.z);
+    P.x = t.x + Math.sin(yaw) * Math.min(d, 2.5); P.z = t.z + Math.cos(yaw) * Math.min(d, 2.5); P.y = 0;
+    W.reload = 0; W.ammo = 30; camera.position.set(P.x, 1.25, P.z); camera.rotation.set(0, yaw, 0, "YXZ"); camera.updateMatrixWorld();
+    const zw = makeZombie(t.x + 30, t.z, false); zw.aware = -1; fire(); shot = (t.dead ? "dead" : "alive") + `,alerted=${zw.aware > 0 ? 1 : 0}`;
+    if (t.dead) break; }
+  document.body.dataset.peds = `theme=${THEME.name},alive=${alive.length},kinds=${kinds},walkedAvg=${n ? (walked / n).toFixed(1) : 0},inWall=${inWall},meshes=${meshes},shot=${shot}`;
+}
+if (opts.has("attacktest")) {   // a zombie 8 m in front must see the player, come and hurt them; "=natural": normal spawning for 60 s
+  started = true; const hp0 = G.hp; let minD = 1e9, sawAt = -1, hits = 0, lastHp = G.hp, everSaw = 0;
+  if (opts.get("attacktest") === "natural") {
+    for (let i = 0; i < 1800; i++) { frame++; updateZombies(1 / 30); for (const z of zombies) if (z.state !== "dead") { minD = Math.min(minD, z.d); if (z.sees) { everSaw++; if (sawAt < 0) sawAt = i / 30; } }
+      if (G.hp < lastHp) hits++; lastHp = G.hp; }
+    document.body.dataset.attack = `mode=natural,zombies=${zombies.length},sawAt=${sawAt.toFixed(1)},seeFrames=${everSaw},minD=${minD.toFixed(1)},hits=${hits},hp=${G.hp.toFixed(0)},dead=${G.dead}`;
+  } else {
+    G.spawnT = 1e9; for (const z of [...zombies]) removeZombie(z);
+    const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), z = makeZombie(P.x + fx * 8, P.z + fz * 8, false); z.emerge = 0;
+    for (let i = 0; i < 300; i++) { frame++; updateZombies(1 / 30); minD = Math.min(minD, z.d); if (sawAt < 0 && z.sees) sawAt = i / 30; if (G.hp < lastHp) hits++; lastHp = G.hp; }
+    document.body.dataset.attack = `mode=front,sawAt=${sawAt.toFixed(1)},minD=${minD.toFixed(1)},hits=${hits},hpLost=${(hp0 - G.hp).toFixed(0)},aware=${z.aware.toFixed(1)}`;
+  }
+}
+if (opts.has("musiclevels")) {   // render 6 s of each tune offline (through the real music bus gain) and measure loudness: not silent, no clipping
+  const realAC = AC, realBus = MUSIC.bus, realNoise = noiseBuf, jobs = [];
+  for (const name of ["city", "ice", "wild", "prison"]) for (const boss of [false, true]) {   // schedule all 8 renders first, then await them together
+    const off = new OfflineAudioContext(1, 44100 * 6, 44100); AC = off;
+    noiseBuf = off.createBuffer(1, 44100, 44100); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    MUSIC.bus = off.createGain(); MUSIC.bus.gain.value = boss ? 0.7 : 0.56; MUSIC.bus.connect(off.destination);
+    const th = MTHEMES[name], sd = 60 / (th.bpm * (boss ? 1.22 : 1)) / 4; MUSIC.motif = makeMotif(name, th);
+    for (let i = 0, t = 0.05; t < 5.6; i++, t += sd) playStep(name, th, i, t, sd, boss);
+    jobs.push(off.startRendering().then((buf) => { const x = buf.getChannelData(0); let pk = 0, sq = 0;
+      for (let i = 0; i < x.length; i++) { const v = Math.abs(x[i]); if (v > pk) pk = v; sq += x[i] * x[i]; }
+      return `${name}${boss ? "Boss" : ""}:peak=${pk.toFixed(2)},rms=${Math.sqrt(sq / x.length).toFixed(3)}`; }));
+  }
+  AC = realAC; MUSIC.bus = realBus; noiseBuf = realNoise;
+  Promise.all(jobs).then((r) => { document.body.dataset.musiclevels = r.join(" | "); });
+}
+if (opts.has("musictest")) {
+  audio(); MUSIC.bus = MUSIC.bus || AC.createGain(); const r = [];
+  for (const name of ["city", "ice", "wild", "prison"]) { const th = MTHEMES[name]; MUSIC.motif = makeMotif(name, th);
+    for (const boss of [false, true]) { MUSIC.count = 0; for (let i = 0; i < th.bar * 8; i++) playStep(name, th, i, AC.currentTime + 0.1 + i * 0.1, 0.1, boss); r.push(`${name}${boss ? "Boss" : ""}=${MUSIC.count}`); } }
+  started = true; MUSIC.on = true; updateMusic(); r.push(`playing=${MUSIC.theme},vol=${MUSIC.vol}`);
+  const on0 = MUSIC.on; dispatchEvent(new KeyboardEvent("keydown", { code: "KeyO" })); let saved = ""; try { saved = localStorage.getItem("ipMusic"); } catch (e) {}
+  updateMusic(); r.push(`toggle=${on0}->${MUSIC.on},saved=${saved},volOff=${MUSIC.vol}`);
+  dispatchEvent(new KeyboardEvent("keydown", { code: "KeyO" })); try { localStorage.removeItem("ipMusic"); } catch (e) {}
+  document.body.dataset.music = r.join(",");
+}
+if (opts.has("helptest")) {   // desktop: instructions closed while playing; F1 / the button / ✕ open and close them
+  const shown = () => getComputedStyle(document.getElementById("hud")).display !== "none";
+  const r = [`start=${shown()}`];
+  dispatchEvent(new KeyboardEvent("keydown", { code: "F1" })); r.push(`f1=${shown()}`);
+  dispatchEvent(new KeyboardEvent("keydown", { code: "F1" })); r.push(`f1again=${shown()}`);
+  document.getElementById("helpBtn").click(); r.push(`button=${shown()}`);
+  document.getElementById("hudClose").click(); r.push(`close=${shown()}`);
+  document.body.dataset.help = r.join(",");
+}
+
+if (opts.has("showpeds")) {   // screenshot hook: 5 of this floor's people standing in a row in front of the player, facing the camera
+  G.spawnT = 1e9; for (const z of [...zombies]) removeZombie(z); const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw);
+  for (let i = 0; i < 5; i++) { const off = (i - 2) * 0.9, p = makePed(pcx, pcz, P.x + fx * 3.6 - fz * off, P.z + fz * 3.6 + fx * off);
+    p.idle = 1e9; p.yaw = P.yaw + Math.PI; p.g.rotation.y = p.yaw; p.look = -G.time * 0.6; }
+}
 if (opts.has("regentest")) {   // does hp regen on this level after 6s untouched? now true on every floor, including the wild
   G.spawnT = 1e9; started = true; G.hp = 50; G.lastHurt = -1e9;
   for (let t = 0; t < 8; t += 1 / 30) { G.time += 1 / 30; updateZombies(1 / 30); }

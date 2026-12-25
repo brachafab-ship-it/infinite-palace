@@ -1,6 +1,6 @@
 # CLAUDE.md: infinite-palace
 
-A browser zombie FPS built with three.js. The whole game is one file, `index.html`. The game is live at
+A browser zombie FPS built with three.js. All the code is one file, `index.html`; the images are in `assets/` (built by `tools/build_assets.ps1`, see the ART section in the spec). The game is live at
 https://brachafab-ship-it.github.io/infinite-palace/ (GitHub Pages, branch `main`, root).
 
 ## Working with the owner

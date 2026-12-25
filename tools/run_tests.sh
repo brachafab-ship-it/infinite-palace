@@ -26,6 +26,7 @@ URL="${URL/file:\/\/\/\//file:///}"
 TESTS=(
   "auto&killtest|kill|state=dead within 3 shots"
   "auto&drivetest|drive|inCar=true, moved ~45-50 m, zombie=dead, out=true"
+  "auto&nozombies&sidecrashtest|sidecrash|dead=false and meThrown=false everywhere; otherFlew=true only when the other vehicle is smaller (truck->car, car->moto), false otherwise"
   "auto&nozombies&lifetest|life|traffic>0, offRoad=0, lampDown=true, carDead=true"
   "auto&climbtest|climb|player reaches y≈3 and ≈6, zombie reaches the roof"
   "auto&towertest|tower|several flights (varies with the tower's random height), y climbs steadily to topY near the roof"
@@ -43,6 +44,16 @@ TESTS=(
   "auto&campfiretest|campfire|found=true, near=true, sparkGrew=true (campfire smoke particles spawn when the player is close)"
   "auto&shadowtest|shadow|mapEnabled=true, sunCastsShadow=true, expectShadows=true, followsPlayer=true (desktop); mobile&auto&shadowtest should show false/false/false/true"
   "auto&hidetest|hide|hidden=true"
+  "auto&arttest|art|every floor: loaded=true, photo=N/N, sky=true, blockBullets=0; plants=true on city and wild; total=55"
+  "auto&noart&killtest|kill|state=dead within 3 shots (the game still works without the images)"
+  "auto&desktop&helptest|help|start=false,f1=true,f1again=false,button=true,close=false (instructions closed while playing; F1 / button / ✕ toggle them)"
+  "auto&musictest|music|every floor (and boss) schedules notes (counts>0, boss>normal), playing=city vol=0.56, O toggles true->false, saved=off, volOff=0"
+  "auto&musiclevels|musiclevels|each tune: peak 0.2-0.95 (audible, no clipping), boss louder than normal"
+  "auto&attacktest|attack|sawAt<0.5, minD≈1.3, hits>0, hpLost>0, aware≈29 (a zombie that sees the player keeps hunting ~30 s and attacks)"
+  "auto&level=1&pedtest|peds|city: alive>0, kinds=walker, walkedAvg>3, inWall=0, meshes≈22-30, shot=dead, alerted>0"
+  "auto&level=2&pedtest|peds|palace: alive>0, kinds from butler/chef/maid, walkedAvg>0, inWall=0, shot=dead"
+  "auto&level=3&pedtest|peds|wild: alive>0, kinds=tribe, walkedAvg>0, inWall=0, shot=dead"
+  "auto&level=4&pedtest|peds|prison: alive>0, kinds from doctor/guard/inmate, walkedAvg>0, inWall=0, shot=dead"
   "auto&nozombies&jumptest|jump|single ≈1.2 m, double ≈3.3 m"
   "auto&nozombies&falltest|fall|3m=0, 6m≈15, 12m≈58, 25m=dead; bench 0.53; car 1.48"
   "auto&nozombies&wildtest|wild|lion dies, heart heals, zebra flees, monkey jumps and dies"
@@ -55,13 +66,22 @@ TESTS=(
   "mobile&auto&shadowtest|shadow|mapEnabled=false, sunCastsShadow=false, expectShadows=false, followsPlayer=false (shadows off on phones to protect performance, so there's no frustum to follow)"
 )
 
-fail=0
-for t in "${TESTS[@]}"; do
-  IFS='|' read -r hook attr expect <<< "$t"
-  [ $# -gt 0 ] && [[ "$hook" != *"$1"* ]] && continue
-  out=$("$CH" --headless=new --window-size=844,390 \
+# the tests are independent: run a few at a time (JOBS=1 for one by one), each in its own browser profile, and print them in order
+JOBS="${JOBS:-4}"; TMP="$(mktemp -d)"; trap 'rm -rf "$TMP" 2>/dev/null' EXIT
+WTMP="$(cygpath -m "$TMP" 2>/dev/null || echo "$TMP")"
+run_one() {   # $1 = number, $2 = test line
+  IFS='|' read -r hook attr expect <<< "$2"
+  out=$("$CH" --headless=new --user-data-dir="$WTMP/p$1" --no-first-run --window-size=844,390 \
         --virtual-time-budget=20000 --dump-dom "$URL#$hook" 2>/dev/null | grep -oE "data-$attr=\"[^\"]*\"" | head -1)
-  printf '\n▶ %s\n  expect: %s\n  got:    %s\n' "$hook" "$expect" "${out:-<no result — test did not finish or JS error>}"
-  [ -z "$out" ] && fail=1
+  [ -z "$out" ] && touch "$TMP/failed"
+  printf '\n▶ %s\n  expect: %s\n  got:    %s\n' "$hook" "$expect" "${out:-<no result — test did not finish or JS error>}" > "$TMP/$1.txt"
+}
+n=100
+for t in "${TESTS[@]}"; do
+  [ $# -gt 0 ] && [[ "${t%%|*}" != *"$1"* ]] && continue
+  while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do sleep 0.2; done
+  n=$((n + 1)); run_one "$n" "$t" &
 done
-exit $fail
+wait
+cat "$TMP"/*.txt 2>/dev/null
+[ ! -e "$TMP/failed" ]
