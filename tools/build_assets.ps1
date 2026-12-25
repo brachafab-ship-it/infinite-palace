@@ -3,6 +3,7 @@
 #                            Chrome does not let WebGL read image files over file://)
 #   assets/ui_*.jpg|png      start screen images (used by CSS)
 # Usage:  powershell -ExecutionPolicy Bypass -File tools\build_assets.ps1 -Src "C:\path\to\GameAssets"
+#         several folders: -Src "C:\path\GameAssets,C:\path\Latest"
 # To replace one image: put the new one in the Src folder under its game name (e.g. city_brick.png) and run again.
 param([Parameter(Mandatory = $true)][string]$Src)
 $ErrorActionPreference = "Stop"
@@ -18,6 +19,17 @@ public static class Art {
     using (var g = Graphics.FromImage(b)) using (var ia = new ImageAttributes()) { ia.SetWrapMode(WrapMode.TileFlipXY); g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.PixelOffsetMode = PixelOffsetMode.HighQuality;
       g.CompositingMode = CompositingMode.SourceCopy; g.DrawImage(s, new Rectangle(0, 0, w, h), r.X, r.Y, r.Width, r.Height, GraphicsUnit.Pixel, ia); }
     return b; }
+  // first-person weapon: green screen removed, not cropped (all weapons share the same framing); photo on top, transparency mask below, one JPG
+  public static byte[] Stack(string p, int side, int q) { using (var s = Load(p)) using (var d = Scale(s, new Rectangle(0, 0, s.Width, s.Height), side, side)) using (var o = new Bitmap(side, side * 2, PixelFormat.Format32bppArgb)) {
+    var bd = d.LockBits(new Rectangle(0, 0, side, side), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb); var a = new byte[side * side * 4]; Marshal.Copy(bd.Scan0, a, 0, a.Length); d.UnlockBits(bd);
+    var t = new byte[a.Length * 2]; double br = a[2], bg = a[1], bb = a[0], sr = 0, sg = 0, sb = 0, sn = 0;
+    for (int i = 0; i < a.Length; i += 4) { double b = a[i], g = a[i + 1], r = a[i + 2], al = 1 - Math.Max(0, Math.Min(1, (g - Math.Max(r, b) - 40) / 160));
+      if (al > 0.05 && al < 1) { r = (r - (1 - al) * br) / al; g = (g - (1 - al) * bg) / al; b = (b - (1 - al) * bb) / al; }
+      r = Math.Max(0, Math.Min(255, r)); b = Math.Max(0, Math.Min(255, b)); g = Math.Max(0, Math.Min(255, Math.Min(g, Math.Max(r, b) + 12)));
+      if (al > 0.9) { sr += r; sg += g; sb += b; sn++; }
+      t[i] = (byte)b; t[i + 1] = (byte)g; t[i + 2] = (byte)r; t[i + 3] = 255; int j = a.Length + i; t[j] = t[j + 1] = t[j + 2] = (byte)(al * 255); t[j + 3] = 255; }
+    for (int i = 0; i < a.Length; i += 4) if (t[a.Length + i] < 14) { t[i] = (byte)(sb / sn); t[i + 1] = (byte)(sg / sn); t[i + 2] = (byte)(sr / sn); }
+    var e = o.LockBits(new Rectangle(0, 0, side, side * 2), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb); Marshal.Copy(t, 0, e.Scan0, t.Length); o.UnlockBits(e); return Enc(o, q); } }
   static byte[] Enc(Bitmap b, int q) { using (var m = new MemoryStream()) {
     if (q == 0) { b.Save(m, ImageFormat.Png); return m.ToArray(); }
     var ep = new EncoderParameters(1); ep.Param[0] = new EncoderParameter(Encoder.Quality, (long)q);
@@ -61,21 +73,24 @@ $T = "tex"; $defs = [ordered]@{
   city = @(
     @("city_plaster", "a_seamless_tileable_high", $T, 1024), @("city_brick", "a_detailed_close_up_texture_image_a_seamless", $T, 1024), @("city_asphalt", "a_detailed_high_resolution_close_up", $T, 1024),
     @("city_sidewalk", "a_high_resolution_top_down", $T, 1024), @("city_woodfloor", "a_detailed_close_up_texture_image_of_a_wooden", $T, 1024), @("city_facade", "a_detailed_realistic_architectural", $T, 1254),
-    @("city_roof", "a_high_resolution_seamless", $T, 1024), @("city_billboard2", "a_cinematic_highly", $T, 1024), @("cloth_denim", "a_close_up_full_frame", $T, 512))
+    @("city_roof", "a_high_resolution_seamless", $T, 1024), @("city_billboard1", "a_vibrant_hyper_realistic_advertising", $T, 1024), @("city_billboard2", "a_cinematic_highly", $T, 1024), @("cloth_denim", "a_close_up_full_frame", $T, 512))
   ice = @(
     @("palace_marble_floor", "a_seamless_white", $T, 1024), @("palace_checker", "a_seamless_repeating_marble", $T, 1024), @("palace_wallpaper", "a_seamless_ornate_damask", $T, 1024),
     @("palace_ice_wall", "a_seamless_high_detail", $T, 1024), @("palace_ceiling", "seamless_ornate_coffered", $T, 1024), @("palace_carpet", "a_seamless_symmetrical", $T, 1024), @("palace_fresco", "a_detailed_painterly", $T, 1024),
-    @("art_portrait1", "a_highly_detailed_classical", $T, 1024), @("art_portrait2", "a_detailed_classical_oil_painting_portrait", $T, 1024), @("art_landscape1", "a_highly_detailed_realistic_oil", $T, 1024),
+    @("art_portrait1", "a_highly_detailed_classical", $T, 1024), @("art_portrait2", "a_detailed_classical_oil_painting_portrait", $T, 1024), @("art_portrait3", "a_detailed_oil_painting_style_portrait", $T, 1024), @("art_landscape1", "a_highly_detailed_realistic_oil", $T, 1024),
     @("art_landscape2", "a_detailed_oil_painting_style_fantasy", $T, 1024), @("art_landscape3", "a_detailed_classical_oil_painting_style", $T, 1024), @("art_landscape4", "a_detailed_oil_painting_style_winter", $T, 1024))
   wild = @(
     @("wild_savanna", "a_detailed_high_resolution_top_down", $T, 1024), @("wild_jungle", "a_highly_detailed_top_down_close_up_texture_of_a", $T, 1024), @("wild_rock", "a_highly_detailed_seamless", $T, 1024),
-    @("wild_mud", "a_highly_detailed_realistic_top_down", $T, 1024), @("cloth_leather", "a_close_up_seamless_texture_image", $T, 512),
+    @("wild_mud", "a_highly_detailed_realistic_top_down", $T, 1024), @("wild_water", "a_seamless_top_down_texture_like", $T, 1024), @("cloth_leather", "a_close_up_seamless_texture_image", $T, 512),
     @("cut_grass_dry", "a_detailed_isolated_clump", "green", 512), @("cut_grass_green", "a_realistic_isolated_clump", "green", 512), @("cut_fern", "a_detailed_isolated_plant", "green", 512),
     @("cut_acacia", "a_detailed_isolated_object", "green", 640), @("cut_palm", "a_realistic_high_detail", "green", 512))
   prison = @(
-    @("prison_concrete", "a_seamless_textured_concrete", $T, 1024), @("prison_steel", "a_close_up_seamless_texture_of_an_old", $T, 1024), @("prison_yard", "a_seamless_top_down", $T, 1024), @("cloth_orange", "a_detailed_close_up_texture_image_of_bright", $T, 512))
+    @("prison_concrete", "a_seamless_textured_concrete", $T, 1024), @("prison_steel", "a_close_up_seamless_texture_of_an_old", $T, 1024), @("prison_yard", "a_seamless_top_down_texture_ground", $T, 1024), @("cloth_orange", "a_detailed_close_up_texture_image_of_bright", $T, 512))
+  guns = @(
+    @("gun_sniper_hand", "a_crisp_highly_detailed_first_person", "gun", 1024), @("gun_fire_hand", "a_highly_detailed_first_person_perspective_close_u", "gun", 1024),
+    @("gun_pierce_hand", "a_highly_detailed_first_person_view_of_a_futuristi", "gun", 1024), @("gun_gold_hand", "a_hyper_detailed_first_person_view_of_a_golden", "gun", 1024))
 }
-$files = Get-ChildItem $Src -File
+$files = $Src -split "," | ForEach-Object { Get-ChildItem $_.Trim() -File }
 function Find-Art($name, $prefix) {
   $m = @($files | Where-Object { $_.BaseName -eq $name }); if ($m.Count -eq 0) { $m = @($files | Where-Object { $_.Name.StartsWith($prefix) }) }
   if ($m.Count -ne 1) { throw "$name : expected 1 file for '$prefix', found $($m.Count)" }; $m[0].FullName }
@@ -84,7 +99,8 @@ foreach ($pack in $defs.Keys) {
   $sb = New-Object Text.StringBuilder; [void]$sb.Append("(window.IP_ART = window.IP_ART || {})[`"$pack`"] = {`n")
   foreach ($d in $defs[$pack]) {
     $p = Find-Art $d[0] $d[1]
-    if ($d[2] -eq "green") { $b = [Art]::Cut($p, $d[3], [char]'g'); $mime = "png" } elseif ($d[2] -eq "black") { $b = [Art]::Cut($p, $d[3], [char]'k'); $mime = "png" }
+    if ($d[2] -eq "gun") { $b = [Art]::Stack($p, $d[3], 84); $mime = "jpeg" }
+    elseif ($d[2] -eq "green") { $b = [Art]::Cut($p, $d[3], [char]'g'); $mime = "png" } elseif ($d[2] -eq "black") { $b = [Art]::Cut($p, $d[3], [char]'k'); $mime = "png" }
     else { $b = [Art]::Jpg($p, $d[3], 80); $mime = "jpeg" }
     [void]$sb.Append("$($d[0]): `"data:image/$mime;base64,$([Convert]::ToBase64String($b))`",`n")
   }

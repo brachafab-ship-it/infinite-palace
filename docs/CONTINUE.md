@@ -1,0 +1,32 @@
+# Where the work stands (2026-12-25)
+
+Goal of the current stage: make the game look realistic with AI images that the owner generates from prompts and hands back.
+
+## Done
+- Photo textures, skies, plants, effects, paintings and start screen on all four floors.
+- First-person photo weapons: sniper, fire, pierce (laser), gold. Pond water, king portrait, soda billboard.
+- All 41 tests in `tools/run_tests.sh` returned good results. Not tested on a real phone.
+
+## Missing images (38), all have prompts on the prompt page
+Page (private, opens only in the owner's Claude account): https://claude.ai/artifact/MJBoUZERbbbXZ6KnhV5KDJ
+Its `HAVE` set lists what has arrived; add a file name there to hide its card.
+- Weapons in hand (10), `gun_<key>_hand`: rifle, shotgun, minigun, boom, ice, shock, flame, acid, plasma, vortex. Start with rifle: it is the default weapon.
+- Weapons from the side (14), `gun_<key>_side`: the ten above + sniper, fire, pierce, gold.
+- Vehicles (14): `car`, `ambulance`, `truck`, `bus` each `_side`, `_front`, `_back`; `moto_side`; `scooter_side`.
+
+The owner's image generator often blocks weapon prompts, inconsistently. What passed: hands in the picture, "game prop" wording, no real weapon names.
+
+## When new images arrive
+1. Look at every image and match it by content; the generator's file names are arbitrary.
+2. Add a line to `$defs` in `tools/build_assets.ps1` (game name, start of the original file name, mode, size). Modes: `tex`, `sky`, `green`, `black`, `gun`.
+3. Build with ALL the original folders (they are not in git, the owner has them as `GameAssets.zip` and `Latest.zip`):
+   `powershell -ExecutionPolicy Bypass -File tools/build_assets.ps1 -Src "<path>/GameAssets,<path>/Latest"`
+4. Weapon in hand: add its barrel tip to `GUN_PIC` in `index.html` (fractions of the photo, from the top left). The default rifle has `W.mode === "m16"`, so map it to `gun_rifle_hand`.
+   `acid` and `vortex` come on a magenta background (#FF00FF); `Stack` only removes green so far.
+5. Not built yet: side photos on the pickups (`makePickupModel`) and on armed zombies (`equipZombie`), and vehicle photos on the 3D bodies (`buildVehicleBody`; car, truck and bus are silver so the game can tint them).
+6. Update the `arttest` total and the `gunpictest` expectation in `tools/run_tests.sh`, run all the tests, check screenshots, update the docs.
+
+## Tools
+- `tools/patch.ps1 <file> <patchfile>`: exact-string edits without Python. Blocks of `@@@OLD` / `@@@NEW` / `@@@END`; each OLD must match exactly once or nothing is written.
+- Screenshot hooks: `showdrops=<weapon>`, `artview=<image name>`, `junglesview=pond`, `night`, `level=N`.
+- Do not run two test suites at the same time: the overload makes tests fail for no real reason.

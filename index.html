@@ -316,11 +316,18 @@ function loadPack(name) {   // resolves to true / false, never rejects
     s.onerror = () => { delete artPacks[name]; s.remove(); done(false); };
     s.onload = async () => {
       const src = window.IP_ART[name]; delete window.IP_ART[name]; s.remove();
-      await Promise.all(Object.entries(src).map(async ([k, url]) => { const im = new Image(); if (await new Promise((r) => { im.onload = () => r(true); im.onerror = () => r(false); im.src = url; })) ART[k] = shrinkArt(k, im); }));   // (onload, not decode(): headless tests wait for it)
+      await Promise.all(Object.entries(src).map(async ([k, url]) => { const im = new Image(); if (await new Promise((r) => { im.onload = () => r(true); im.onerror = () => r(false); im.src = url; })) ART[k] = /^gun_/.test(k) ? unstack(im) : shrinkArt(k, im); }));   // (onload, not decode(): headless tests wait for it)
       artPacks[name].ready = true; done(true);
     };
     document.head.appendChild(s);
   }));
+}
+function unstack(im) {   // "gun" images: the photo on top, its transparency mask below it, in one small JPG (a PNG is ~8 times bigger)
+  const w = im.width, h = im.height >> 1, c = document.createElement("canvas"); c.width = w; c.height = h * 2;
+  const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0);
+  const d = g.getImageData(0, 0, w, h), m = g.getImageData(0, h, w, h).data;
+  for (let i = 0; i < m.length; i += 4) d.data[i + 3] = m[i] < 8 ? 0 : m[i] > 247 ? 255 : m[i];
+  c.height = h; g.putImageData(d, 0, 0); return c;
 }
 function shrinkArt(k, im) {   // phones: half-size textures (a quarter of the memory)
   if (!MOBILE || im.width < 1000 || /^(sky|cut|fx)_/.test(k)) return im;
@@ -639,6 +646,7 @@ const M = {
   red:     std({ color: 0x8e1420, roughness: 0.95 }),
   velvet:  std({ color: 0x5a0f1a, roughness: 0.9 }),
   water:   std({ color: 0x4f8fb5, roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.8 }),
+  pond:    std({ color: 0x4f8fb5, roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.8 }),
   glow:    std({ color: 0xffe2a8, emissive: 0xffc870, emissiveIntensity: 2.5 }),
   terra:   std({ color: 0x9a5a35, roughness: 0.8 }),
 };
@@ -702,8 +710,8 @@ const SIGNS = [["אגף תאים — כניסה לסגל בלבד", "#1d3f7a", "
 M.mirror = std({ color: 0xd8e0e8, metalness: 1, roughness: 0.06 });
 const doorGeo = new THREE.BoxGeometry(1, 1, 1), lampGeo = new THREE.SphereGeometry(0.16, 12, 8);
 M.carpet = std({ color: 0x8e1420, roughness: 0.95 }); M.carpetX = std({ color: 0x8e1420, roughness: 0.95 });   // the pattern runs along z / along x
-M.billboard = std({ color: 0x404040, roughness: 0.5 });
-const PAINT_ART = ["art_landscape1", "art_portrait1", "art_landscape2", "art_landscape3", "art_portrait2", "art_landscape4"];
+M.billboard = std({ color: 0x404040, roughness: 0.5 }); M.billboard1 = std({ color: 0x404040, roughness: 0.5 });
+const PAINT_ART = ["art_landscape1", "art_portrait1", "art_landscape2", "art_portrait3", "art_landscape3", "art_portrait2", "art_landscape4"];
 const PAINTINGS = Array.from({ length: 12 }, (_, i) => std({ map: paintingTex(i), roughness: 0.7 }));
 
 // ---------------------------------------------------------------- world layout (pure functions of the cell coordinates)
@@ -1008,7 +1016,7 @@ function cityTower(F, pal, X, Z, R) {
   F.box(M.stoneB, -A, A, -A, A, 7.8, 8.1, 2);
   F.box(TM, -A, A, -A, A, 8.1, H, 12);
   F.box(M.stoneB, -A - 0.2, A + 0.2, -A - 0.2, A + 0.2, H, H + 0.5, 2);
-  if (H % 10 === 0 && ART.city_billboard2) { F.box(M.dark, -4.6, 4.6, -A - 0.14, -A, 8.8, 13.4, 1); signPlane(F, M.billboard, 0, -A - 0.16, 11.1, 8.8, 4.2); }
+  if (H % 10 === 0 && ART.city_billboard2) { F.box(M.dark, -4.6, 4.6, -A - 0.14, -A, 8.8, 13.4, 1); signPlane(F, H % 20 === 0 && ART.city_billboard1 ? M.billboard1 : M.billboard, 0, -A - 0.16, 11.1, 8.8, 4.2); }
   { const [x, z] = F.W(2, 2); cyl(M.steel, 0.08, 0.15, 9, x, H + 4.5, z, 8); sphere(M.redL, 0.25, x, H + 9.1, z); }
   // lobby: reception desk (hide behind), elevator doors, stair to the mezzanine
   F.solid(M.wood2, 1.5, 4.5, -1.5, -0.7, 0, 1.1); F.box(M.lobby, 1.4, 4.6, -1.6, -0.6, 1.1, 1.16, 1);
@@ -1524,7 +1532,7 @@ function applyArt() {
   bare(M.marble, THEME.column); bare(M.steel, 0x5c6165);
   if (THEME.city) {
     dress(M.asphalt, "city_asphalt", 1.3, 0xd8d8d8, 1); dress(M.sidewalk, "city_sidewalk", 1.8, 0xb4b2ae, 1); dress(M.roof, "city_roof", 0.8, 0xb8b4ac);
-    dress(M.billboard, "city_billboard2"); if (M.billboard.map) { M.billboard.emissive.set(0xffffff); M.billboard.emissiveMap = M.billboard.map; M.billboard.emissiveIntensity = 0.35; }
+    for (const [m, name] of [[M.billboard, "city_billboard2"], [M.billboard1, "city_billboard1"]]) if (dress(m, name)) { m.emissive.set(0xffffff); m.emissiveMap = m.map; m.emissiveIntensity = 0.35; }
     const tint = [0xe0dcd4, 0xa4bcdc, 0xd4a898, 0xd8dce4, 0xffffff];
     PM.forEach((p, i) => { if (i === 4) dress(p.wall, "city_brick", 1.2, 0xffffff, 2); else dress(p.wall, "city_plaster", 0.6, tint[i], 1); dress(p.floor, "city_woodfloor", 1, [0xffffff, 0xe8d8c0, 0xb89878, 0xfff0d8, 0xc8a888][i]); });
     if (ART.city_facade) {
@@ -1544,6 +1552,7 @@ function applyArt() {
   } else if (THEME.wild) {
     dress(WILDM.sav, "wild_savanna", 1.2, 0xc0b8ac, 1); dress(WILDM.wood, "wild_woodland", 1.2, 0xd8d8d0, 1); dress(WILDM.jung, "wild_jungle", 1.2, 0xffffff, 1);
     dress(WILDM.rock, "wild_rock", 1.5, 0xffffff, 2); dress(WILDM.mud, "wild_mud", 0.6);
+    if (dress(M.pond, "wild_water", 0.5, 0xffffff, 1)) { M.pond.opacity = 0.93; M.pond.metalness = 0; M.pond.roughness = 0.12; }
   } else if (THEME.prison) {
     dress(M.asphalt, "prison_yard", 1, 0xe0e0e0, 1); dress(M.pceil, "prison_concrete", 0.8, 0xb8b6b0); dress(M.marble, "prison_concrete", 0.7, 0xf0ece4); dress(M.steel, "prison_steel", 1, 0xffffff);
     PM.forEach((p, i) => { dress(p.wall, "prison_cinder", 1.25, [0xc4c0b4, 0xb0bcc4, 0xd0ccc4, 0xa4a29c][i], 1.5); dress(p.floor, "prison_concrete", 1, [0xb0b0b0, 0xa4acb4, 0xb0a89c, 0x949494][i]); });
@@ -1770,6 +1779,26 @@ const flashSprite = new THREE.Sprite(new THREE.SpriteMaterial({
     g.fill();
   }, false), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
 flashSprite.position.set(0, 0.005, -0.8); flashSprite.visible = false; gun.add(flashSprite);
+
+// photo weapons: a first-person cut-out (hands included) one metre in front of the weapon camera. A weapon with no photo keeps the 3D model.
+// The photos are cut at their right and bottom edges, so the picture is always pinned to the right edge of the screen.
+const GUN_PIC = { sniper: [0.367, 0.453], fire: [0.367, 0.453], pierce: [0.371, 0.457], gold: [0.453, 0.4] };   // where the barrel ends in the photo (from the top left)
+const gunPic = new THREE.Group(); gunPic.visible = false; weaponScene.add(gunPic);
+const gunPicMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).translate(-0.5, 0.5, 0), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false }));
+gunPic.add(gunPicMesh);
+function poseGunPic(bobA, rl) {   // true when the current weapon has a photo
+  const at = GUN_PIC[W.mode], t = at && artTex(`gun_${W.mode}_hand`), on = !!t;
+  if (on !== gunPic.visible) { gunPic.visible = on; (on ? gunPic : gun).add(flashSprite); if (!on) flashSprite.position.set(0, 0.005, -0.8); }
+  if (!on) return false;
+  if (gunPicMesh.material.map !== t) { gunPicMesh.material.map = t; gunPicMesh.material.needsUpdate = true; flashSprite.position.set(at[0] - 1, 1 - at[1], 0.01); }
+  gunPicMesh.material.color.setScalar(W.flash > 0 ? 1.15 : night ? 0.42 : 0.88);
+  const hw = Math.tan(29 * Math.PI / 180) * weaponCam.aspect, s = Math.min(1, weaponCam.aspect / 1.3) * (1 + 0.12 * W.aim);
+  gunPic.scale.setScalar(s);
+  gunPic.position.set(hw + 0.04 + Math.sin(W.bob) * bobA * 2 + W.kick * 0.02, -0.72 * s - 0.03 * W.aim + Math.abs(Math.cos(W.bob)) * bobA * 2 - rl * 0.5, -1);
+  gunPic.rotation.z = -W.kick * 0.025;
+  return true;
+}
+if (ART_ON) loadPack("guns").then((ok) => { if (ok) for (const k in GUN_PIC) { const t = artTex(`gun_${k}_hand`); if (t) renderer.initTexture(t); } });   // in the background: the game does not wait for it
 
 // bullet holes, sparks, shells
 const holeGeo = new THREE.PlaneGeometry(0.09, 0.09);
@@ -2051,13 +2080,14 @@ function updateWeapon(dt, now) {
   flashWorld.position.copy(camera.position).add(tmpV.set(0, 0, -1).applyQuaternion(camera.quaternion));
   const snipe = W.mode === "sniper";
   camera.fov = 72 - (snipe ? 56 : 20) * W.aim; camera.updateProjectionMatrix();
-  scopeEl.style.opacity = snipe && W.aim > 0.85 ? 1 : 0; gun.visible = !(snipe && W.aim > 0.85);
+  scopeEl.style.opacity = snipe && W.aim > 0.85 ? 1 : 0;
+  const pic = poseGunPic(bobA, rl), scoped = snipe && W.aim > 0.85; gun.visible = !pic && !scoped; gunPicMesh.visible = !scoped; if (pic && scoped) flashSprite.visible = false;
   if (W.mode === "minigun") { W.spinV = Math.max(W.trigger ? 30 : 0, (W.spinV || 0) - dt * 25); gunExtra.spin.rotation.z += W.spinV * dt; }
   // crosshair: gap grows with spread, hidden while aiming
   const gap = 6 + 30 * W.moving + 14 * W.kick;
   const css = [[-gap - 10, -1, 10, 2], [gap, -1, 10, 2], [-1, -gap - 10, 2, 10], [-1, gap, 2, 10]];
   cross.forEach((el, i) => { const [l, t, w, h] = css[i];
-    Object.assign(el.style, { left: l + "px", top: t + "px", width: w + "px", height: h + "px", opacity: 1 - W.aim }); });
+    Object.assign(el.style, { left: l + "px", top: t + "px", width: w + "px", height: h + "px", opacity: pic && !snipe ? 1 : 1 - W.aim }); });   // (a photo has no sights to aim through, so the crosshair stays)
   sparkT -= dt; if (sparkT <= 0) sparkSpr.visible = false;
   // shells and sparks
   for (let i = shells.length - 1; i >= 0; i--) {
@@ -3268,16 +3298,18 @@ liftPanelEl.querySelector("#liftPad").addEventListener("click", (e) => {
 const pickups = [];
 const glowTex = canvasTex(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
   r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.3, "rgba(255,255,255,.5)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }, false);
-const SPM = {}, SPHalo = {}, SPTracer = {};
+const SPM = {}, SPHalo = {}, SPGlow = {}, SPTracer = {};
 for (const k in SPECIAL) {
   SPM[k] = new THREE.MeshBasicMaterial({ color: SPECIAL[k].color });
   SPHalo[k] = new THREE.SpriteMaterial({ map: glowTex, color: SPECIAL[k].color, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
+  SPGlow[k] = SPHalo[k].clone();   // around a weapon waiting to be picked up: always the soft glow (the fire / explosion photos would hide the weapon)
   SPTracer[k] = new THREE.LineBasicMaterial({ color: SPECIAL[k].color, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending });
 }
 // glowing parts on the player's rifle (visible only with special ammo)
 const gunGlowMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
 const gunGlow = [part(gunGlowMat, bx(0.034, 0.204, 0.074), 0, -0.17, -0.05, 0.18), part(gunGlowMat, bx(0.072, 0.012, 0.22), 0, 0, -0.30),
                  part(gunGlowMat, bx(0.06, 0.01, 0.2), 0, 0.034, 0.0)];
+gunGlow.forEach((m) => (m.visible = false));   // (until a special weapon is picked up)
 const gunExtra = { shotgun: [], sniper: [], minigun: [], shock: [], flame: [], acid: [], plasma: [], vortex: [], gold: [] };
 { const add = (k, m) => { gunExtra[k].push(m); m.visible = false; return m; };
   add("shotgun", part(WM.metal, czg(0.024, 0.024, 0.42, 12), 0, 0.012, -0.5)); add("shotgun", part(WM.metal, czg(0.017, 0.017, 0.42, 12), 0, -0.032, -0.5));
@@ -3324,7 +3356,7 @@ function makePickupModel(k) {
   if (k === "sniper") { add(M, 0.025, 0.025, 0.6, 0, 0.01, -0.75); add(M, 0.06, 0.06, 0.3, 0, 0.1, 0); add(G2, 0.065, 0.065, 0.01, 0, 0.1, -0.16); }
   if (k === "minigun") for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; add(M, 0.02, 0.02, 0.5, Math.cos(a) * 0.04, 0.01 + Math.sin(a) * 0.04, -0.5); }
   if (k === "shock") for (const z of [-0.35, -0.45, -0.55]) add(G2, 0.09, 0.09, 0.02, 0, 0.01, z);
-  const halo = new THREE.Sprite(SPHalo[k]); halo.scale.setScalar(1.6); g.add(halo);
+  const halo = new THREE.Sprite(SPGlow[k]); halo.scale.setScalar(1.6); g.add(halo);
   g.rotation.z = 0.25; g.scale.setScalar(1.7); return g;
 }
 function dropWeapon(z) {
@@ -4303,7 +4335,7 @@ function campfire(x, z) {
   for (const [a, b] of [[2.2, 0], [-2.2, 0.3]]) { const g = new THREE.CylinderGeometry(0.22, 0.22, 1.8, 8); g.rotateZ(Math.PI / 2); wg(M.trunk, g, x + a * 0.2, 0.22, z + a, 0.3 + b); }
 }
 function pondAt(X, Z, R) {
-  cyl(WILDM.mud, 5.4, 5.6, 0.05, X, 0.02, Z, 28); cyl(M.water, 4.6, 4.6, 0.04, X, 0.06, Z, 28);
+  cyl(WILDM.mud, 5.4, 5.6, 0.05, X, 0.02, Z, 28); cyl(M.pond, 4.6, 4.6, 0.04, X, 0.06, Z, 28);
   for (let i = 0; i < 34; i++) { const a = R() * 6.28, r = 4.3 + R() * 1.1, h = 0.8 + R() * 0.9; cyl(WILDM.reed, 0.015, 0.03, h, X + Math.cos(a) * r, h / 2, Z + Math.sin(a) * r, 4); }
   for (let i = 0; i < 4; i++) { const a = R() * 6.28; rock(X + Math.cos(a) * 6.3, Z + Math.sin(a) * 6.3, 0.3 + R() * 0.5, R); }
 }
@@ -4964,6 +4996,15 @@ if (opts.has("shoot")) {   // test hook: fire N shots now (holes, sparks, ammo)
   document.body.dataset.ammo = W.ammo + "," + holes.length;
 }
 if (opts.has("nozombies")) G.spawnT = 1e9;
+if (opts.has("gunpictest")) (async () => {   // test hook: every weapon with a photo shows it (and hides the 3D model), fires, and the others keep the 3D model
+  const ok = await loadPack("guns"), out = []; G.spawnT = 1e9;
+  for (const k of ["m16", ...Object.keys(SPECIAL)]) {
+    if (k !== "m16") W.sp[k] = SPECIAL[k].ammo; W.mode = k; updateAmmoHud(); updateWeapon(0.016, performance.now());
+    const before = k === "m16" ? W.ammo : W.sp[k]; fire(); updateWeapon(0.016, performance.now());
+    out.push(`${k}:${gunPic.visible && !gun.visible ? "photo" : gun.visible && !gunPic.visible ? "3d" : "BAD"}${(k === "m16" ? W.ammo : W.sp[k]) === before - 1 && flashSprite.visible && flashSprite.parent === (gunPic.visible ? gunPic : gun) ? "" : ",FIRE-BAD"}`);
+  }
+  document.body.dataset.gunpic = `loaded=${ok} ` + out.join(" ");
+})();
 if (opts.has("arttest")) (async () => {   // test hook: every floor gets its photo textures, plants are cards that bullets fly through
   const out = [`images=${Object.keys(ART).length}`];
   for (let n = 1; n <= 4; n++) {
@@ -4972,6 +5013,7 @@ if (opts.has("arttest")) (async () => {   // test hook: every floor gets its pho
     const ground = THEME.wild ? [WILDM.sav, WILDM.wood, WILDM.jung] : PM.flatMap((p) => [p.wall, p.floor]);
     out.push(`${packOf(n)}:loaded=${ok},photo=${ground.filter((m) => Object.values(ART).includes(m.map.image)).length}/${ground.length},sky=${skyKey !== ""},plants=${cut > 0},blockBullets=${blocked}`);
   }
+  await loadPack("guns");
   document.body.dataset.art = out.join(" | ") + ` | total=${Object.keys(ART).length}`;
 })();
 if (opts.has("zombies")) {   // test hook: N zombies standing in front of the player, mid-stride, facing the player
@@ -5156,6 +5198,14 @@ if (opts.has("wildtest")) {   // floor 3: terrain; a lion attacks (weakly); shoo
   G.hp = 100; animalSpawnT = 0; for (let i = 0; i < 1200; i++) { G.time += 1 / 30; G.hp = 100; updateWild(1 / 30); }
   const pop = {}; for (const a of animals) if (!a.dead) pop[a.kind] = (pop[a.kind] || 0) + 1;
   document.body.dataset.wild = `types=${JSON.stringify(types).replace(/"/g, "")},lionCaughtT=${caughtT.toFixed(1)},hpAfter5s=${hpAfter.toFixed(0)},shots=${shots},dead=${L.dead},hearts=${nHearts},hpFar=${hpFar.toFixed(0)},healed=${hpHealed.toFixed(0)},zebraD=${zD.toFixed(1)},${mres},walked=${walked.toFixed(1)},pop=${JSON.stringify(pop).replace(/"/g, "")}`;
+}
+if (opts.has("artview")) {   // screenshot: stand in front of the nearest sign / painting that uses this photo, e.g. artview=city_billboard1 or level=2&artview=art_portrait3
+  G.spawnT = 1e9; let best = null, bd = 1e9; const im = ART[opts.get("artview")], v = new THREE.Vector3();
+  for (const c of cells.values()) c.group.traverse((o) => { if (!o.isMesh || !im || !o.material.map || o.material.map.image !== im) return; const p = o.geometry.attributes.position, n = o.geometry.attributes.normal;
+    for (let i = 0; i < p.count; i += 4) { v.set((p.getX(i) + p.getX(i + 3)) / 2, (p.getY(i) + p.getY(i + 3)) / 2, (p.getZ(i) + p.getZ(i + 3)) / 2); o.localToWorld(v);
+      const d = Math.hypot(v.x - P.x, v.z - P.z); if (d < bd) { bd = d; best = { x: v.x, y: v.y, z: v.z, nx: n.getX(i), nz: n.getZ(i) }; } } });
+  if (best) { const D = best.y > 6 ? 13 : 4; P.x = best.x + best.nx * D; P.z = best.z + best.nz * D; P.yaw = Math.atan2(best.nx, best.nz); P.pitch = Math.atan2(best.y - 1.7, D); }
+  document.body.dataset.artview = best ? "found" : "none in range";
 }
 if (opts.has("junglesview")) {   // floor 3 screenshot: stand at the edge of the nearest rainforest cell, looking in
   startLevel(3); G.spawnT = 1e9; animalSpawnT = 1e9; clearWild(); let best = null, bd = 1e9;

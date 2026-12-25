@@ -18,7 +18,8 @@
   <script type="module"> import * as THREE from "three";
   import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js"; ... </script>
   ```
-- **תמונות (`ART`, נוסף מעל המראה המצויר):** `assets/pack-<common|city|ice|wild|prison>.js`, שנבנות ב־`tools/build_assets.ps1 -Src <תיקיית התמונות המקוריות>`. אלה סקריפטים עם base64, כי WebGL לא קורא קובצי תמונה ב־`file://`.
+- **תמונות (`ART`, נוסף מעל המראה המצויר):** `assets/pack-<common|city|ice|wild|prison|guns>.js`, שנבנות ב־`tools/build_assets.ps1 -Src "<תיקייה>,<תיקייה נוספת>"`. אלה סקריפטים עם base64, כי WebGL לא קורא קובצי תמונה ב־`file://`.
+- **נשקים מצולמים (`GUN_PIC`, `poseGunPic`):** לנשק שיש לו תמונה `gun_<mode>_hand` מוצגת תמונה (כולל ידיים) במקום המודל התלת־ממדי, צמודה לקצה הימני של המסך; היא זזה עם ההליכה והרתיעה, וההבזק יוצא מקצה הקנה. כוונת המסך נשארת גם בזמן כיוון (חוץ מצלפים). כל תמונה היא JPG אחד: הצילום למעלה ומסכת השקיפות מתחתיו (`Stack` בסקריפט, `unstack` במשחק). החבילה `guns` נטענת ברקע אחרי שהמשחק עלה. להוספת נשק: שורה ב־`$defs.guns` ומיקום קצה הקנה ב־`GUN_PIC`. תצוגה לצילום מסך: `artview=<שם תמונה>`.
   - `loadPack(name)` טוען חבילה (לא נכשל לעולם, מחזיר true/false). `common` + הקומה הנוכחית נטענות לפני הבנייה הראשונה (עד 25 שנ'), והקומה הבאה ברקע תוך כדי משחק.
   - `artTex(name, rep, rot)` = טקסטורה משותפת. `dress(mat, name, rep, color, bump)` מלביש אותה על חומר קיים, ולא עושה כלום אם היא חסרה. `applyArt()` רץ בכל `applyTheme`, ו־`applyFxArt()` פעם אחת (זומבים, דם, אש, עשן, הבזק, עננים).
   - `refreshSky()`: שמיים 360° לפי יום / לילה / גשם. מתחת לאופק התמונה נמסה לצבע הערפל.
@@ -399,7 +400,8 @@
 | `droptest=<kind>` | כל אחד מ־13 הנשקים | נאסף, פוגע ופועל |
 | `climbtest` | מדרגות וגג | השחקן מגיע לגובה 3 ול־6, זומבי מגיע לגג |
 | `hidetest` | מחבוא | `hidden=true`, הזומבי לא רואה |
-| `arttest` | תמונות בכל הקומות | לכל קומה loaded=true, photo=N/N, sky=true, blockBullets=0; סה"כ 55 תמונות. `noart&killtest`: המשחק עובד בלי תמונות |
+| `arttest` | תמונות בכל הקומות | לכל קומה loaded=true, photo=N/N, sky=true, blockBullets=0; סה"כ 62 תמונות. `noart&killtest`: המשחק עובד בלי תמונות |
+| `gunpictest` | נשקים מצולמים | sniper, fire, pierce, gold = photo; כל השאר = 3d; בלי BAD |
 | `sidecrashtest` | התנגשויות ברכב | אף פעם לא מתים או נזרקים; רק רכב קטן יותר עף (משאית במכונית, מכונית באופנוע), מכל כיוון |
 | `desktop&helptest` | חלון ההוראות | סגור בזמן משחק במחשב; F1, הכפתור ❔ ו־✕ פותחים וסוגרים |
 | `musictest` / `musiclevels` | מוזיקה | כל נושא (רגיל ובוס) מתזמן תווים בלי שגיאה, O מכבה ונשמר; רינדור offline: שיא 0.2–0.95 בלי עיוות, בוס חזק יותר |

@@ -14,6 +14,7 @@ https://brachafab-ship-it.github.io/infinite-palace/ (GitHub Pages, branch `main
 ## Read first
 
 - `README.md`: what the game is, the controls, the levels, the project structure, and how to run it.
+- `docs/CONTINUE.md`: where the work stands and what comes next.
 - `docs/PROMPT_REBUILD.md`: the full technical spec, with every system, constant and test hook. It still refers to the
   file by its old name, `game/palace.html`. That file is now `index.html`.
 
