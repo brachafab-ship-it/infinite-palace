@@ -268,7 +268,7 @@
 </div>
 <script type="module">
 import * as THREE from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { mergeGeometries, toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 // ---------------------------------------------------------------- world constants
@@ -1595,7 +1595,7 @@ function setMood(n) {
   scene.environmentIntensity = n ? 0.1 : 0.55;
   poolBase = n ? 9 : 40;
   POOL.forEach((l) => l.color.set(n ? THEME.lamp : 0xffc98a));
-  flashlight.intensity = n && flashOn ? 5 : 0;
+  flashlight.intensity = n && flashOn ? 5 : 0; vLampMat.visible = n;
   cloudMat.opacity = n ? 0.12 : 0.55; if (ART.fx_bullethole) holeMat.color.set(n ? 0x3a3a3a : 0xc8c8c8);
   refreshSky();
   whemi.intensity = n ? 0.45 : 1.5; wsun.intensity = n ? 0.5 : 1.8;   // (weapon lights: setMood is only called after setup)
@@ -3630,7 +3630,7 @@ const vWheelGeoCache = new Map();
 function wheelGeoFor(r) { const k = Math.round(r * 1000); if (!vWheelGeoCache.has(k)) { const g = new THREE.CylinderGeometry(r, r, Math.max(0.12, r * 0.65), 14); g.rotateZ(Math.PI / 2); vWheelGeoCache.set(k, g); } return vWheelGeoCache.get(k); }
 const busWin = std({ color: 0x1a2634, metalness: 0.7, roughness: 0.15, emissive: 0x3a3020, emissiveIntensity: 0.4 });
 const ambRed = std({ color: 0xff2020, emissive: 0xff0000, emissiveIntensity: 2.2 }), ambBlue = std({ color: 0x2050ff, emissive: 0x2050ff, emissiveIntensity: 2.2 });
-const riderMat = { skin: std({ color: 0xc89070, roughness: 0.8 }), jacket: std({ color: 0x2a2a2a, roughness: 0.7 }) };
+const riderMat = { skin: std({ color: 0xc89070, roughness: 0.8 }), jacket: std({ color: 0x2a2a2a, roughness: 0.7 }), leg: std({ color: 0x24304a, roughness: 0.9 }) };
 function buildVehicleBody(g, add, kind, mat, withRider) {   // returns a rider Group if one was built, else null
   if (kind === "car") {
     add(carGeo.body, mat, 0, 0.6, 0); add(carGeo.cab, mat, 0, 1.2, 0.2); add(carGeo.win, M.win, 0, 1.2, 0.2);
@@ -3672,18 +3672,126 @@ function buildVehicleBody(g, add, kind, mat, withRider) {   // returns a rider G
   }
   return null;
 }
+// ---- photo vehicles (assets/pack-vehicles.js): a 3D shell that follows the outline of the photos, with the side / front / rear photos projected on it.
+// rows, bottom to top: [height, front end, rear end, half width in the front photo, half width in the rear photo], all as fractions of the photo.
+// w = half width in metres, cf / cr = how far the front / rear corners curve back, wh = wheels [centre, radius] (fractions of length / height),
+// head / tail / bar = night lights [x, height fraction, size], len comes from VKIND.hl, asp = length / height of the side photo.
+const VPHOTO = {
+  car: { art: "veh_car", asp: 2.872, w: 0.91, cf: 0.3, cr: 0.2, paint: 9, wh: [[0.195, 0.23], [0.795, 0.23]], head: [0.66, 0.51, 0.34], tail: [0.62, 0.59, 0.3],
+    rows: [[.140, .073, .867, .474, .494], [.152, .051, .869, .475, .494], [.176, .015, .914, .475, .494], [.212, .001, .980, .475, .494], [.235, .005, .991, .475, .494], [.414, .004, 1, .476, .499], [.498, .006, .982, .474, .494], [.557, .023, .980, .464, .480], [.605, .051, .982, .444, .467], [.653, .102, .978, .417, .444], [.677, .143, .976, .410, .428], [.701, .215, .975, .392, .414], [.713, .273, .975, .383, .407], [.736, .286, .954, .375, .392], [.760, .300, .882, .367, .384], [.880, .372, .801, .322, .331], [.939, .416, .748, .292, .292], [.963, .441, .734, .276, .239], [.975, .462, .734, .263, .199]] },
+  ambulance: { art: "veh_ambulance", asp: 1.929, w: 1.0, cf: 0.26, cr: 0.08, paint: 0, wh: [[0.1775, 0.15], [0.812, 0.15]], head: [0.76, 0.44, 0.34], tail: [0.9, 0.46, 0.26], bar: [0.3, 0.965, 0.55],
+    rows: [[.140, .015, .951, .429, .485], [.164, .005, .999, .428, .491], [.297, .005, .999, .430, .500], [.369, .010, .991, .432, .493], [.466, .033, .991, .413, .487], [.514, .067, .991, .406, .485], [.550, .114, .990, .404, .483], [.587, .144, .989, .399, .480], [.828, .269, .972, .352, .436], [.864, .291, .967, .348, .424], [.913, .327, .958, .319, .385], [.925, .347, .947, .282, .317], [.937, .391, .585, .218, .267], [.985, .391, .580, .213, .257]] },
+  truck: { art: "veh_truck", asp: 2.121, w: 1.14, cf: 0.1, cr: 0.02, paint: 0.235, wh: [[0.169, 0.142], [0.6465, 0.142], [0.806, 0.142]], head: [0.86, 0.235, 0.32], tail: [0.8, 0.275, 0.24],
+    rows: [[.130, .006, .875, .394, .488], [.154, .001, .895, .394, .488], [.191, .001, .960, .393, .463], [.240, .001, .979, .397, .476], [.313, .008, .971, .396, .500], [.350, .002, .999, .400, .499], [.399, .002, .999, .413, .497], [.655, .012, .999, .413, .497], [.790, .035, .999, .413, .497], [.838, .047, .999, .413, .497], [.863, .067, .999, .413, .497], [.875, .142, .999, .413, .497], [.887, .235, .999, .413, .497], [.985, .235, .999, .415, .498]] },
+  bus: { art: "veh_bus", asp: 3.414, w: 1.13, cf: 0.14, cr: 0.08, paint: 9, wh: [[0.258, 0.176], [0.747, 0.176]], head: [0.86, 0.26, 0.32], tail: [1.0, 0.47, 0.26],
+    rows: [[.105, .033, .926, .412, .491], [.130, .027, .983, .413, .497], [.155, .025, .999, .413, .498], [.600, .033, .997, .408, .496], [.746, .037, .996, .403, .489], [.809, .039, .995, .402, .485], [.910, .052, .986, .386, .469], [.922, .075, .970, .377, .459], [.930, .212, .523, .300, .340], [.947, .214, .522, .277, .291], [.985, .231, .513, .220, .255]] },
+};
+// bikes: the side photo repeated in thin slices, so it has some depth from an angle. len / h in metres
+const VBIKE = { moto: { art: "cut_moto", len: 2.1, h: 1.29, half: 0.07, wh: [[-0.75, 0.29], [0.72, 0.29]], bar: [0.36, 1.06, -0.4], head: [0, 0.8, -0.74, 0.3], tail: [0, 0.93, 0.9, 0.2] },
+  scoot: { art: "cut_scoot", len: 1.25, h: 1.079, half: 0.045, wh: [[-0.47, 0.12], [0.45, 0.12]], bar: [0.24, 1.03, -0.32], head: [0, 0.9, -0.34, 0.16], tail: [0, 0.26, 0.6, 0.12] } };
+const vPhotoGeo = new Map(), vPhotoMats = new Map();
+function quadGeo() {   // collects quads (corners seen from outside: left-bottom, right-bottom, right-top, left-top) with uv + "how much body paint" per vertex
+  const p = [], uv = [], pt = [];
+  return { quad(a, b, c, d, ta, tb, tc, td, paint) { for (const [v, t] of [[a, ta], [b, tb], [c, tc], [a, ta], [c, tc], [d, td]]) { p.push(...v); uv.push(...t); pt.push(paint); } },
+    done(crease) { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute("paint", new THREE.Float32BufferAttribute(pt, 1));
+      g.computeVertexNormals(); return crease ? toCreasedNormals(g, crease) : g; } };
+}
+function vehShell(kind) {
+  if (vPhotoGeo.has(kind)) return vPhotoGeo.get(kind);
+  const V = VPHOTO[kind], L = VKIND[kind].hl * 2, H = L / V.asp, wMax = Math.max(...V.rows.map((r) => r[3])), Q = quadGeo(), S = [-1, -0.92, -0.8, -0.6, -0.3, 0, 0.3, 0.6, 0.8, 0.92, 1];
+  const R = V.rows.map(([y, f, b, hf, hr]) => ({ y: y * H, v: y, w: V.w * hf / wMax, f: f * L - L / 2, b: b * L - L / 2, hf, hr }));
+  const side = (z, v) => [(z + L / 2) / L, 0.5 + v / 2], fz = (r, s) => r.f + V.cf * Math.abs(s) ** 3, bz = (r, s) => r.b - V.cr * Math.abs(s) ** 3;
+  const uF = (r, s) => [(0.5 - s * r.hf * 0.985) / 2, r.v / 2], uR = (r, s) => [0.5 + (0.5 + s * r.hr * 0.985) / 2, r.v / 2], cut = V.paint * L - L / 2;   // paint = the part of the length that gets the body colour (truck: only the cab)
+  for (let i = 0; i + 1 < R.length; i++) {
+    const a = R[i], b = R[i + 1], cab = V.paint > 1 || (V.paint > 0 && a.f < cut - 0.05) ? 1 : 0;
+    for (let k = 0; k + 1 < S.length; k++) { const s = S[k], t = S[k + 1];
+      Q.quad([t * a.w, a.y, fz(a, t)], [s * a.w, a.y, fz(a, s)], [s * b.w, b.y, fz(b, s)], [t * b.w, b.y, fz(b, t)], uF(a, t), uF(a, s), uF(b, s), uF(b, t), cab);
+      Q.quad([s * a.w, a.y, bz(a, s)], [t * a.w, a.y, bz(a, t)], [t * b.w, b.y, bz(b, t)], [s * b.w, b.y, bz(b, s)], uR(a, s), uR(a, t), uR(b, t), uR(b, s), V.paint > 1 ? 1 : 0); }
+    const za = [fz(a, 1), bz(a, 1)], zb = [fz(b, 1), bz(b, 1)], parts = [];
+    if (cab && V.paint < 1) { parts.push([za[0], cut, Math.min(zb[0], cut), cut, 1], [cut, za[1], cut, zb[1], 0]); } else parts.push([za[0], za[1], zb[0], zb[1], cab]);
+    for (const [a0, a1, b0, b1, pt] of parts) {
+      Q.quad([-a.w, a.y, a0], [-a.w, a.y, a1], [-b.w, b.y, b1], [-b.w, b.y, b0], side(a0, a.v), side(a1, a.v), side(b1, b.v), side(b0, b.v), pt);
+      Q.quad([a.w, a.y, a1], [a.w, a.y, a0], [b.w, b.y, b0], [b.w, b.y, b1], side(a1, a.v), side(a0, a.v), side(b0, b.v), side(b1, b.v), pt); }
+  }
+  const t = R[R.length - 1], u = V.paint < 1 && V.paint > 0 ? side(0, 0.8) : uF({ hf: 0, v: t.v - 0.012 }, 0);   // roof: one plain colour
+  for (let k = 0; k + 1 < S.length; k++) { const s = S[k], q = S[k + 1]; Q.quad([s * t.w, t.y, bz(t, s)], [q * t.w, t.y, bz(t, q)], [q * t.w, t.y, fz(t, q)], [s * t.w, t.y, fz(t, s)], u, u, u, u, V.paint > 1 ? 1 : 0); }
+  const o = { body: Q.done(0.6), H, L, wheels: V.wh.map(([c, r], i) => {
+    const rad = r * H, z = c * L - L / 2, row = R.find((q) => q.v >= r) || R[0], n = 20;
+    const cap = (sg) => { const q = quadGeo(), p = (j) => { const a = j * sg / n * Math.PI * 2; return [Math.sin(a) * rad * 0.97, -Math.cos(a) * rad * 0.97]; }, T = (dz, y) => side(z + dz, (y + rad) / H);   // hub cap: the wheel cut out of the side photo
+      for (let k = 0; k < n; k++) { const [z0, y0] = p(k + 1), [z1, y1] = p(k); q.quad([0, 0, 0], [0, y0, z0], [0, y1, z1], [0, 0, 0], T(0, 0), T(z0, y0), T(z1, y1), T(0, 0), -1); } return q.done(0); };
+    return { z, rad, x: row.w, capR: cap(1), capL: cap(-1), tire: new THREE.CylinderGeometry(rad, rad, 0.24, 20).rotateZ(Math.PI / 2) }; }) };
+  vPhotoGeo.set(kind, o); return o;
+}
+function photoPaint(name, mat, cut) {   // the photos are silver: grey pixels take the paint colour, lights / glass / rubber keep theirs
+  const k = name + mat.color.getHex(); if (vPhotoMats.has(k)) return vPhotoMats.get(k);
+  const m = std({ map: artTex(name), roughness: 0.4, metalness: 0.15, ...(cut ? { alphaTest: 0.45, side: THREE.DoubleSide, alphaToCoverage: !MOBILE } : {}) }), col = mat.color.clone();
+  m.onBeforeCompile = (sh) => { sh.uniforms.uPaint = { value: col };
+    sh.vertexShader = "attribute float paint; varying float vPaint;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvPaint = paint;");
+    sh.fragmentShader = "uniform vec3 uPaint; varying float vPaint; float vGloss;\n" + sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
+      { vec3 c = sqrt(sampledDiffuseColor.rgb); float hi = max(c.r, max(c.g, c.b)), sat = hi - min(c.r, min(c.g, c.b));
+        float p = clamp(vPaint, 0.0, 1.0) * smoothstep(${cut ? "0.5, 0.64" : "0.24, 0.42"}, hi) * (1.0 - smoothstep(0.1, 0.2, sat));
+        diffuseColor.rgb = mix(diffuseColor.rgb, uPaint * min(hi * hi * 1.75, 1.35) + 0.1 * pow(hi, 10.0), p); vGloss = vPaint < -0.5 ? 0.85 : hi < 0.2 ? 0.14 : 0.36; }`)
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = vGloss;"); };
+  m.customProgramCacheKey = () => cut ? "vphotocut" : "vphoto"; vPhotoMats.set(k, m); return m;
+}
+const softTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "#fff"); r.addColorStop(0.25, "rgba(255,255,255,.55)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+const vLampMat = new THREE.MeshBasicMaterial({ map: softTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, visible: false });   // shown at night (setMood)
+const vShadeTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d"); g.shadowColor = "#fff"; g.shadowBlur = 20; g.shadowOffsetX = 200; g.fillRect(-180, 20, 88, 88); return new THREE.CanvasTexture(c); })();   // soft dark patch under a vehicle
+const vShadeMat = new THREE.MeshBasicMaterial({ map: vShadeTex, color: 0x000000, transparent: true, opacity: 0.95, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+const vLampGeo = new Map(), vShadeGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+function lampsGeo(kind, list) {   // one mesh for all the lights of a vehicle: [x, y, z, size, colour]
+  if (!vLampGeo.has(kind)) vLampGeo.set(kind, mergeGeometries(list.map(([x, y, z, s, c]) => { const g = new THREE.PlaneGeometry(s, s).translate(x, y, z), q = new THREE.Color(c), a = []; for (let i = 0; i < 4; i++) a.push(q.r, q.g, q.b); g.setAttribute("color", new THREE.Float32BufferAttribute(a, 3)); return g; }), false));
+  return vLampGeo.get(kind);
+}
+function rodBetween(par, m, r, a, b) { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), o = new THREE.Mesh(new THREE.CapsuleGeometry(r, d.length(), 3, 8), m); o.position.copy(A).add(B).multiplyScalar(0.5); o.quaternion.setFromUnitVectors(upDir, d.normalize()); par.add(o); return o; }
+function photoVehicle(g, add, kind, mat, withRider) {   // the photo version of a vehicle; null when its images are not loaded
+  const V = VPHOTO[kind], B = VBIKE[kind]; if (!ART[(V || B).art]) return null;
+  const deco = (geo, m) => { const o = add(geo, m, 0, 0, 0); o.raycast = noRay; o.userData.deco = true; return o; }, out = { wheels: [], riderGrp: null };
+  const shade = (w, l) => { const o = deco(vShadeGeo, vShadeMat); o.scale.set(w, 1, l); o.position.y = 0.03; };
+  if (V) {
+    const S = vehShell(kind), m = photoPaint(V.art, mat), b = add(S.body, m, 0, 0, 0), hl = S.L / 2; b.castShadow = !MOBILE; shade(V.w * 3.2, S.L * 1.45);
+    for (const w of S.wheels) for (const sg of [-1, 1]) { const p = new THREE.Group(), t = new THREE.Mesh(w.tire, M.tire), c = new THREE.Mesh(sg < 0 ? w.capL : w.capR, m); p.position.set(sg * (w.x - 0.1), w.rad, w.z); c.position.x = sg * 0.123; t.add(c); p.add(t); g.add(p); out.wheels.push(p); }
+    out.wheelR = S.wheels[0].rad; const L = [];
+    for (const s of [-1, 1]) { L.push([s * V.head[0], V.head[1] * S.H, -hl + (kind === "bus" ? 0.2 : 0.02), V.head[2] * 2, 0xfff0c8], [s * V.tail[0], V.tail[1] * S.H, hl + 0.04, V.tail[2] * 1.6, 0xff1808]);
+      if (V.bar) for (const z of [-1, 1]) L.push([s * V.bar[0], V.bar[1] * S.H, z < 0 ? -0.11 * S.L - 0.1 : 0.09 * S.L + 0.1, V.bar[2] * 1.5, s < 0 ? 0xff1010 : 0x1040ff]); }
+    deco(lampsGeo(kind, L), vLampMat);
+  } else {
+    const m = photoPaint(B.art, mat, true), scoot = kind === "scoot"; shade(scoot ? 0.5 : 0.9, B.len * 1.4);
+    if (!vPhotoGeo.has(kind)) { const list = [], n = 7;
+      for (let i = 0; i < n; i++) { const x = B.half * (i / (n - 1) * 2 - 1), q = new THREE.PlaneGeometry(B.len, B.h).rotateY(-Math.PI / 2).translate(x, B.h / 2, 0); q.setAttribute("paint", new THREE.Float32BufferAttribute(Array(4).fill(scoot ? 0 : 1), 1)); list.push(q); }
+      vPhotoGeo.set(kind, mergeGeometries(list, false)); }
+    add(vPhotoGeo.get(kind), m, 0, 0, 0).castShadow = !MOBILE;
+    for (const [z, r] of B.wh) { const p = new THREE.Group(), t = new THREE.Mesh(new THREE.TorusGeometry(r, scoot ? 0.03 : 0.055, 6, 20).rotateY(Math.PI / 2), M.tire); p.position.set(0, r + (scoot ? 0.03 : 0.055), z); p.add(t); g.add(p); out.wheels.push(p); }
+    out.wheelR = B.wh[0][1]; rodBetween(g, M.dark, 0.018, [-B.bar[0], B.bar[1], B.bar[2]], [B.bar[0], B.bar[1], B.bar[2]]);
+    if (!scoot) { add(new THREE.BoxGeometry(0.26, 0.2, 0.42), mat, 0, 0.86, -0.12); add(new THREE.BoxGeometry(0.24, 0.07, 0.62), M.dark, 0, 0.8, 0.36); }
+    deco(lampsGeo(kind, [[B.head[0], B.head[1], B.head[2] - 0.12, B.head[3] * 2, 0xfff0c8], [B.tail[0], B.tail[1], B.tail[2] + 0.12, B.tail[3] * 2, 0xff1808]]), vLampMat);
+    if (withRider) { const rg = out.riderGrp = new THREE.Group(), J = riderMat.jacket, [bw, by, bz] = B.bar; g.add(rg);
+      const hip = scoot ? [0, 0.98, 0.12] : [0, 0.92, 0.3], neck = scoot ? [0, 1.5, 0.06] : [0, 1.4, 0.04]; rodBetween(rg, J, 0.15, hip, neck);
+      const hd = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 10), M.dark); hd.position.set(0, neck[1] + 0.27, neck[2] - 0.03); rg.add(hd);
+      for (const s of [-1, 1]) { rodBetween(rg, J, 0.05, [s * 0.19, neck[1] - 0.02, neck[2]], [s * (bw - 0.06), by + 0.03, bz + 0.04]);
+        if (scoot) rodBetween(rg, riderMat.leg, 0.07, [s * 0.09, 0.95, 0.12], [s * 0.07, 0.24, s * 0.14 + 0.1]);
+        else { rodBetween(rg, riderMat.leg, 0.08, [s * 0.12, 0.9, 0.28], [s * 0.21, 0.78, -0.14]); rodBetween(rg, riderMat.leg, 0.065, [s * 0.21, 0.78, -0.14], [s * 0.2, 0.36, 0.14]); } } }
+  }
+  return out;
+}
+function dressVehicle(v) {   // (re)builds the looks of a vehicle: photo version when the images are there, simple boxes otherwise
+  for (const o of [...v.g.children]) o.removeFromParent(); for (let i = vehMeshes.length - 1; i >= 0; i--) if (vehMeshes[i].userData.veh === v) vehMeshes.splice(i, 1);
+  const k = VKIND[v.kind], g = v.g, add = (geo, m, px, py, pz) => { const o = new THREE.Mesh(geo, m); o.position.set(px, py, pz); g.add(o); return o; };
+  const ph = photoVehicle(g, add, v.kind, v.mat, v.withRider); v.photo = !!ph; v.wheelR = k.wheelR;
+  if (ph) { v.wheels = ph.wheels; v.wheelR = ph.wheelR; v.riderGrp = ph.riderGrp; }
+  else { v.riderGrp = buildVehicleBody(g, add, v.kind, v.mat, v.withRider); v.wheels = [];
+    for (const [a, b] of k.wheels) { const p = new THREE.Group(); p.position.set(a, k.wheelR, b); p.add(new THREE.Mesh(wheelGeoFor(k.wheelR), M.tire)); g.add(p); v.wheels.push(p); } }
+  if (v.riderGrp && v.moved) v.riderGrp.visible = false;
+  g.traverse((o) => { if (o.isMesh) { o.userData.veh = v; if (!o.userData.deco) vehMeshes.push(o); } });
+}
 const headL = new THREE.SpotLight(0xfff0d0, 0, 45, 0.55, 0.5, 1.2); scene.add(headL); scene.add(headL.target);
 function makeVehicle(id, cellK, x, z, yaw, mat, kind = "car", withRider = false) {
   if (vehicles.some((v) => v.id === id)) return;
   const k = VKIND[kind] || VKIND.car;
-  const g = new THREE.Group(), add = (geo, m, px, py, pz) => { const o = new THREE.Mesh(geo, m); o.position.set(px, py, pz); g.add(o); return o; };
-  const riderGrp = buildVehicleBody(g, add, kind, mat, withRider);
-  const wheels = [];
-  for (const [a, b] of k.wheels) { const p = new THREE.Group(); p.position.set(a, k.wheelR, b); p.add(new THREE.Mesh(wheelGeoFor(k.wheelR), M.tire)); g.add(p); wheels.push(p); }
-  g.position.set(x, 0, z); g.rotation.y = yaw; scene.add(g);
-  const veh = { id, cellK, g, x, z, yaw, v: 0, steer: 0, roll: 0, moved: false, wheels, hp: Math.max(6, Math.round(30 * k.mass)), dead: false, ai: null,
-    kind, mass: k.mass, hw: k.hw, hl: k.hl, wb: k.wb, vmax: k.vmax, turbo: k.turbo, accel: k.accel, rev: k.rev, fric: k.fric, brake: k.brake, front: k.front, bike: !!k.bike, wheelR: k.wheelR, riderGrp };
-  vehicles.push(veh); g.traverse((o) => { if (o.isMesh) { o.userData.veh = veh; vehMeshes.push(o); } }); return veh;
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = yaw; scene.add(g);
+  const veh = { id, cellK, g, x, z, yaw, v: 0, steer: 0, roll: 0, moved: false, wheels: [], mat, withRider, hp: Math.max(6, Math.round(30 * k.mass)), dead: false, ai: null,
+    kind, mass: k.mass, hw: k.hw, hl: k.hl, wb: k.wb, vmax: k.vmax, turbo: k.turbo, accel: k.accel, rev: k.rev, fric: k.fric, brake: k.brake, front: k.front, bike: !!k.bike, wheelR: k.wheelR, riderGrp: null };
+  vehicles.push(veh); dressVehicle(veh); return veh;
 }
 function removeVehicle(v) { v.g.removeFromParent(); vehicles.splice(vehicles.indexOf(v), 1);
   v.g.traverse((o) => { const i = vehMeshes.indexOf(o); if (i >= 0) vehMeshes.splice(i, 1); }); const w = wrecks.findIndex((q) => q.v === v); if (w >= 0) wrecks.splice(w, 1);
@@ -3820,7 +3928,7 @@ function carCamera(dt) {
   let k = back;   // pull in if a wall is between the car and the camera
   for (let s = 1.5; s <= back; s += 0.5) { const o = { x: v.x + bx * s, z: v.z + bz * s, y: 1.5 }, x0 = o.x, z0 = o.z; collideCircle(o, 0.2);
     if (Math.hypot(o.x - x0, o.z - z0) > 0.01) { k = s - 0.5; break; } }
-  camera.position.set(v.x + bx * k, 2.2 + k * 0.12, v.z + bz * k);
+  camera.position.set(v.x + bx * k, 2.2 + k * 0.12 + (v.kind === "truck" ? 1.6 : v.kind === "bus" || v.kind === "ambulance" ? 0.9 : 0), v.z + bz * k);   // look over the tall ones
   camera.lookAt(v.x - bx * v.hl * (3 / 2.2), 1.1, v.z - bz * v.hl * (3 / 2.2));
 }
 function updateCarHud() {
@@ -3912,7 +4020,7 @@ function explodeCar(v) {
   for (const p of peds) if (!p.dead) { const e = Math.hypot(p.x - v.x, p.z - v.z); if (e < 6) killPed(p, p.x - v.x, p.z - v.z, 9 - e); }
   for (const p of props) if (!p.down) { const e = Math.hypot(p.x - v.x, p.z - v.z); if (e < 4.5) knockProp(p, p.x - v.x, p.z - v.z, 8 - e); }
   for (const o of vehicles) if (o !== v && !o.dead) { const e = Math.hypot(o.x - v.x, o.z - v.z); if (e < 6) { o.hp -= 22; if (o.hp <= 0) { o.hp = 0; setTimeout(() => explodeCar(o), 350 + Math.random() * 300); } } }
-  v.g.traverse((o) => { if (o.isMesh && o.material !== M.tire) o.material = wreckMat; });
+  v.g.traverse((o) => { if (o.userData.deco) o.visible = false; else if (o.isMesh && o.material !== M.tire) o.material = wreckMat; });
   const fire = new THREE.Sprite(SPHalo.fire.clone()); fire.position.set(0, 1.6, 0); fire.scale.set(2.6, 3.4, 1); v.g.add(fire);
   wrecks.push({ v, fire, t: 0, vy: 7, y: 0, spin: (Math.random() - 0.5) * 3 });
 }
@@ -4928,8 +5036,9 @@ if (MOBILE) document.body.classList.add("mobile");
 // photo textures of the first floor (+ the saved / requested floor), then the first build: everything in range, then start
 { let lv = +(new URLSearchParams(location.hash.slice(1)).get("level") || 0);
   if (!lv) try { lv = JSON.parse(localStorage.getItem("ipSave1")).level || 1; } catch (e) { lv = 1; }
-  await Promise.race([Promise.all([...new Set(["common", "city", packOf(lv)])].map(loadPack)), new Promise((r) => setTimeout(r, 25000))]);   // a slow network must not block the game
-  if (ART.zombie_skin) applyFxArt(); else loadPack("common").then((ok) => { if (ok) { applyFxArt(); applyArt(); refreshSky(); } }); }
+  await Promise.race([Promise.all([...new Set(["common", "city", "vehicles", packOf(lv)])].map(loadPack)), new Promise((r) => setTimeout(r, 25000))]);   // a slow network must not block the game
+  if (ART.zombie_skin) applyFxArt(); else loadPack("common").then((ok) => { if (ok) { applyFxArt(); applyArt(); refreshSky(); } });
+  if (ART_ON && !ART.veh_car) loadPack("vehicles").then((ok) => { if (ok) for (const v of vehicles) if (!v.dead) dressVehicle(v); }); }   // slow network: dress the vehicles when their images arrive
 applyTheme(1);
 refreshCells(pcx, pcz, true);
 assignLights();
@@ -5109,6 +5218,16 @@ if (opts.has("drivetest")) {   // get into the nearest car, drive 4 s, run over 
   keys.ArrowUp = false; for (let i = 0; i < 120; i++) step(1 / 60);
   toggleCar(); const out = !G.car, pd = Math.hypot(P.x - v.x, P.z - v.z); step(1 / 60);
   document.body.dataset.drive = `near=${near},inCar=${inCar},moved=${moved.toFixed(1)},vmax=${vmax.toFixed(1)},zombie=${z.state},hitT=${hitT},out=${out},exitD=${pd.toFixed(2)},speedEnd=${v.v.toFixed(2)},n=${vehicles.length}`;
+}
+if (opts.has("vehview") || opts.has("vehtest")) {   // all six vehicles in a row on the street. vehview=<turn in radians> (screenshot; vk=<kind> shows only one, vd=<distance>); vehtest checks the photo bodies
+  G.spawnT = 1e9; started = true; for (const v of [...vehicles]) removeVehicle(v);
+  const one = opts.get("vk"), kinds = one ? [one] : ["scoot", "moto", "car", "ambulance", "truck", "bus"], turn = +(opts.get("vehview") || 0), d = +(opts.get("vd") || (one ? 6 : 13)); let x = one ? 0 : -9; const out = [];
+  P.x = 12; P.z = 12 + d; P.yaw = 0; P.pitch = one ? -0.05 : 0; pcx = cellOf(P.x); pcz = cellOf(P.z); refreshCells(pcx, pcz, true); for (const v of [...vehicles]) removeVehicle(v);
+  for (const k of kinds) { const id = "vw" + k; makeVehicle(id, null, 12 + x, 12, turn, k === "ambulance" ? M.white : VKIND[k].bike ? BIKEM[1] : CARM[+(opts.get("vc") || (k === "bus" ? 5 : k === "truck" ? 1 : 0))], k, !!VKIND[k].bike && !opts.has("norider")); x += k === "scoot" ? 2 : k === "moto" ? 2.8 : k === "car" ? 3.6 : 4; const v = vehicles[vehicles.length - 1];
+    scene.updateMatrixWorld(true); const b = new THREE.Box3(); v.g.traverse((o) => { if (o.isMesh && !o.userData.deco) b.expandByObject(o); }); const s = b.getSize(new THREE.Vector3());
+    ray.set(new THREE.Vector3(v.x + 5, k === "scoot" ? 0.45 : 0.9, v.z), new THREE.Vector3(-1, 0, 0)); ray.far = 20; const h = ray.intersectObjects(vehMeshes, false)[0];
+    out.push(`${k}:photo=${v.photo},size=${s.x.toFixed(1)}x${s.y.toFixed(1)}x${s.z.toFixed(1)},wheels=${v.wheels.length},hit=${!!h && h.object.userData.veh === v}`); if (opts.has("vehtest")) removeVehicle(v); }
+  document.body.dataset.veh = out.join(" | ");
 }
 if (opts.has("carview")) {    // sit in the nearest car (screenshot)
   let v = null; for (const c of vehicles) if (!v || Math.hypot(c.x, c.z + 9) < Math.hypot(v.x, v.z + 9)) v = c;

@@ -5,7 +5,8 @@
 # Usage:  powershell -ExecutionPolicy Bypass -File tools\build_assets.ps1 -Src "C:\path\to\GameAssets"
 #         several folders: -Src "C:\path\GameAssets,C:\path\Latest"
 # To replace one image: put the new one in the Src folder under its game name (e.g. city_brick.png) and run again.
-param([Parameter(Mandatory = $true)][string]$Src)
+#         only some packs: -Only vehicles   (then -Src needs just the folder with those images; the start screen images are left alone)
+param([Parameter(Mandatory = $true)][string]$Src, [string]$Only = "")
 $ErrorActionPreference = "Stop"
 $out = Join-Path (Split-Path $PSScriptRoot) "assets"
 New-Item -ItemType Directory -Force $out | Out-Null
@@ -35,6 +36,26 @@ public static class Art {
     var ep = new EncoderParameters(1); ep.Param[0] = new EncoderParameter(Encoder.Quality, (long)q);
     foreach (var c in ImageCodecInfo.GetImageEncoders()) if (c.MimeType == "image/jpeg") using (var o = b.Clone(new Rectangle(0, 0, b.Width, b.Height), PixelFormat.Format24bppRgb)) o.Save(m, c, ep);
     return m.ToArray(); } }
+  // vehicle: side + front + rear photos on a green screen -> one square JPG (side on the top half, front and rear below). Each is cropped to the vehicle
+  // and stretched to fill its part. The green around the outline becomes the nearest body colour (no fringe), green holes inside become dark.
+  // lamps = outlines of the clear headlights ("u,v u,v ...|next", from the bottom left): tinted slightly warm, because the game paints every grey pixel in the body colour
+  static Bitmap VehPart(string p, int w, int h, string lamps, bool mirror) { var o = VehCut(p, w, h); if (lamps == "") return o;
+    foreach (var l in lamps.Split('|')) for (int f = 0; f < (mirror ? 2 : 1); f++) { var pts = Array.ConvertAll(l.Trim().Split(' '), t => { var c = t.Split(','); var ci = System.Globalization.CultureInfo.InvariantCulture; float u = float.Parse(c[0], ci), v = float.Parse(c[1], ci); return new PointF((f == 1 ? 1 - u : u) * w, (1 - v) * h); });
+      using (var gp = new GraphicsPath()) { gp.AddPolygon(pts); var r = Rectangle.Ceiling(gp.GetBounds()); for (int y = Math.Max(0, r.Top); y < Math.Min(h, r.Bottom); y++) for (int x = Math.Max(0, r.Left); x < Math.Min(w, r.Right); x++) if (gp.IsVisible(x, y)) { var c = o.GetPixel(x, y); o.SetPixel(x, y, Color.FromArgb(255, c.R, (int)(c.G * 0.95), (int)(c.B * 0.66))); } } }
+    return o; }
+  static Bitmap VehCut(string p, int w, int h) { using (var s = Load(p)) {
+    int W = s.Width, H = s.Height; var full = new Rectangle(0, 0, W, H); var bd = s.LockBits(full, ImageLockMode.ReadWrite, PixelFormat.Format32bppArgb);
+    var a = new byte[W * H * 4]; Marshal.Copy(bd.Scan0, a, 0, a.Length); var bg = new bool[W * H]; var cx = new int[W]; var cy = new int[H];
+    for (int i = 0; i < W * H; i++) { int j = i * 4, m = Math.Max(a[j], a[j + 2]), d = a[j + 1] - m; if (d < 100) { cx[i % W]++; cy[i / W]++; } bg[i] = d > 24; if (d > 0) a[j + 1] = (byte)m; }
+    int x0 = Array.FindIndex(cx, v => v > 4), x1 = Array.FindLastIndex(cx, v => v > 4), y0 = Array.FindIndex(cy, v => v > 4), y1 = Array.FindLastIndex(cy, v => v > 4);
+    for (int y = 0; y < H; y++) { int l = 0, r = W - 1; while (l < W && bg[y * W + l]) l++; if (l == W) continue; while (bg[y * W + r]) r--;
+      l = Math.Min(l + 3, r); r = Math.Max(r - 3, l);
+      for (int x = 0; x < W; x++) { int j = (y * W + x) * 4, k = x < l ? (y * W + l) * 4 : x > r ? (y * W + r) * 4 : -1;
+        if (k >= 0) { a[j] = a[k]; a[j + 1] = a[k + 1]; a[j + 2] = a[k + 2]; } else if (bg[y * W + x]) { a[j] = 20; a[j + 1] = a[j + 2] = 18; } } }
+    Marshal.Copy(a, 0, bd.Scan0, a.Length); s.UnlockBits(bd); return Scale(s, Rectangle.FromLTRB(x0, y0, x1 + 1, y1 + 1), w, h); } }
+  public static byte[] Veh(string side, string front, string rear, int n, int q, string ls, string lf) { using (var o = new Bitmap(n, n, PixelFormat.Format32bppArgb)) { using (var g = Graphics.FromImage(o)) {
+      using (var b = VehPart(side, n, n / 2, ls, false)) g.DrawImage(b, new Rectangle(0, 0, n, n / 2)); using (var b = VehPart(front, n / 2, n / 2, lf, true)) g.DrawImage(b, new Rectangle(0, n / 2, n / 2, n / 2));
+      using (var b = VehPart(rear, n / 2, n / 2, "", false)) g.DrawImage(b, new Rectangle(n / 2, n / 2, n / 2, n / 2)); } return Enc(o, q); } }
   // plain photo: resize only
   public static byte[] Jpg(string p, int maxSide, int q) { using (var s = Load(p)) { double k = Math.Min(1.0, (double)maxSide / Math.Max(s.Width, s.Height));
     using (var d = Scale(s, new Rectangle(0, 0, s.Width, s.Height), (int)Math.Round(s.Width * k), (int)Math.Round(s.Height * k))) return Enc(d, q); } }
@@ -89,6 +110,12 @@ $T = "tex"; $defs = [ordered]@{
   guns = @(
     @("gun_sniper_hand", "a_crisp_highly_detailed_first_person", "gun", 1024), @("gun_fire_hand", "a_highly_detailed_first_person_perspective_close_u", "gun", 1024),
     @("gun_pierce_hand", "a_highly_detailed_first_person_view_of_a_futuristi", "gun", 1024), @("gun_gold_hand", "a_hyper_detailed_first_person_view_of_a_golden", "gun", 1024))
+  vehicles = @(   # "veh": three files, <start>_side, <start>_front, <start>_rear; then the headlight outlines in the side photo and in the front photo (left one)
+    @("veh_car", "sedan", "veh", 1536, ".032,.54 .064,.565 .122,.578 .124,.565 .09,.485 .045,.455 .026,.468", ".055,.59 .10,.575 .21,.54 .262,.505 .205,.432 .07,.465 .052,.50"),
+    @("veh_ambulance", "ambulance", "veh", 1536),
+    @("veh_truck", "truck", "veh", 1536, ".006,.288 .029,.288 .026,.232 .004,.22|.006,.19 .018,.19 .015,.165 .007,.16", ".121,.272 .232,.255 .25,.20 .13,.208|.14,.172 .22,.168 .226,.142 .15,.145"),
+    @("veh_bus", "bus", "veh", 1536, ".053,.31 .04,.295 .029,.25 .029,.208 .045,.225", ".095,.31 .25,.25 .295,.193 .13,.215 .10,.24|.155,.165 .20,.165 .20,.122 .157,.122"),
+    @("cut_moto", "motorcycle_side", "green", 768), @("cut_scoot", "scooter_side", "green", 640))
 }
 $files = $Src -split "," | ForEach-Object { Get-ChildItem $_.Trim() -File }
 function Find-Art($name, $prefix) {
@@ -96,10 +123,12 @@ function Find-Art($name, $prefix) {
   if ($m.Count -ne 1) { throw "$name : expected 1 file for '$prefix', found $($m.Count)" }; $m[0].FullName }
 $utf8 = New-Object Text.UTF8Encoding($false)
 foreach ($pack in $defs.Keys) {
+  if ($Only -and ($Only -split ",") -notcontains $pack) { continue }
   $sb = New-Object Text.StringBuilder; [void]$sb.Append("(window.IP_ART = window.IP_ART || {})[`"$pack`"] = {`n")
   foreach ($d in $defs[$pack]) {
-    $p = Find-Art $d[0] $d[1]
-    if ($d[2] -eq "gun") { $b = [Art]::Stack($p, $d[3], 84); $mime = "jpeg" }
+    if ($d[2] -eq "veh") { $p = "side", "front", "rear" | ForEach-Object { Find-Art "$($d[1])_$_" "$($d[1])_$_" } } else { $p = Find-Art $d[0] $d[1] }
+    if ($d[2] -eq "veh") { $b = [Art]::Veh($p[0], $p[1], $p[2], $d[3], 84, "$($d[4])", "$($d[5])"); $mime = "jpeg" }
+    elseif ($d[2] -eq "gun") { $b = [Art]::Stack($p, $d[3], 84); $mime = "jpeg" }
     elseif ($d[2] -eq "green") { $b = [Art]::Cut($p, $d[3], [char]'g'); $mime = "png" } elseif ($d[2] -eq "black") { $b = [Art]::Cut($p, $d[3], [char]'k'); $mime = "png" }
     else { $b = [Art]::Jpg($p, $d[3], 80); $mime = "jpeg" }
     [void]$sb.Append("$($d[0]): `"data:image/$mime;base64,$([Convert]::ToBase64String($b))`",`n")
@@ -107,5 +136,6 @@ foreach ($pack in $defs.Keys) {
   [void]$sb.Append("};`n"); $f = Join-Path $out "pack-$pack.js"; [IO.File]::WriteAllText($f, $sb.ToString(), $utf8)
   "{0,-16} {1,3} images  {2:0.0} MB" -f "pack-$pack.js", $defs[$pack].Count, ((Get-Item $f).Length / 1MB)
 }
+if ($Only) { return }
 [IO.File]::WriteAllBytes((Join-Path $out "ui_start_bg.jpg"), [Art]::Jpg((Find-Art "ui_start_bg" "a_cinematic_ultra"), 1672, 84))
 [IO.File]::WriteAllBytes((Join-Path $out "ui_emblem.png"), [Art]::Cut((Find-Art "ui_emblem" "a_detailed_ornate_heraldic"), 360, [char]'g'))
