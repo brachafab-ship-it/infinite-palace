@@ -6,7 +6,9 @@
 #         several folders: -Src "C:\path\GameAssets,C:\path\Latest"
 # To replace one image: put the new one in the Src folder under its game name (e.g. city_brick.png) and run again.
 #         only some packs: -Only vehicles   (then -Src needs just the folder with those images; the start screen images are left alone)
-param([Parameter(Mandatory = $true)][string]$Src, [string]$Only = "")
+#         -Repack makes the existing packs lighter without the original images (smaller sizes, cut-outs as JPG + mask). Safe to run twice.
+param([string]$Src = "", [string]$Only = "", [switch]$Repack)
+if (-not $Src -and -not $Repack) { throw "give -Src <folder with the original images>, or -Repack" }
 $ErrorActionPreference = "Stop"
 $out = Join-Path (Split-Path $PSScriptRoot) "assets"
 New-Item -ItemType Directory -Force $out | Out-Null
@@ -36,6 +38,14 @@ public static class Art {
     var ep = new EncoderParameters(1); ep.Param[0] = new EncoderParameter(Encoder.Quality, (long)q);
     foreach (var c in ImageCodecInfo.GetImageEncoders()) if (c.MimeType == "image/jpeg") using (var o = b.Clone(new Rectangle(0, 0, b.Width, b.Height), PixelFormat.Format24bppRgb)) o.Save(m, c, ep);
     return m.ToArray(); } }
+  // cut-out (transparent PNG) -> photo on top, transparency mask below, one JPG: about 8 times smaller than the PNG
+  public static byte[] StackPng(byte[] png, int q) { using (var ms = new MemoryStream(png)) using (var s = new Bitmap(ms)) { int w = s.Width, h = s.Height;
+    var d = s.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb); var a = new byte[w * h * 4]; Marshal.Copy(d.Scan0, a, 0, a.Length); s.UnlockBits(d); var t = new byte[a.Length * 2];
+    for (int i = 0; i < a.Length; i += 4) { t[i] = a[i]; t[i + 1] = a[i + 1]; t[i + 2] = a[i + 2]; t[i + 3] = 255; int j = a.Length + i; t[j] = t[j + 1] = t[j + 2] = a[i + 3]; t[j + 3] = 255; }
+    using (var o = new Bitmap(w, h * 2, PixelFormat.Format32bppArgb)) { var e = o.LockBits(new Rectangle(0, 0, w, h * 2), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb); Marshal.Copy(t, 0, e.Scan0, t.Length); o.UnlockBits(e); return Enc(o, q); } } }
+  // an existing JPG that is larger than it has to be; null = leave it alone
+  public static byte[] Smaller(byte[] jpg, int maxSide, int q) { using (var ms = new MemoryStream(jpg)) using (var a = new Bitmap(ms)) { int m = Math.Max(a.Width, a.Height); if (m <= maxSide) return null; double k = (double)maxSide / m;
+    using (var s = new Bitmap(a.Width, a.Height, PixelFormat.Format32bppArgb)) { using (var g = Graphics.FromImage(s)) g.DrawImage(a, 0, 0, a.Width, a.Height); using (var d = Scale(s, new Rectangle(0, 0, s.Width, s.Height), (int)Math.Round(a.Width * k), (int)Math.Round(a.Height * k))) return Enc(d, q); } } }
   // vehicle: side + front + rear photos on a green screen -> one square JPG (side on the top half, front and rear below). Each is cropped to the vehicle
   // and stretched to fill its part. The green around the outline becomes the nearest body colour (no fringe), green holes inside become dark.
   // lamps = outlines of the clear headlights ("u,v u,v ...|next", from the bottom left): tinted slightly warm, because the game paints every grey pixel in the body colour
@@ -98,8 +108,8 @@ $T = "tex"; $defs = [ordered]@{
   ice = @(
     @("palace_marble_floor", "a_seamless_white", $T, 1024), @("palace_checker", "a_seamless_repeating_marble", $T, 1024), @("palace_wallpaper", "a_seamless_ornate_damask", $T, 1024),
     @("palace_ice_wall", "a_seamless_high_detail", $T, 1024), @("palace_ceiling", "seamless_ornate_coffered", $T, 1024), @("palace_carpet", "a_seamless_symmetrical", $T, 1024), @("palace_fresco", "a_detailed_painterly", $T, 1024),
-    @("art_portrait1", "a_highly_detailed_classical", $T, 1024), @("art_portrait2", "a_detailed_classical_oil_painting_portrait", $T, 1024), @("art_portrait3", "a_detailed_oil_painting_style_portrait", $T, 1024), @("art_landscape1", "a_highly_detailed_realistic_oil", $T, 1024),
-    @("art_landscape2", "a_detailed_oil_painting_style_fantasy", $T, 1024), @("art_landscape3", "a_detailed_classical_oil_painting_style", $T, 1024), @("art_landscape4", "a_detailed_oil_painting_style_winter", $T, 1024))
+    @("art_portrait1", "a_highly_detailed_classical", $T, 768), @("art_portrait2", "a_detailed_classical_oil_painting_portrait", $T, 768), @("art_portrait3", "a_detailed_oil_painting_style_portrait", $T, 768), @("art_landscape1", "a_highly_detailed_realistic_oil", $T, 768),
+    @("art_landscape2", "a_detailed_oil_painting_style_fantasy", $T, 768), @("art_landscape3", "a_detailed_classical_oil_painting_style", $T, 768), @("art_landscape4", "a_detailed_oil_painting_style_winter", $T, 768))
   wild = @(
     @("wild_savanna", "a_detailed_high_resolution_top_down", $T, 1024), @("wild_jungle", "a_highly_detailed_top_down_close_up_texture_of_a", $T, 1024), @("wild_rock", "a_highly_detailed_seamless", $T, 1024),
     @("wild_mud", "a_highly_detailed_realistic_top_down", $T, 1024), @("wild_water", "a_seamless_top_down_texture_like", $T, 1024), @("cloth_leather", "a_close_up_seamless_texture_image", $T, 512),
@@ -111,11 +121,25 @@ $T = "tex"; $defs = [ordered]@{
     @("gun_sniper_hand", "a_crisp_highly_detailed_first_person", "gun", 1024), @("gun_fire_hand", "a_highly_detailed_first_person_perspective_close_u", "gun", 1024),
     @("gun_pierce_hand", "a_highly_detailed_first_person_view_of_a_futuristi", "gun", 1024), @("gun_gold_hand", "a_hyper_detailed_first_person_view_of_a_golden", "gun", 1024))
   vehicles = @(   # "veh": three files, <start>_side, <start>_front, <start>_rear; then the headlight outlines in the side photo and in the front photo (left one)
-    @("veh_car", "sedan", "veh", 1536, ".032,.54 .064,.565 .122,.578 .124,.565 .09,.485 .045,.455 .026,.468", ".055,.59 .10,.575 .21,.54 .262,.505 .205,.432 .07,.465 .052,.50"),
-    @("veh_ambulance", "ambulance", "veh", 1536),
-    @("veh_truck", "truck", "veh", 1536, ".006,.288 .029,.288 .026,.232 .004,.22|.006,.19 .018,.19 .015,.165 .007,.16", ".121,.272 .232,.255 .25,.20 .13,.208|.14,.172 .22,.168 .226,.142 .15,.145"),
-    @("veh_bus", "bus", "veh", 1536, ".053,.31 .04,.295 .029,.25 .029,.208 .045,.225", ".095,.31 .25,.25 .295,.193 .13,.215 .10,.24|.155,.165 .20,.165 .20,.122 .157,.122"),
+    @("veh_car", "sedan", "veh", 1024, ".032,.54 .064,.565 .122,.578 .124,.565 .09,.485 .045,.455 .026,.468", ".055,.59 .10,.575 .21,.54 .262,.505 .205,.432 .07,.465 .052,.50"),
+    @("veh_ambulance", "ambulance", "veh", 1024),
+    @("veh_truck", "truck", "veh", 1024, ".006,.288 .029,.288 .026,.232 .004,.22|.006,.19 .018,.19 .015,.165 .007,.16", ".121,.272 .232,.255 .25,.20 .13,.208|.14,.172 .22,.168 .226,.142 .15,.145"),
+    @("veh_bus", "bus", "veh", 1024, ".053,.31 .04,.295 .029,.25 .029,.208 .045,.225", ".095,.31 .25,.25 .295,.193 .13,.215 .10,.24|.155,.165 .20,.165 .20,.122 .157,.122"),
     @("cut_moto", "motorcycle_side", "green", 768), @("cut_scoot", "scooter_side", "green", 640))
+}
+if ($Repack) {
+  $utf8 = New-Object Text.UTF8Encoding($false)
+  foreach ($f in Get-ChildItem $out -Filter "pack-*.js") {
+    if ($Only -and ($Only -split ",") -notcontains $f.BaseName.Substring(5)) { continue }
+    $old = $f.Length; $txt = [IO.File]::ReadAllText($f.FullName)
+    $new = [regex]::Replace($txt, '(?m)^(\w+): "data:image/(\w+);base64,([^"]+)"', { param($m)
+      $n = $m.Groups[1].Value; $b = [Convert]::FromBase64String($m.Groups[3].Value); $r = $null
+      if ($m.Groups[2].Value -eq "png") { $r = [Art]::StackPng($b, 88) } elseif ($n -match "^veh_") { $r = [Art]::Smaller($b, 1024, 86) } elseif ($n -match "^art_") { $r = [Art]::Smaller($b, 768, 84) }
+      if ($null -eq $r) { $m.Value } else { "${n}: `"data:image/jpeg;base64,$([Convert]::ToBase64String($r))`"" } })
+    if ($new -ne $txt) { [IO.File]::WriteAllText($f.FullName, $new, $utf8) }
+    "{0,-18} {1:0.0} -> {2:0.0} MB" -f $f.Name, ($old / 1MB), ((Get-Item $f.FullName).Length / 1MB)
+  }
+  return
 }
 $files = $Src -split "," | ForEach-Object { Get-ChildItem $_.Trim() -File }
 function Find-Art($name, $prefix) {
@@ -129,7 +153,7 @@ foreach ($pack in $defs.Keys) {
     if ($d[2] -eq "veh") { $p = "side", "front", "rear" | ForEach-Object { Find-Art "$($d[1])_$_" "$($d[1])_$_" } } else { $p = Find-Art $d[0] $d[1] }
     if ($d[2] -eq "veh") { $b = [Art]::Veh($p[0], $p[1], $p[2], $d[3], 84, "$($d[4])", "$($d[5])"); $mime = "jpeg" }
     elseif ($d[2] -eq "gun") { $b = [Art]::Stack($p, $d[3], 84); $mime = "jpeg" }
-    elseif ($d[2] -eq "green") { $b = [Art]::Cut($p, $d[3], [char]'g'); $mime = "png" } elseif ($d[2] -eq "black") { $b = [Art]::Cut($p, $d[3], [char]'k'); $mime = "png" }
+    elseif ($d[2] -eq "green") { $b = [Art]::StackPng([Art]::Cut($p, $d[3], [char]'g'), 88); $mime = "jpeg" } elseif ($d[2] -eq "black") { $b = [Art]::StackPng([Art]::Cut($p, $d[3], [char]'k'), 88); $mime = "jpeg" }
     else { $b = [Art]::Jpg($p, $d[3], 80); $mime = "jpeg" }
     [void]$sb.Append("$($d[0]): `"data:image/$mime;base64,$([Convert]::ToBase64String($b))`",`n")
   }

@@ -6,12 +6,22 @@ Goal of the current stage: make the game look realistic with AI images that the 
 - Photo textures, skies, plants, effects, paintings and start screen on all four floors.
 - First-person photo weapons: sniper, fire, pierce (laser), gold. Pond water, king portrait, soda billboard.
 - Photo vehicles: all 14 images (car, ambulance, truck, bus, motorcycle, scooter) on 3D bodies, tinted per vehicle. Originals: folder `cars0`; rebuild only them with `-Src "<path>/cars0" -Only vehicles`.
-- All 43 tests in `tools/run_tests.sh` returned good results. Not tested on a real phone.
+- Zombies: new motion (planted feet, wind-up attack, directional flinch, staged fall) and shadows; daylight rebalanced on the open-air floors so sun shadows show (desktop).
+- Special weapons: photo barrels end beside the crosshair, shots start at the barrel, and aiming brings up a reflex sight.
+- Shots make people run away screaming and drivers honk; the city has traffic noise.
+- All city buildings have 100 floors (`cityHigh`, `tallFlat`, `updateTall`): a four-room flat with a balcony on every floor, stairs and a lift. Only the floors around the player are real; the rest is a light shell. Zombies walk in, use the stairs and the lift, and appear on the player's floor.
+- Hiding places on every level; climbable mountains with caves in the wild.
+- Bosses: each one has its own body that fits its name (riot guard, ice giant, real gorilla with its own walk, prison butcher); `dressBoss`, `animGorilla`.
+- All 14 weapons use the photo look: ten are painted at run time from the sniper/fire/pierce photos (`GUN_MAKE`, `recolour`, `lathe`), with the photo's own hands. A real `gun_<mode>_hand` image in the pack replaces the painted one. While aiming, the 3D model is shown with hands cut from the sniper photo (`HANDCUT`, `poseHands`).
+- Driving: gradual acceleration, tyre grip and drift (hand brake + turn), body roll, tyre marks, speed widens the view.
+- Four special zombies (`ZTYPES`): tank, crawler, spitter, bomber. Every boss has a second attack set (`bossNewAttack`, `bossMoves`).
+- Three new worlds, floors 5 to 7: hospital, shipwreck beach, fun fair (`buildHospital`, `buildBeach`, `buildFun`), each with its own boss (`dressBoss2`). Floors repeat every 7.
+- All 71 tests in `tools/run_tests.sh` returned good results. Not tested on a real phone.
 
 ## Missing images (24), all have prompts on the prompt page
 Page (private, opens only in the owner's Claude account): https://claude.ai/artifact/MJBoUZERbbbXZ6KnhV5KDJ
 Its `HAVE` set lists what has arrived; add a file name there to hide its card.
-- Weapons in hand (10), `gun_<key>_hand`: rifle, shotgun, minigun, boom, ice, shock, flame, acid, plasma, vortex. Start with rifle: it is the default weapon.
+- Weapons in hand (10, optional now: the game paints these itself), `gun_<key>_hand`: rifle, shotgun, minigun, boom, ice, shock, flame, acid, plasma, vortex. Start with rifle: it is the default weapon.
 - Weapons from the side (14), `gun_<key>_side`: the ten above + sniper, fire, pierce, gold.
 
 The owner's image generator often blocks weapon prompts, inconsistently. What passed: hands in the picture, "game prop" wording, no real weapon names.
@@ -21,7 +31,7 @@ The owner's image generator often blocks weapon prompts, inconsistently. What pa
 2. Add a line to `$defs` in `tools/build_assets.ps1` (game name, start of the original file name, mode, size). Modes: `tex`, `sky`, `green`, `black`, `gun`.
 3. Build with ALL the original folders (they are not in git, the owner has them as `GameAssets.zip`, `Latest.zip` and `cars0`), or one pack with `-Only <pack>`:
    `powershell -ExecutionPolicy Bypass -File tools/build_assets.ps1 -Src "<path>/GameAssets,<path>/Latest"`
-4. Weapon in hand: add its barrel tip to `GUN_PIC` in `index.html` (fractions of the photo, from the top left). The default rifle has `W.mode === "m16"`, so map it to `gun_rifle_hand`.
+4. Weapon in hand: add its barrel tip to `GUN_PIC` in `index.html` (fractions of the photo, from the top left, then the size). The default rifle has `W.mode === "m16"`, so name the picture `gun_m16_hand`. `GUN_MAKE` sets a default tip for the painted ones: remove the weapon there when a real picture arrives.
    `acid` and `vortex` come on a magenta background (#FF00FF); `Stack` only removes green so far.
 5. Not built yet: side photos on the pickups (`makePickupModel`) and on armed zombies (`equipZombie`).
 6. Update the `arttest` total and the `gunpictest` expectation in `tools/run_tests.sh`, run all the tests, check screenshots, update the docs.
