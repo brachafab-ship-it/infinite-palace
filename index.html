@@ -24,15 +24,17 @@
   #hudClose { float: left; background: none; border: 1px solid #a8843f; color: #ffd77a; border-radius: 6px; cursor: pointer; font: bold 13px Arial; padding: 1px 7px; }
   #map { position: fixed; bottom: 14px; left: 14px; border: 2px solid #a8843f; border-radius: 8px; z-index: 2; }
   #start { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-           background: radial-gradient(rgba(12,6,3,.62), rgba(12,6,3,.3) 70%), url(assets/ui_start_bg.jpg) center / cover, #1a0e06; color: #ffd77a; z-index: 5; cursor: pointer; text-align: center;
+           background: radial-gradient(rgba(12,6,3,.45), rgba(12,6,3,.12) 45%, rgba(5,2,1,.8) 100%), url(assets/ui_start_bg.jpg) center / cover, #1a0e06; color: #ffd77a; z-index: 5; cursor: pointer; text-align: center;
            text-shadow: 0 2px 8px #000, 0 0 3px #000; }
   #start::before { content: ""; width: min(24vh, 190px); height: min(24vh, 190px); margin-bottom: 8px; background: url(assets/ui_emblem.png) center / contain no-repeat; }
-  #start h2 { font-size: 46px; margin: 0 0 10px; letter-spacing: 2px; }
+  #start h2 { font: 700 clamp(34px, 9vh, 72px)/1.15 "Frank Ruhl Libre", "David", "Times New Roman", serif; margin: 0 0 10px; text-shadow: none;
+    background: linear-gradient(#fff3c4, #ffd77a 45%, #b57d2a 80%, #f0c869); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #start h2::after { content: ""; display: block; width: 70%; height: 2px; margin: 8px auto 0; background: linear-gradient(90deg, transparent, #d9a94e, transparent); }
   #start p { color: #f3e6c4; font-size: 18px; margin: 4px; }
   #startBtns { display: none; gap: 14px; margin-top: 14px; }
   #startBtns button { font: bold 16px Arial; padding: 10px 24px; border-radius: 10px; border: 1px solid #a8843f; cursor: pointer;
-    background: rgba(255,215,122,.15); color: #ffd77a; }
-  #startBtns button:hover { background: rgba(255,215,122,.3); }
+    background: linear-gradient(rgba(74,44,16,.92), rgba(30,16,6,.92)); color: #ffd77a; box-shadow: 0 4px 14px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,235,180,.25); }
+  #startBtns button:hover, #startBtns button:focus-visible { background: linear-gradient(#f3cd74, #b57d2a); color: #241204; }
   #recordsMsg { color: #c9ae7a; font-size: 13px; margin-top: 8px; }
   #cross { position: fixed; left: 50%; top: 50%; width: 0; height: 0; z-index: 2; pointer-events: none; }
   #cross i { position: absolute; background: rgba(255,245,215,.9); box-shadow: 0 0 2px #000; }
@@ -276,6 +278,15 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 const CELL = 24, HALF = CELL / 2, WALL = 0.8, T = WALL / 2;   // every cell = one hall of 24 x 24 m
 // phone / tablet: touch controls + lighter rendering (#mobile forces it on, #desktop off)
 const MOBILE = !/(^|[#&])desktop/.test(location.hash) && (/(^|[#&])mobile/.test(location.hash) || matchMedia("(pointer: coarse)").matches);
+// light mode: a computer whose browser draws with a weak built-in graphics chip gets 3 lamps instead of 8, no real-time shadows, no bumps and a slightly less sharp picture.
+// #lite forces it, #full turns it off. A computer that stayed slow even at the lowest sharpness gets it for the next 7 days ("ipLite"). Off in the automatic tests unless asked for.
+const LITE = !MOBILE && (() => {
+  const h = location.hash; if (/(^|[#&])lite(&|$)/.test(h)) return true; if (/(^|[#&])(full|auto)(&|$)/.test(h)) return false;
+  try { if (Date.now() - (+localStorage.getItem("ipLite") || 0) < 7 * 864e5) return true; } catch (e) {}
+  try { const g = document.createElement("canvas").getContext("webgl2"), x = g.getExtension("WEBGL_debug_renderer_info"), n = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)); g.getExtension("WEBGL_lose_context")?.loseContext();
+    return /Intel(?!.*\bArc\b)|SwiftShader|Basic Render|llvmpipe/i.test(n); } catch (e) { return false; }
+})();
+const SHADOWS = !MOBILE && !LITE;
 const LOAD_R = MOBILE ? 2 : 3;                              // cells kept around the player (7 x 7; 5 x 5 on phones)
 const EYE = 1.7, WALK = 4.5, RUN = 9, TURN = 2.2, RADIUS = 0.35;
 
@@ -348,7 +359,7 @@ function artTex(name, rep = 1, rot = 0) {   // shared, cached texture; rep = how
 }
 function dress(mat, name, rep = 1, color = 0xffffff, bump = 0, rot = 0) {   // put a photo texture on an existing material (no-op when it is missing)
   const t = artTex(name, rep, rot); if (!t) return false;
-  mat.map = t; mat.color.set(color); if (bump && !MOBILE) { mat.bumpMap = t; mat.bumpScale = bump; } mat.needsUpdate = true; return true;
+  mat.map = t; mat.color.set(color); if (bump && SHADOWS) { mat.bumpMap = t; mat.bumpScale = bump; } mat.needsUpdate = true; return true;
 }
 // plants: crossed cards with a cut-out photo. The normals point up, so both sides are lit the same way.
 const CUTM = new Map(), noRay = () => {};   // noRay: bullets fly through leaves
@@ -1382,13 +1393,13 @@ function castsShadow(g, mat) {   // roads, floors and carpets lie on the ground 
 }
 
 // ---------------------------------------------------------------- renderer / scene
-const renderer = new THREE.WebGLRenderer({ antialias: !MOBILE });
+const renderer = new THREE.WebGLRenderer({ antialias: SHADOWS, powerPreference: "high-performance" });
 renderer.domElement.id = "view";
 renderer.setPixelRatio(Math.min(devicePixelRatio, MOBILE ? 1.25 : 1.5));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
-renderer.shadowMap.enabled = !MOBILE;   // real-time shadows on desktop only, to protect phone performance
+renderer.shadowMap.enabled = SHADOWS;   // real-time shadows only on a computer that can carry them
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 { const old = THREE.ShaderMaterial.prototype.dispose; let kept = false;   // three.js throws away the little program that prepares a sky and builds it again for every sky (a freeze at every sunset): keep the first one
@@ -1406,7 +1417,7 @@ const hemi = new THREE.HemisphereLight(0xfff1dc, 0x6a5238, 1.1); scene.add(hemi)
 const sun = new THREE.DirectionalLight(0xfff0d8, 1.3); sun.position.set(-0.5, 1, 0.35); scene.add(sun);
 const SUN_DIR = new THREE.Vector3(-0.5, 1, 0.35).normalize();
 scene.add(sun.target);
-if (!MOBILE) {   // shadow camera follows the player (the world is infinite, so a fixed frustum can't work); desktop only
+if (SHADOWS) {   // shadow camera follows the player (the world is infinite, so a fixed frustum can't work); desktop only
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.left = -22; sun.shadow.camera.right = 22; sun.shadow.camera.top = 22; sun.shadow.camera.bottom = -22;
@@ -1414,11 +1425,11 @@ if (!MOBILE) {   // shadow camera follows the player (the world is infinite, so 
   sun.shadow.bias = -0.0015; sun.shadow.normalBias = 0.02;
 }
 function updateSunShadow() {
-  if (MOBILE) return;
+  if (!SHADOWS) return;
   sun.position.set(P.x + SUN_DIR.x * 45, P.y + SUN_DIR.y * 45, P.z + SUN_DIR.z * 45);
   sun.target.position.set(P.x, P.y, P.z);
 }
-const POOL = Array.from({ length: MOBILE ? 4 : 8 }, () => { const l = new THREE.PointLight(0xffc98a, 40, 26, 1.4); scene.add(l); return l; });
+const POOL = Array.from({ length: LITE ? 3 : MOBILE ? 4 : 8 }, () => { const l = new THREE.PointLight(0xffc98a, 40, 26, 1.4); scene.add(l); return l; });
 const camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.1, 200);
 const flashlight = new THREE.PointLight(0xffe8c8, 0, 16, 1.3);   // hand lantern (L)
 flashlight.position.set(0.3, -0.3, -0.8); camera.add(flashlight);
@@ -1500,7 +1511,7 @@ function warmUp() {
   renderer.compile(g, camera, scene); renderer.compile(scene, camera); renderer.compile(weaponScene, weaponCam);
 }
 function applyFxArt() {   // once, when the common pack is in: zombies, blood, fire, smoke, muzzle flash, clouds
-  ZSKIN.forEach((m, i) => { const c = [0xc8d8b0, 0xd8d4b8, 0xe4ecc8, 0xd8b8a8, 0xb0d0c4][i]; if (dress(m, "zombie_skin", 1.5, c)) { m.bumpMap = m.emissiveMap = m.map; m.emissive.set(c); m.emissiveIntensity = 0.14; } });
+  ZSKIN.forEach((m, i) => { const c = [0xc8d8b0, 0xd8d4b8, 0xe4ecc8, 0xd8b8a8, 0xb0d0c4][i]; if (dress(m, "zombie_skin", 1.5, c)) { m.emissiveMap = m.map; m.bumpMap = LITE ? null : m.map; m.emissive.set(c); m.emissiveIntensity = 0.14; } });
   const cloth = (m, c) => { if (dress(m, "cloth_torn", 1.2, c)) { m.emissiveMap = m.map; m.emissive.set(c); m.emissiveIntensity = 0.1; } };
   ZSHIRT.forEach((m, i) => cloth(m, [0xe8e0d0, 0x5c7ca8, 0xc85c4c, 0xffffff, 0x88906c][i])); ZPANTS.forEach((m, i) => cloth(m, [0x50586c, 0x9c7c5c, 0x64785c][i])); cloth(ZORANGE, 0xff8430); cloth(ZGUARD, 0x44609c);
   const put = (m, name) => { const t = artTex(name); if (t) { m.map = t; m.needsUpdate = true; } return !!t; };
@@ -1536,7 +1547,7 @@ function setMood(n) {
   sun.intensity = n ? (THEME.out ? 0.35 : 0.12) : 1.3; sun.color.set(n ? 0x8090c0 : 0xfff0d8);
   scene.environmentIntensity = n ? 0.1 : 0.55;
   poolBase = n ? 9 : 40;
-  if (!n && !MOBILE && (THEME.city || THEME.out)) { sun.intensity = 3.4; hemi.intensity = 0.65; scene.environmentIntensity = 0.38; poolBase = 9; }   // open-air floors by day: the sun leads, so the real shadows are visible
+  if (!n && SHADOWS && (THEME.city || THEME.out)) { sun.intensity = 3.4; hemi.intensity = 0.65; scene.environmentIntensity = 0.38; poolBase = 9; }   // open-air floors by day: the sun leads, so the real shadows are visible
   POOL.forEach((l) => l.color.set(n ? THEME.lamp : 0xffc98a));
   flashlight.intensity = n && flashOn ? 5 : 0; vLampMat.visible = n;
   cloudMat.opacity = n ? 0.12 : 0.55; if (ART.fx_bullethole) holeMat.color.set(n ? 0x3a3a3a : 0xc8c8c8);
@@ -1671,7 +1682,7 @@ const whemi = new THREE.HemisphereLight(0xfff1dc, 0x4a3a28, 1.5); weaponScene.ad
 const wsun = new THREE.DirectionalLight(0xfff4e0, 1.8); wsun.position.set(-1, 2, 1); weaponScene.add(wsun);
 const weaponCam = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.01, 10);
 const flashW = new THREE.PointLight(0xffb050, 0, 2, 1.2); weaponScene.add(flashW);
-const flashWorld = new THREE.PointLight(0xffb050, 0, 18, 1.5); scene.add(flashWorld);
+const flashWorld = new THREE.PointLight(0xffb050, 0, 18, 1.5); if (!LITE) scene.add(flashWorld);   // (every lamp costs time on every pixel, even at zero; light mode keeps only the picture of the flash)
 
 const gun = new THREE.Group(); weaponScene.add(gun);
 const WM = {
@@ -3473,7 +3484,7 @@ function equipZombie(z, hand) {
   }
   hand.add(g);
 }
-const zFlash = new THREE.PointLight(0xffb050, 0, 14, 1.5); scene.add(zFlash);
+const zFlash = new THREE.PointLight(0xffb050, 0, 14, 1.5); if (!LITE) scene.add(zFlash);
 const zFlashSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: flashSprite.material.map, blending: THREE.AdditiveBlending,
   depthWrite: false, transparent: true, fog: false }));
 zFlashSprite.visible = false; scene.add(zFlashSprite);
@@ -4431,7 +4442,7 @@ function attachFx(z, k) {   // glowing aura on a burning / frozen zombie
   if (!z.fxSpr) { z.fxSpr = new THREE.Sprite(SPHalo[k].clone()); z.root.add(z.fxSpr); z.fxSpr.position.y = 1.0; }
   z.fxSpr.material.color.setHex(SPECIAL[k].color); z.fxSpr.scale.set(1.6, 2.6, 1); z.fxSpr.visible = true;
 }
-const boomLight = new THREE.PointLight(0xffa040, 0, 18, 1.6); scene.add(boomLight);
+const boomLight = new THREE.PointLight(0xffa040, 0, 18, 1.6); if (!LITE) scene.add(boomLight);
 const booms = [];
 function explode(pt) {
   panicShot(pt.x, pt.z);
@@ -6163,11 +6174,17 @@ function hideUnseen() {
 function showUnseen() { for (const o of unseen) o.visible = true; unseen.length = 0; }
 // ---- automatic sharpness: on a computer that cannot keep up, the picture gets a little less sharp instead of jumpy (and sharp again when there is room)
 const SHARP = { full: renderer.getPixelRatio(), k: 1, t: 0, n: 0, bad: 0, good: 0, before: 0, lock: 0, ups: 0, on: !opts.has("auto") };
+if (LITE) { SHARP.k = 0.75; renderer.setPixelRatio(SHARP.full * 0.75); }   // start light, do not make the player wait for it
+let slowSec = 0;
+function rememberSlow(f) {   // still slow at the lowest sharpness: start in light mode next time
+  if (LITE || MOBILE || SHARP.k > 0.56 || f > 35) { slowSec = 0; return; }
+  if (++slowSec === 8) try { localStorage.setItem("ipLite", Date.now()); } catch (e) {}
+}
 function setSharp(k) { SHARP.k = k; renderer.setPixelRatio(SHARP.full * k); SHARP.bad = SHARP.good = 0; }
 function tuneSharpness(now) {
   if (!SHARP.on || !started || document.hidden) { SHARP.t = 0; return; }
   if (!SHARP.t || now - SHARP.t > 3000) { SHARP.t = now; SHARP.n = 0; return; }
-  SHARP.n++; if (now - SHARP.t < 1000) return; sharpSecond(SHARP.n * 1000 / (now - SHARP.t)); SHARP.t = now; SHARP.n = 0;
+  SHARP.n++; if (now - SHARP.t < 1000) return; const f = SHARP.n * 1000 / (now - SHARP.t); sharpSecond(f); rememberSlow(f); SHARP.t = now; SHARP.n = 0;
 }
 function sharpSecond(f) {   // called once a second with the measured pictures per second
   if (SHARP.lock > 0) { SHARP.lock--; return; }
@@ -6224,10 +6241,10 @@ function tick(now) {
       `<span style="color:#ff6a4a">זומבים שהרגת: ${G.kills}</span> &nbsp;·&nbsp; בסביבה: ${alive}<br><small>${fps} FPS</small>`;
   }
   if (renderer.shadowMap.enabled) { renderer.shadowMap.autoUpdate = false; if (frame % 2 === 0) renderer.shadowMap.needsUpdate = true; }   // shadows: every second frame is enough
-  renderer.clear();
-  hideUnseen(); renderer.render(scene, camera); showUnseen();
+  const covered = !started && !G.dead && startEl.style.display !== "none" && frame % 20 !== 0;   // the start screen covers the world: hardly draw it, so the computer rests
+  if (!covered) { renderer.clear(); hideUnseen(); renderer.render(scene, camera); showUnseen(); }
   tuneSharpness(now);
-  if (!G.car) { renderer.clearDepth(); renderer.render(weaponScene, weaponCam); }
+  if (!G.car && !covered) { renderer.clearDepth(); renderer.render(weaponScene, weaponCam); }
   requestAnimationFrame(tick);
 }
 function step(dt) {
@@ -6274,9 +6291,9 @@ if (MOBILE) document.body.classList.add("mobile");
 // photo textures of the first floor (+ the saved / requested floor), then the first build: everything in range, then start
 { let lv = +(new URLSearchParams(location.hash.slice(1)).get("level") || 0);
   if (!lv) try { lv = JSON.parse(localStorage.getItem("ipSave1")).level || 1; } catch (e) { lv = 1; }
-  await Promise.race([Promise.all([...new Set(["common", "city", "vehicles", packOf(lv)])].map(loadPack)), new Promise((r) => setTimeout(r, 25000))]);   // a slow network must not block the game
+  await Promise.race([Promise.all([...new Set(["common", "city", packOf(lv)])].map(loadPack)), new Promise((r) => setTimeout(r, 25000))]);   // a slow network must not block the game
   if (ART.zombie_skin) applyFxArt(); else loadPack("common").then((ok) => { if (ok) { applyFxArt(); applyArt(); refreshSky(); warmUp(); } });
-  if (ART_ON && !ART.veh_car) loadPack("vehicles").then((ok) => { if (ok) for (const v of vehicles) if (!v.dead) dressVehicle(v); }); }   // slow network: dress the vehicles when their images arrive
+  if (ART_ON && !ART.veh_car) loadPack("vehicles").then((ok) => { if (!ok) return; for (const v of vehicles) if (!v.dead) dressVehicle(v); if (!started) warmUp(); }); }   // the start screen does not wait for the vehicles (1 MB): they load after it and are dressed when their images arrive
 applyTheme(1);
 refreshCells(pcx, pcz, true);
 assignLights();
@@ -6497,7 +6514,7 @@ if (opts.has("drifttest") || opts.has("driftview")) {   // a clear street: norma
   keys.KeyW = true; run(100); const v1 = v.v; keys.KeyA = true; const gripSide = run(12); keys.Space = true; v.v = 15; const slideSide = run(opts.has("driftview") ? 34 : 30), marks = skidI, dive = v.dive; const fov = G.carFov;
   if (!opts.has("driftview")) { keys.KeyW = keys.KeyA = keys.Space = false; run(150); toggleCar(); document.body.dataset.drift = `v1=${v1.toFixed(1)},gripSide=${gripSide.toFixed(1)},slideSide=${slideSide.toFixed(1)},marks=${marks},fov=${fov.toFixed(1)},endSide=${Math.abs(v.side).toFixed(2)},endV=${v.v.toFixed(1)},bad=${isFinite(v.x + v.z + v.yaw) ? 0 : 1}`; }
   else { G.freezeCar = true; started = false; startEl.style.display = "none"; } }
-if (opts.has("vehview") || opts.has("vehtest")) {   // all six vehicles in a row on the street. vehview=<turn in radians> (screenshot; vk=<kind> shows only one, vd=<distance>); vehtest checks the photo bodies
+if (opts.has("vehview") || opts.has("vehtest")) { await loadPack("vehicles");   // all six vehicles in a row on the street. vehview=<turn in radians> (screenshot; vk=<kind> shows only one, vd=<distance>); vehtest checks the photo bodies
   G.spawnT = 1e9; started = true; for (const v of [...vehicles]) removeVehicle(v);
   const one = opts.get("vk"), kinds = one ? [one] : ["scoot", "moto", "car", "ambulance", "truck", "bus"], turn = +(opts.get("vehview") || 0), d = +(opts.get("vd") || (one ? 6 : 13)); let x = one ? 0 : -9; const out = [];
   P.x = 12; P.z = 12 + d; P.yaw = 0; P.pitch = one ? -0.05 : 0; pcx = cellOf(P.x); pcz = cellOf(P.z); refreshCells(pcx, pcz, true); for (const v of [...vehicles]) removeVehicle(v);
@@ -6693,7 +6710,7 @@ if (opts.has("campfiretest")) {   // wild floor campfires: tracked per cell, and
 if (opts.has("shadowtest")) {   // real-time shadows: enabled on desktop (not mobile), and the sun/shadow frustum follows the player
   P.x = 40; P.z = -70; updateSunShadow();
   const followsPlayer = Math.abs(sun.target.position.x - 40) < 0.01 && Math.abs(sun.target.position.z + 70) < 0.01;
-  document.body.dataset.shadow = `mapEnabled=${renderer.shadowMap.enabled},sunCastsShadow=${!!sun.castShadow},expectShadows=${!MOBILE},followsPlayer=${followsPlayer}`;
+  document.body.dataset.shadow = `mapEnabled=${renderer.shadowMap.enabled},sunCastsShadow=${!!sun.castShadow},expectShadows=${SHADOWS},followsPlayer=${followsPlayer},lamps=${POOL.length}`;
 }
 if (opts.has("falltest")) {   // fall damage by height; jump onto a bench and onto a car; head bumps a ceiling indoors
   G.spawnT = 1e9; started = true; const out = [];

@@ -161,5 +161,6 @@ foreach ($pack in $defs.Keys) {
   "{0,-16} {1,3} images  {2:0.0} MB" -f "pack-$pack.js", $defs[$pack].Count, ((Get-Item $f).Length / 1MB)
 }
 if ($Only) { return }
-[IO.File]::WriteAllBytes((Join-Path $out "ui_start_bg.jpg"), [Art]::Jpg((Find-Art "ui_start_bg" "a_cinematic_ultra"), 1672, 84))
+# (the start screen picture now comes from Canva, design DAHe76k-SX0, exported as a 1672 px JPG; this line would bring the old one back)
+# [IO.File]::WriteAllBytes((Join-Path $out "ui_start_bg.jpg"), [Art]::Jpg((Find-Art "ui_start_bg" "a_cinematic_ultra"), 1672, 84))
 [IO.File]::WriteAllBytes((Join-Path $out "ui_emblem.png"), [Art]::Cut((Find-Art "ui_emblem" "a_detailed_ornate_heraldic"), 360, [char]'g'))
