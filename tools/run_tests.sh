@@ -94,6 +94,8 @@ TESTS=(
   "auto&stuckfire|stuck|trigger released by itself"
   "mobile&auto&nozombies&touchtest|touch|joystick moves/turns, drag looks, fire shoots, jump vy=7.5, assist lock=true"
   "mobile&auto&drivetest|drive|same as drivetest, in phone mode"
+  "auto&deadtest|dead|early=false, shown=true, pic=true, dead=true, hiddenAfter=true, alive=true"
+  "auto&noart&deadtest|dead|early=false, shown=true, pic=false (plain red screen without the images), dead=true, hiddenAfter=true, alive=true"
   "auto&lite&shadowtest|shadow|light mode for weak graphics chips: mapEnabled=false, sunCastsShadow=false, expectShadows=false, lamps=3"
   "auto&lite&killtest|kill|state=dead within 3 shots"
   "mobile&auto&shadowtest|shadow|mapEnabled=false, sunCastsShadow=false, expectShadows=false, followsPlayer=false (shadows off on phones to protect performance, so there's no frustum to follow)"

@@ -30,6 +30,9 @@
   #start h2 { font: 700 clamp(34px, 9vh, 72px)/1.15 "Frank Ruhl Libre", "David", "Times New Roman", serif; margin: 0 0 10px; text-shadow: none;
     background: linear-gradient(#fff3c4, #ffd77a 45%, #b57d2a 80%, #f0c869); -webkit-background-clip: text; background-clip: text; color: transparent; }
   #start h2::after { content: ""; display: block; width: 70%; height: 2px; margin: 8px auto 0; background: linear-gradient(90deg, transparent, #d9a94e, transparent); }
+  #start.lost::before { display: none; }   /* defeat screen with its picture: the throne stays visible, the title is red */
+  #start.lost { justify-content: flex-start; padding-top: 47vh; box-sizing: border-box; }
+  #start.lost h2 { background-image: linear-gradient(#ffd9c4, #ff6a4a 45%, #a81414); }
   #start p { color: #f3e6c4; font-size: 18px; margin: 4px; }
   #startBtns { display: none; gap: 14px; margin-top: 14px; }
   #startBtns button { font: bold 16px Arial; padding: 10px 24px; border-radius: 10px; border: 1px solid #a8843f; cursor: pointer;
@@ -2842,11 +2845,14 @@ function hurtPlayer(d) {
   P.yaw += (Math.random() - 0.5) * 0.08; P.pitch += (Math.random() - 0.5) * 0.06;
   if (G.hp <= 0) playerDie("נטרפת!", "");
 }
+// the picture of the defeat screen: loaded quietly a few seconds into the game, never waited for (without it: the plain dark red screen)
+const DEAD_PIC = "assets/ui_dead_bg.jpg"; let deadPic = null, deadPicOk = false;
+function loadDeadPic() { if (deadPic || !ART_ON) return; deadPic = new Image(); deadPic.onload = () => { deadPicOk = true; }; deadPic.onerror = () => { deadPic = null; }; deadPic.src = DEAD_PIC; }
 function playerDie(title, why) {
   if (G.dead) return;
   G.dead = true; G.hp = 0; started = false; W.keyFire = W.mouseFire = false; setTrigger(); document.exitPointerLock?.();
-  startEl.style.display = "flex"; startEl.style.background = "radial-gradient(#4a0000e0, #0a0000f8)";
-  startEl.querySelector("h2").textContent = title;
+  startEl.style.display = "flex"; startEl.style.background = deadPicOk ? `radial-gradient(rgba(20,0,0,.5), rgba(30,0,0,.15) 55%, rgba(8,0,0,.75) 100%), url(${DEAD_PIC}) center / cover, #0a0000` : "radial-gradient(#4a0000e0, #0a0000f8)";
+  startEl.classList.toggle("lost", deadPicOk); startEl.querySelector("h2").textContent = title;
   document.getElementById("startMsg").innerHTML = `${why}הגעת לקומה ${G.level} · הרגת ${G.kills} זומבים<br>${MOBILE ? "געו במסך" : "לחצו Enter או קליק"} כדי להתחיל את הקומה מחדש`;
   saveGame();
 }
@@ -6241,7 +6247,7 @@ function tick(now) {
       `<span style="color:#ff6a4a">זומבים שהרגת: ${G.kills}</span> &nbsp;·&nbsp; בסביבה: ${alive}<br><small>${fps} FPS</small>`;
   }
   if (renderer.shadowMap.enabled) { renderer.shadowMap.autoUpdate = false; if (frame % 2 === 0) renderer.shadowMap.needsUpdate = true; }   // shadows: every second frame is enough
-  const covered = !started && !G.dead && startEl.style.display !== "none" && frame % 20 !== 0;   // the start screen covers the world: hardly draw it, so the computer rests
+  const covered = !started && (!G.dead || deadPicOk) && startEl.style.display !== "none" && frame % 20 !== 0;   // the start screen covers the world: hardly draw it, so the computer rests
   if (!covered) { renderer.clear(); hideUnseen(); renderer.render(scene, camera); showUnseen(); }
   tuneSharpness(now);
   if (!G.car && !covered) { renderer.clearDepth(); renderer.render(weaponScene, weaponCam); }
@@ -6285,6 +6291,7 @@ function step(dt) {
   updateTallRide(dt); updateTall(false);
   visited.add(key(pcx, pcz));
 }
+setInterval(() => { if (started && G.time > 4) loadDeadPic(); }, 2000);
 setInterval(() => { if (started && G.time > 20 && (G.levelKills > killTarget() * 0.4 || G.bossState !== "none")) loadPack(packOf(LEVEL + 1)); }, 5000);   // the next floor's images load quietly, only when that floor is getting close
 
 if (MOBILE) document.body.classList.add("mobile");
@@ -6492,6 +6499,12 @@ if (opts.has("sidecrashtest")) {   // crashes never kill or throw the player; a 
   G.dead = false; startEl.style.display = "none"; try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
   document.body.dataset.sidecrash = out.join(" | ");
 }
+if (opts.has("deadtest")) (async () => {   // the defeat screen: its picture is not asked for before the game runs, shows when it is there, and a new try hides it. deadtest=view stays on it (screenshot)
+  G.spawnT = 1e9; const early = !!deadPic; loadDeadPic(); const im = deadPic; if (im && !im.complete) await new Promise((r) => { im.onload = () => { deadPicOk = true; r(); }; im.onerror = r; });
+  const had = localStorage.getItem(SAVE_KEY); playerDie("נטרפת!", ""); const shown = startEl.style.display === "flex", pic = startEl.style.background.includes("ui_dead_bg"), dead = G.dead;
+  if (opts.get("deadtest") !== "view") resetGame(); if (had === null) localStorage.removeItem(SAVE_KEY); else localStorage.setItem(SAVE_KEY, had);
+  document.body.dataset.dead = `early=${early},shown=${shown},pic=${pic},dead=${dead},hiddenAfter=${startEl.style.display === "none"},alive=${!G.dead}`;
+})();
 if (opts.has("drivetest")) {   // get into the nearest ordinary car, drive 4 s, run over a zombie, get out
   G.spawnT = 1e9; started = true;
   let v = null; for (const c of vehicles) if (c.kind === "car") if (!v || Math.hypot(c.x, c.z + 9) < Math.hypot(v.x, v.z + 9)) v = c;

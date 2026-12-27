@@ -16,12 +16,13 @@ Goal of the current stage: make the game look realistic with AI images that the 
 - Driving: gradual acceleration, tyre grip and drift (hand brake + turn), body roll, tyre marks, speed widens the view.
 - Four special zombies (`ZTYPES`): tank, crawler, spitter, bomber. Every boss has a second attack set (`bossNewAttack`, `bossMoves`).
 - Three new worlds, floors 5 to 7: hospital, shipwreck beach, fun fair (`buildHospital`, `buildBeach`, `buildFun`), each with its own boss (`dressBoss2`). Floors repeat every 7.
-- All 73 tests in `tools/run_tests.sh` returned good results. Not tested on a real phone.
+- All 75 tests in `tools/run_tests.sh` returned good results. Not tested on a real phone.
 
 - Light mode for weak graphics chips (`LITE`, 2026-12-27): on the owner's laptop (Intel UHD, 1920x1080) about 14 pictures a second became about 48 when nothing else used the graphics chip. Chrome and Edge there ignore `powerPreference` and stay on the Intel chip, not the NVIDIA MX250.
 - Start screen: gold title, clearer buttons, lighter shade over the picture. The vehicle images no longer delay it.
 - Start screen picture: a ruined palace at sunset, made in Canva (design `DAHe76k-SX0`, "Infinite Palace - start screen"), 177 KB instead of 264 KB. The old picture is in git history.
 - City billboards: a palace hotel and a zombie film, made in Canva (design `DAHe7_KopwE`). Sources in `tools/art/`; `build_assets.ps1` prefers the pictures there over the originals.
+- Defeat screen picture `assets/ui_dead_bg.jpg` (Canva design `DAHe73vFuLU`, 135 KB): loaded in the background a few seconds into the game (`loadDeadPic`); without it the plain red screen is used. Test: `deadtest` (`deadtest=view` stays on the screen).
 - Canva connector (`https://mcp.canva.com/mcp`) is added for this project on the owner's laptop only; its tools appear in a new session. Free Canva features only. New images replace old ones and stay small.
 
 ## Missing images (24), all have prompts on the prompt page
