@@ -142,6 +142,8 @@ if ($Repack) {
   return
 }
 $files = $Src -split "," | ForEach-Object { Get-ChildItem $_.Trim() -File }
+$mine = Join-Path $PSScriptRoot "art"   # pictures made later (Canva), kept in git under their game names: they win over the originals
+if (Test-Path $mine) { $new = @(Get-ChildItem $mine -File); $files = @($files | Where-Object { $new.BaseName -notcontains $_.BaseName }) + $new }
 function Find-Art($name, $prefix) {
   $m = @($files | Where-Object { $_.BaseName -eq $name }); if ($m.Count -eq 0) { $m = @($files | Where-Object { $_.Name.StartsWith($prefix) }) }
   if ($m.Count -ne 1) { throw "$name : expected 1 file for '$prefix', found $($m.Count)" }; $m[0].FullName }
