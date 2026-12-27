@@ -17,10 +17,7 @@
   #stats { margin-top: 6px; color: #ffd77a; }
   body:not(.mobile) #hud { display: none; max-height: calc(100vh - 70px); overflow-y: auto; top: 52px; z-index: 4; }
   body:not(.mobile).showHelp #hud { display: block; }
-  #helpBtn { position: fixed; top: 12px; right: 12px; z-index: 4; color: #ffd77a; background: rgba(25,14,6,.72); border: 1px solid #a8843f;
-    border-radius: 8px; padding: 5px 12px; font: bold 14px "Segoe UI", Arial, sans-serif; cursor: pointer; user-select: none; }
-  #helpBtn:hover { background: rgba(60,36,14,.85); }
-  body.mobile #helpBtn, body.mobile #hudClose { display: none; }
+  body.showHelp.showHelp #hud { z-index: 9; background: rgba(25,14,6,.96); }
   #hudClose { float: left; background: none; border: 1px solid #a8843f; color: #ffd77a; border-radius: 6px; cursor: pointer; font: bold 13px Arial; padding: 1px 7px; }
   #map { position: fixed; bottom: 14px; left: 14px; border: 2px solid #a8843f; border-radius: 8px; z-index: 2; }
   #start { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -34,11 +31,10 @@
   #start.lost { justify-content: flex-start; padding-top: 47vh; box-sizing: border-box; }
   #start.lost h2 { background-image: linear-gradient(#ffd9c4, #ff6a4a 45%, #a81414); }
   #start p { color: #f3e6c4; font-size: 18px; margin: 4px; }
-  #startBtns { display: none; gap: 14px; margin-top: 14px; }
+  #startBtns { display: none; gap: 14px; margin-top: 14px; flex-wrap: wrap; justify-content: center; }
   #startBtns button { font: bold 16px Arial; padding: 10px 24px; border-radius: 10px; border: 1px solid #a8843f; cursor: pointer;
     background: linear-gradient(rgba(74,44,16,.92), rgba(30,16,6,.92)); color: #ffd77a; box-shadow: 0 4px 14px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,235,180,.25); }
   #startBtns button:hover, #startBtns button:focus-visible { background: linear-gradient(#f3cd74, #b57d2a); color: #241204; }
-  #recordsMsg { color: #c9ae7a; font-size: 13px; margin-top: 8px; }
   #cross { position: fixed; left: 50%; top: 50%; width: 0; height: 0; z-index: 2; pointer-events: none; }
   #cross i { position: absolute; background: rgba(255,245,215,.9); box-shadow: 0 0 2px #000; }
   #ammo { position: fixed; bottom: 16px; right: 18px; z-index: 2; color: #f3e6c4; text-align: left; direction: ltr;
@@ -52,12 +48,18 @@
   #thunderFx { position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0; background: #e8f0ff; }
   #hitm { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -52%); font: bold 26px Arial; z-index: 3;
           pointer-events: none; opacity: 0; color: #fff; text-shadow: 0 0 3px #000; }
-  #obj { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 2; color: #f3e6c4; font-size: 15px;
-         background: rgba(25,14,6,.72); border: 1px solid #a8843f; border-radius: 10px; padding: 6px 16px; text-align: center; }
-  #boss { position: fixed; top: 54px; left: 50%; transform: translateX(-50%); width: 420px; z-index: 2; display: none;
-          color: #ff8a6a; text-align: center; font-size: 15px; font-weight: bold; text-shadow: 0 0 4px #000; }
-  #bossOuter { height: 14px; background: rgba(20,0,0,.8); border: 1px solid #ff4a2a; border-radius: 7px; overflow: hidden; margin-top: 3px; }
-  #bossBar { height: 100%; width: 100%; background: linear-gradient(#ff3a1a, #8a0a00); }
+  /* progress of the region: fills with every kill up to the skull; then it is the boss's life; then only an arrow to the lift */
+  #goal { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); width: 340px; z-index: 2; pointer-events: none; text-align: center; }
+  #goalRow { display: flex; align-items: center; gap: 6px; }
+  #goalBar { flex: 1; height: 12px; background: rgba(20,12,6,.75); border: 1px solid #a8843f; border-radius: 7px; overflow: hidden; }
+  #goalFill { height: 100%; width: 0; border-radius: 6px; background: linear-gradient(#ffe08a, #c98a1e); transition: width .35s; }
+  #goalIcon { font-size: 24px; line-height: 1; filter: grayscale(1) brightness(.7) drop-shadow(0 0 2px #000); transition: filter .4s; }
+  #goal.near #goalIcon, #goal.boss #goalIcon { filter: drop-shadow(0 0 7px #ff3a1a); animation: goalPulse .8s infinite alternate; }
+  #goal.boss #goalBar { height: 16px; border-color: #ff4a2a; } #goal.boss #goalFill { background: linear-gradient(#ff3a1a, #8a0a00); }
+  #goal.lift #goalRow { display: none; }
+  #goalArrow { display: inline-block; margin-top: 4px; padding: 1px 12px; border-radius: 9px; background: rgba(20,12,6,.6); color: #f3e6c4; font-size: 14px; }
+  #goalArrow:empty { display: none; }
+  @keyframes goalPulse { to { transform: scale(1.22); } }
   #scope { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0;
            background: radial-gradient(circle at 50% 50%, transparent 0 34vh, #000 34.5vh),
                        linear-gradient(#000, #000) 50% 50% / 2px 68vh no-repeat, linear-gradient(#000, #000) 50% 50% / 68vh 2px no-repeat; }
@@ -98,6 +100,7 @@
   #liftPad button:hover { background: rgba(255,215,122,.3); }
   #liftGo { background: rgba(120,220,140,.2) !important; color: #9affc0 !important; font-size: 14px !important; }
   #liftClear { font-size: 13px !important; }
+  body.mobile #liftBox { padding: 8px 14px; } body.mobile #liftPad { gap: 6px; } body.mobile #liftPad button { padding: 8px 0; } body.mobile #liftDisplay { font-size: 24px; padding: 3px; margin-bottom: 4px; } body.mobile #liftHead { font-size: 16px; margin-bottom: 4px; } body.mobile #liftMsg { margin-bottom: 4px; } body.mobile #liftHint { display: none; }
   #liftHint { color: #c9ae7a; font-size: 11px; margin-top: 10px; }
   #carHud b { font-size: 24px; color: #fff; }
   #hide { position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%); z-index: 2; color: #9affc0; font-size: 18px; font-weight: bold;
@@ -105,7 +108,7 @@
   #pickMsg { position: fixed; top: 62%; left: 50%; transform: translateX(-50%); z-index: 2; font-size: 22px; font-weight: bold;
              text-shadow: 0 0 6px #000, 0 0 2px #000; opacity: 0; transition: opacity .4s; pointer-events: none; }
   #ammoInv { font-size: 12px !important; opacity: .85; }
-  #obj .arr { display: inline-block; font-size: 22px; color: #40e0ff; margin: 0 6px; }
+  #goalArrow .arr { display: inline-block; font-size: 22px; color: #40e0ff; margin: 0 6px; }
   #banner { position: fixed; top: 26%; left: 0; right: 0; text-align: center; z-index: 3; pointer-events: none; opacity: 0;
             color: #ffd77a; text-shadow: 0 0 12px #000, 0 0 4px #000; transition: opacity .4s; }
   #banner b { font-size: 54px; display: block; } #banner span { font-size: 24px; color: #f3e6c4; }
@@ -133,8 +136,7 @@
   #tbWeapon { right: calc(92px + env(safe-area-inset-right)); bottom: 168px; }
   #tbCar { right: calc(200px + env(safe-area-inset-right)); bottom: 16px; }
   #tbShop { right: calc(200px + env(safe-area-inset-right)); bottom: 82px; }
-  #tbMap { left: 132px; top: 8px; } #tbLight { left: 182px; top: 8px; } #tbDay { left: 232px; top: 8px; } #tbAuto { left: 282px; top: 8px; } #tbHelp { left: 332px; top: 8px; } #tbStick { left: 382px; top: 8px; } #tbAssist { left: 432px; top: 8px; } #tbMusic { left: 482px; top: 8px; }
-  #tbSlow { left: 482px; top: 8px; } #tbInvis { left: 532px; top: 8px; } #tbShield { left: 582px; top: 8px; }
+  #tbSlow { right: calc(34px + env(safe-area-inset-right)); bottom: 200px; } #tbInvis { right: calc(160px + env(safe-area-inset-right)); bottom: 160px; } #tbShield { right: calc(212px + env(safe-area-inset-right)); bottom: 150px; }
   body.driving #tbFire, body.driving #tbJump, body.driving #tbAim, body.driving #tbReload, body.driving #tbWeapon, body.driving #tbShop { display: none; }
   body.driving #tbBrake { display: flex !important; }
   #stick { position: absolute; left: calc(36px + env(safe-area-inset-left)); bottom: 34px; width: 130px; height: 130px; border-radius: 50%;
@@ -147,12 +149,10 @@
     font-size: 12px; line-height: 1.45; z-index: 4; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
   body.mobile.showHelp #hud { display: block; }
   body.mobile #map { width: 116px; height: 116px; top: 8px; left: calc(8px + env(safe-area-inset-left)); bottom: auto; }
-  body.mobile.bigMap #map { width: 250px; height: 250px; z-index: 4; }
   body.mobile #ammo { bottom: auto; top: 8px; right: calc(8px + env(safe-area-inset-right)); padding: 3px 10px; }
   body.mobile #ammo b { font-size: 22px; } body.mobile #ammo small { font-size: 10px; }
   body.mobile #hp { bottom: 6px; width: 190px; font-size: 11px; } body.mobile #hpOuter { height: 10px; }
-  body.mobile #obj { font-size: 11px; top: 58px; padding: 3px 10px; max-width: 52vw; }
-  body.mobile #boss { top: 92px; width: 260px; font-size: 12px; }
+  body.mobile #goal { top: 8px; width: min(300px, 38vw); } body.mobile #goalArrow { font-size: 12px; }
   body.mobile #banner b { font-size: 32px; } body.mobile #banner span { font-size: 15px; }
   body.mobile #carHud { bottom: 30px; font-size: 13px; } body.mobile #carHud b { font-size: 18px; }
   body.mobile #hide { bottom: 30px; font-size: 13px; }
@@ -162,6 +162,51 @@
     flex-direction: column; align-items: center; justify-content: center; }
   #rotate b { font-size: 60px; }
   @media (orientation: portrait) { body.mobile #rotate { display: flex; } }
+  /* ---- main page (map of regions to conquer), big map / pause, settings ---- */
+  .gb { font: bold 16px "Segoe UI", Arial, sans-serif; padding: 9px 20px; border-radius: 10px; border: 1px solid #a8843f; cursor: pointer;
+    background: linear-gradient(rgba(74,44,16,.95), rgba(30,16,6,.95)); color: #ffd77a; box-shadow: 0 4px 14px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,235,180,.25); }
+  .gb:hover, .gb:focus-visible { border-color: #ffe6a0; filter: brightness(1.25); } .gb:disabled { opacity: .55; cursor: default; filter: none; }
+  .gb.main { background: linear-gradient(#ffdf8a, #c08327); color: #241204; }
+  .xBtn { position: absolute; top: calc(10px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); width: 46px; height: 46px; padding: 0; font-size: 20px; z-index: 1; }
+  #home { position: fixed; inset: 0; z-index: 5; display: none; flex-direction: column; color: #f3e6c4; user-select: none; -webkit-user-select: none; box-sizing: border-box;
+    padding: 8px calc(14px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+    background: linear-gradient(rgba(8,12,20,.72), rgba(8,6,4,.86)), url(assets/ui_start_bg.jpg) center / cover, #0c1018; }
+  #homeTop, #homeBar { display: flex; align-items: center; gap: 12px; flex: none; }
+  #homeTop h2 { margin: 0; flex: 1; font: 700 clamp(20px, 5vh, 36px)/1.2 "Frank Ruhl Libre", "David", "Times New Roman", serif; color: #ffd77a; text-shadow: 0 2px 6px #000; white-space: nowrap; }
+  #homeStats { font-weight: bold; font-size: 17px; white-space: nowrap; } #homeStats span { margin-inline-start: 14px; }
+  #homeMap { flex: 1; min-height: 0; margin: 6px 0; } #homeMap svg { width: 100%; height: 100%; display: block; }
+  #homeBar { background: rgba(20,12,6,.82); border: 1px solid #a8843f; border-radius: 12px; padding: 7px 12px; }
+  #regInfo { flex: 1; min-width: 0; font-size: 14px; line-height: 1.45; } #regInfo b { display: block; font-size: 18px; color: #ffd77a; }
+  .pg { padding: 9px 13px; }
+  .reg { cursor: pointer; } .reg .edge { fill: none; stroke: #2a1a0c; stroke-width: 5; stroke-linejoin: round; }
+  .reg .veil { transition: fill-opacity .3s; } .reg text { text-anchor: middle; font: bold 25px "Segoe UI", Arial, sans-serif; fill: #fff; stroke: #000; stroke-width: 5px; paint-order: stroke; }
+  .reg text.ic { font-size: 46px; stroke-width: 0; }
+  .reg.lock .veil { fill: #141a26; fill-opacity: .86; } .reg.lock .edge { stroke: #0a0e16; } .reg.lock text { fill: #8b96aa; } .reg.lock text.ic { font-size: 32px; opacity: .75; }
+  .reg.open .veil { fill: #b01208; fill-opacity: .4; animation: regGlow 1.3s infinite alternate; } .reg.open .edge { stroke: #ff5a30; }
+  .reg.done .veil { fill: #ffd060; fill-opacity: .06; } .reg.done .edge { stroke: #e0b050; }
+  .reg.fresh .veil { animation: regWon 1.6s ease-out; } .reg.fresh .ic { transform-box: fill-box; transform-origin: 50% 100%; animation: flagUp 1.1s .5s cubic-bezier(.2,1.7,.4,1) both; }
+  .reg.fog .veil { animation: fogOff 1.5s 1.1s ease-in both, regGlow 1.3s 2.6s infinite alternate; }
+  #regSel { fill: none; stroke: #fff; stroke-width: 6; stroke-linejoin: round; pointer-events: none; filter: drop-shadow(0 0 6px #fff); }
+  @keyframes regGlow { from { fill-opacity: .28; } to { fill-opacity: .52; } }
+  @keyframes regWon { from { fill: #b01208; fill-opacity: .8; } to { fill: #ffd060; fill-opacity: .06; } }
+  @keyframes flagUp { from { transform: translateY(24px) scale(0); } to { transform: none; } }
+  @keyframes fogOff { from { fill: #141a26; fill-opacity: .92; } to { fill: #b01208; fill-opacity: .28; } }
+  /* opening picture of a region: covers the loading, then fades into the game */
+  #intro { position: fixed; inset: 0; z-index: 8; display: none; flex-direction: column; justify-content: flex-end; align-items: center; text-align: center; color: #f3e6c4; background: #0c0806 center / cover;
+    padding-bottom: 7vh; box-sizing: border-box; transition: opacity .7s; pointer-events: none; text-shadow: 0 2px 8px #000, 0 0 3px #000; }
+  #intro::before { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 35%, rgba(8,4,2,.88)); z-index: -1; }
+  #intro b { font-size: 19px; color: #ffd77a; } #intro h2 { margin: 0; font: 700 clamp(34px, 11vh, 80px)/1.15 "Frank Ruhl Libre", "David", "Times New Roman", serif; color: #ffe2a0; } #intro p { margin: 4px 0 0; font-size: 17px; }
+  #pause, #settings { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; gap: 26px; color: #f3e6c4; background: rgba(5,3,1,.8); }
+  #pause { z-index: 5; } #settings { z-index: 7; }
+  #mapBig { width: min(82vh, 56vw); height: min(82vh, 56vw); border: 2px solid #a8843f; border-radius: 10px; }
+  #pauseSide { display: flex; flex-direction: column; gap: 10px; width: min(260px, 34vw); text-align: center; }
+  #pauseSide h3 { margin: 0; color: #ffd77a; font-size: 21px; } #pauseSide small { color: #c9ae7a; }
+  #setBox { position: relative; display: flex; flex-direction: column; gap: 10px; width: min(360px, 88vw); background: rgba(20,12,6,.98); border: 2px solid #a8843f; border-radius: 12px; padding: 14px 18px 18px; }
+  #setBox h3 { margin: 4px 0 8px; color: #ffd77a; text-align: center; font-size: 21px; } #setBox .xBtn { top: 8px; left: 8px; width: 40px; height: 40px; }
+  .setRow { display: flex; justify-content: space-between; } #setReset { color: #ff9a80; }
+  body:not(.mobile) #setStick { display: none; }
+  body.mobile .gb { padding: 8px 14px; font-size: 14px; } body.mobile .xBtn { padding: 0; font-size: 20px; } body.mobile #homeBar { padding: 4px 10px; } body.mobile #regInfo { font-size: 12px; } body.mobile #regInfo b { font-size: 15px; } body.mobile #homeStats { font-size: 14px; }
+  body.clean > *:not(canvas#view) { display: none !important; }   /* #clean: only the world (pictures of the regions) */
   /* ---- multiplayer (behind #mp): isolated block, no effect at all unless MP_ON. direct WebRTC, no broker/server:
      one side copies a code to the other over whatever chat app they already use (WhatsApp etc). ---- */
   #mpBtn { position: fixed; top: 12px; left: 12px; z-index: 6; display: none; font: bold 13px Arial; padding: 6px 12px; border-radius: 8px;
@@ -186,49 +231,62 @@
 </head>
 <body>
 <div id="start"><h2>הארמון האינסופי</h2><p id="startMsg">בונה את הארמון...</p>
-<div id="startBtns"><button id="newGameBtn">🆕 משחק חדש</button><button id="continueBtn">▶ המשך משחק</button></div>
-<p id="recordsMsg"></p>
+<div id="startBtns"><button id="againBtn">↻ לנסות שוב</button><button id="toMapBtn">🗺 חזרה למפה</button></div>
 </div>
-<div id="helpBtn" title="F1">❔ עזרה (F1)</div>
+<div id="home">
+  <div id="homeTop"><h2>הארמון האינסופי</h2><div id="homeStats"></div><button class="gb" id="homeShop">🛒 חנות</button><button class="gb" id="homeSet">⚙ הגדרות</button></div>
+  <div id="homeMap"></div>
+  <div id="homeBar"><button class="gb pg" id="pgPrev" title="המפה הקודמת">▶</button><div id="regInfo"></div><button class="gb main" id="regGo"></button><button class="gb pg" id="pgNext" title="המפה הבאה">◀</button></div>
+</div>
+<div id="intro"><b></b><h2></h2><p></p></div>
+<div id="pause"><button class="gb xBtn" id="pauseX" title="סגירה">✕</button><canvas id="mapBig" width="440" height="440"></canvas>
+  <div id="pauseSide"><h3 id="pauseTitle"></h3><button class="gb main" id="pauseGo">▶ להמשיך לשחק</button><button class="gb" id="pauseSet">⚙ הגדרות</button><button class="gb" id="pauseHome">🏰 יציאה לדף הראשי</button><small id="pauseNote"></small></div>
+</div>
+<div id="settings"><div id="setBox"><button class="gb xBtn" id="setX" title="סגירה">✕</button><h3>⚙ הגדרות</h3>
+  <button class="gb setRow" id="setMusic"><span>🎵 מוזיקה</span><b></b></button>
+  <button class="gb setRow" id="setStick"><span>🕹 ג'ויסטיק ימינה/שמאלה</span><b></b></button>
+  <button class="gb setRow" id="helpBtn"><span>❔ עזרה והוראות</span><b>◀</b></button>
+  <button class="gb setRow" id="setReset"><span>🗑 התחלה מחדש</span><b></b></button></div></div>
 <div id="hud">
   <button id="hudClose" title="F1">✕ סגור</button>
   <h1>הארמון האינסופי</h1>
   <div class="mob"><b>מגע:</b> אגודל שמאל = ג'ויסטיק: קדימה/אחורה = הליכה, ימינה/שמאלה = להסתובב (דחיפה עד הסוף = ריצה) · גרירה בצד ימין = הסתכלות וכיוון מדויק ·
-  🧲 סיוע כיוון (פועל מההתחלה): כשאויב או חיה נמצאים בערך מולך, הנשק מתכוונן אליהם לבד למעלה/למטה וקצת הצידה — הכוונת נצבעת אדום וזה הזמן לירות ·
-  כפתור ↻/⇆ "ג'ויסטיק" מחליף לשיטת משחקי היריות: ימינה/שמאלה = צעד הצידה, ומסתובבים רק בגרירה · 🔫 ירי (אפשר לגרור תוך כדי ירי כדי לכוון) ·
+  כשאויב או חיה נמצאים בערך מולך, הנשק מתכוונן אליהם לבד — הכוונת נצבעת אדום וזה הזמן לירות ·
+  🔫 ירי (אפשר לגרור תוך כדי ירי כדי לכוון) ·
   ⤊ קפיצה (פעמיים מהר = גבוה יותר) · 🎯 כיוון · ⟳ טעינה · 🔄 החלפת נשק · 🚗 כניסה/יציאה מרכב (ברכב: ג'ויסטיק = גז ↑ רוורס ↓ הגה ←→, עד הסוף = טורבו, 🛑 בלם) ·
-  🗺 מפה · 🔦 פנס · 🌓 יום/לילה · ∞/1 צרור או בודד · 🎵 מוזיקה<br></div>
+  נגיעה במפה הקטנה = מפה גדולה, הפסקה, הגדרות ויציאה לדף הראשי<br></div>
   <div class="desk"><span class="k">↑</span><span class="k">↓</span> הליכה &nbsp; <span class="k">←</span><span class="k">→</span> סיבוב<br>
   <span class="k">A</span><span class="k">D</span> צעד הצידה &nbsp; <span class="k">Shift</span> ריצה<br>
   עכבר: להסתכל מסביב (קליק כדי לנעול, <span class="k">Esc</span> לשחרר)<br>
-  <span class="k">M</span> מפה &nbsp; <span class="k">H</span> חזרה לאולם הכס &nbsp; <span class="k">O</span> מוזיקה<br>
+  <span class="k">M</span> / <span class="k">Esc</span> מפה גדולה, הפסקה ויציאה &nbsp; <span class="k">H</span> חזרה לאולם הכס &nbsp; <span class="k">O</span> מוזיקה<br>
   <b>נשק:</b> <span class="k">Space</span> / <span class="k">F</span> / קליק = ירי<br>
-  קליק ימני / <span class="k">E</span> = כיוון &nbsp; <span class="k">R</span> / <span class="k">↑</span><span class="k">↑</span> טעינה &nbsp; <span class="k">B</span> אוטומטי/בודד<br></div>
+  קליק ימני / <span class="k">E</span> = כיוון &nbsp; <span class="k">R</span> / <span class="k">↑</span><span class="k">↑</span> טעינה<br></div>
   <b>נשק מיוחד:</b> זומבי מת משאיר רובה זוהר — עברו עליו כדי לקחת. <span class="k">Q</span> / <span class="k">1</span>-<span class="k">9</span>,<span class="k">0</span> החלפה (13 נשקים)<br>
-  <b>עיר (קומה 1):</b> בניינים של 5 קומות ומעלה: נכנסים ועולים במדרגות עד הגג; במחבוא (ארון, מתחת למדרגות, שיחים, מאחורי דלפק, בין פחי אשפה) הזומבים מאבדים אתכם<br>
+  <b>המטרה:</b> הורגים זומבים עד שהפס למעלה מתמלא, מביסים את הבוס ונכנסים למעלית — והאזור כבוש. כל 3 אזורים כבושים פותחים 3 חדשים<br>
+  <b>עיר:</b> נכנסים לבניינים ועולים במדרגות עד הגג; במחבוא (ארון, מתחת למדרגות, שיחים, מאחורי דלפק, בין פחי אשפה) הזומבים מאבדים אתכם<br>
   <b>קפיצה:</b> <span class="k">.</span> (נקודה) = קפיצה; פעמיים מהר = קפיצה גבוהה יותר. קופצים מעל ועל דברים נמוכים (ספסלים, סלעים, עציצים, מכוניות); נפילה מגובה של יותר מ־3.5 מ' (למשל קפיצה מגג) מורידה חיים לפי הגובה<br>
-  <b>קומה 3 — הערבה הפראית:</b> אין החלמה אוטומטית! יורים בחיות בר ואוספים את הלב שהן משאירות = חיים. לכל חיה דרגת קושי ★–★★★★★ (מופיעה כשמכוונים אליה): ככל שקשה יותר לצוד אותה — היא חשדנית, בורחת מהר ורחוק, חזקה או קופצת בין העצים — הלב שלה נותן יותר חיים. חזיר בר וטפיר ★, זברה ★★, צבי וג'ירפה ★★★, קרנף וקוף ★★★★, פיל ★★★★★. טורפים (עיניים זוהרות): צבוע, נמר, תנין (בבריכות), אריה — איטיים וחלשים, אבל יכולים להרוג<br>
+  <b>הערבה הפראית:</b> כדי להחלים מהר יורים בחיות בר ואוספים את הלב שהן משאירות = חיים. לכל חיה דרגת קושי ★–★★★★★ (מופיעה כשמכוונים אליה): ככל שקשה יותר לצוד אותה — היא חשדנית, בורחת מהר ורחוק, חזקה או קופצת בין העצים — הלב שלה נותן יותר חיים. חזיר בר וטפיר ★, זברה ★★, צבי וג'ירפה ★★★, קרנף וקוף ★★★★, פיל ★★★★★. טורפים (עיניים זוהרות): צבוע, נמר, תנין (בבריכות), אריה — איטיים וחלשים, אבל יכולים להרוג<br>
   <b>רכב:</b> ליד מכונית (חונה או נוסעת) <span class="k">C</span> = כניסה/יציאה; חצים נוהגים, <span class="k">Shift</span> טורבו, <span class="k">Space</span> בלם (בלם + פנייה = החלקה); דורסים זומבים במהירות, עמודים ועצים עפים; מספיק כדורים במכונית — היא מתפוצצת<br>
-  <b>כסף וחנות:</b> הריגת זומבים ובוסים נותנת 💰 כסף. בחנות שבעיר (קומה 1) <span class="k">T</span> = כניסה/יציאה לקניית נשקים, תחמושת, חיים, שריון, שדרוגים קבועים ויכולות. <span class="k">Z</span> האטת זמן &nbsp; <span class="k">X</span> היעלמות &nbsp; <span class="k">V</span> מגן אנרגיה (לפי מטענים שנקנו)<br>
+  <b>כסף וחנות:</b> הריגת זומבים ובוסים נותנת 💰 כסף. קונים בחנות שבדף הראשי, או בחנויות שבעיר: <span class="k">T</span> = כניסה/יציאה לקניית נשקים, תחמושת, חיים, שריון, שדרוגים קבועים ויכולות. <span class="k">Z</span> האטת זמן &nbsp; <span class="k">X</span> היעלמות &nbsp; <span class="k">V</span> מגן אנרגיה (לפי מטענים שנקנו)<br>
   <b>בניינים בעיר:</b> לכל בניין 100 קומות ובכל קומה דירה. נכנסים למעלית שבקומת הכניסה ומקלידים קומה (1–100, או 101 = הגג). גם זומבים נכנסים!<br>
   <b>דלתות מוחצות:</b> נורה אדומה מהבהבת = עומדת להיסגר!<br>
-  <span class="k">L</span> פנס &nbsp; <span class="k">N</span> יום/לילה &nbsp; <b>זומבים:</b> ירייה בראש הורגת מיד
+  <b>זומבים:</b> ירייה בראש הורגת מיד
   <div id="stats"></div>
 </div>
 <div id="cross"><i id="c1"></i><i id="c2"></i><i id="c3"></i><i id="c4"></i></div>
-<div id="obj"></div><div id="boss"><span id="bossName"></span><div id="bossOuter"><div id="bossBar"></div></div></div><div id="banner"><b></b><span></span></div><div id="fade"></div>
+<div id="goal"><div id="goalRow"><div id="goalBar"><div id="goalFill"></div></div><span id="goalIcon">💀</span></div><div id="goalArrow"></div></div><div id="banner"><b></b><span></span></div><div id="fade"></div>
 <div id="hurt"></div><div id="thunderFx"></div><div id="hitm">✕</div>
 <div id="hp"><span id="hpText">בריאות 100</span><div id="hpOuter"><div id="hpBar"></div></div></div>
-<div id="ammo"><b id="ammoN">30</b> <span id="ammoMax">/ 30</span><small id="ammoMode">אוטומטי</small><small id="ammoInv"></small></div><div id="pickMsg"></div><div id="carHud"></div><div id="shopHud"></div><div id="hide">🫥 במחבוא — הזומבים לא רואים אותך</div><div id="scope"></div>
+<div id="ammo"><b id="ammoN">30</b> <span id="ammoMax">/ 30</span><small id="ammoMode">M16</small><small id="ammoInv"></small></div><div id="pickMsg"></div><div id="carHud"></div><div id="shopHud"></div><div id="hide">🫥 במחבוא — הזומבים לא רואים אותך</div><div id="scope"></div>
 <div id="money">💰 0</div><div id="abilityHud"></div>
 <div id="shopPanel"><div id="shopBox"><div id="shopHead">🛒 חנות &nbsp;<span id="shopMoney">0</span> 💰<button id="shopClose">✕</button></div><div id="shopList"></div></div></div>
-<div id="liftPanel"><div id="liftBox"><div id="liftHead">🛗 בחירת קומה</div><div id="liftDisplay">_</div><div id="liftMsg"></div>
+<div id="liftPanel"><div id="liftBox"><button class="gb xBtn" id="liftX" title="סגירה">✕</button><div id="liftHead">🛗 בחירת קומה</div><div id="liftDisplay">_</div><div id="liftMsg"></div>
 <div id="liftPad">
   <button data-d="1">1</button><button data-d="2">2</button><button data-d="3">3</button>
   <button data-d="4">4</button><button data-d="5">5</button><button data-d="6">6</button>
   <button data-d="7">7</button><button data-d="8">8</button><button data-d="9">9</button>
   <button id="liftClear">נקה</button><button data-d="0">0</button><button id="liftGo">לך ▶</button>
-</div><div id="liftHint">הקלידו קומה ו-Enter, או Delete לסגירה</div></div></div>
+</div><div id="liftHint">הקלידו קומה ולחצו לך</div></div></div>
 <canvas id="map" width="220" height="220"></canvas>
 <div id="touchUI">
   <div id="stick"><div id="knob"></div><small id="stickTip">הליכה וסיבוב (עד הסוף = ריצה)</small></div>
@@ -237,8 +295,6 @@
   <div class="tb" id="tbReload"><span>⟳</span>טעינה</div><div class="tb" id="tbWeapon"><span>🔄</span>נשק</div>
   <div class="tb" id="tbCar"><span>🚗</span>רכב</div>
   <div class="tb" id="tbShop"><span>🛒</span>חנות</div>
-  <div class="tb sm" id="tbMap"><span>🗺</span>מפה</div><div class="tb sm" id="tbLight"><span>🔦</span>פנס</div>
-  <div class="tb sm" id="tbDay"><span>🌓</span>יום/לילה</div><div class="tb sm" id="tbAuto"><span>∞</span>צרור</div><div class="tb sm" id="tbHelp"><span>?</span>עזרה</div><div class="tb sm" id="tbMusic"><span>🎵</span>מוזיקה</div><div class="tb sm" id="tbStick"><span>↻</span>ג'ויסטיק</div><div class="tb sm" id="tbAssist"><span>🧲</span>סיוע כיוון</div>
   <div class="tb sm" id="tbSlow"><span>⏱</span>האטה</div><div class="tb sm" id="tbInvis"><span>👻</span>היעלמות</div><div class="tb sm" id="tbShield"><span>🛡</span>מגן</div>
 </div>
 <div id="rotate"><b>📱↻</b>סובבו את הטלפון לרוחב</div>
@@ -323,6 +379,7 @@ const R0 = Math.random;
 // Every image is optional: whatever is missing (or #noart) keeps the canvas-drawn look. The packs are scripts with base64 images because
 // WebGL may not read image files when the game is opened by double-click (file://).
 const ART_ON = !/(^|[#&])noart/.test(location.hash), ART = {}, artPacks = {}, artTexs = new Map();
+const SAVE_KEY = "ipSave1";
 const PACK_OF = ["city", "ice", "wild", "prison", "prison", "wild", "city"], packOf = (level) => PACK_OF[(level - 1) % PACK_OF.length];
 function loadPack(name) {   // resolves to true / false, never rejects
   if (!ART_ON) return Promise.resolve(false);
@@ -368,7 +425,7 @@ function dress(mat, name, rep = 1, color = 0xffffff, bump = 0, rot = 0) {   // p
 const CUTM = new Map(), noRay = () => {};   // noRay: bullets fly through leaves
 function cutMat(name, color = 0xffffff) {
   const k = name + color; if (!ART[name]) return null;
-  if (!CUTM.has(k)) { const m = new THREE.MeshStandardMaterial({ map: artTex(name), color, alphaTest: 0.4, roughness: 0.95, alphaToCoverage: !MOBILE }); m.userData.cut = true; CUTM.set(k, m); }
+  if (!CUTM.has(k)) { const m = new THREE.MeshStandardMaterial({ map: artTex(name), color, alphaTest: 0.4, roughness: 0.95, alphaToCoverage: !MOBILE }); m.userData.cut = true; if (!/moto|scoot/.test(name)) { m.userData.c0 = color; m.color.multiply(plantTint); } CUTM.set(k, m); }
   return CUTM.get(k);
 }
 function upNormals(g) { const n = g.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0); return g; }
@@ -1442,10 +1499,41 @@ const NIGHT_SKY = canvasTex(4, 256, (g, w, h) => {
   g.fillStyle = s; g.fillRect(0, 0, w, h);
 }, false);
 let night = true, flashOn = true, poolBase = 40;
-const DAY_LEN = 150, NIGHT_LEN = 110;   // auto day/night cycle: seconds per phase (manual N/L toggles also reset this via setMood)
-let dayNightT = DAY_LEN;
+// ---- looks: every world comes back in three versions (levels 1-7 the plain one, 8-14 and 15-21 with another name, sky, light and colours), then again in the next map.
+// sky: colour of the sky (storm: the cloudy photo) - fog, hemi, sun, lamp: light - wall, ground, plant: surface colours are multiplied by these - lift: snow on the ground - w: its weather - far: thick fog - wallArt: another wall photo
+const LOOKS = [
+  [{ name: "עיר השקיעה", sky: 0xff7a3c, fog: 0xd98a5c, hemi: 0xffb890, sun: 0xff9a50, wall: 0xf4b898, ground: 0xe8b898, plant: 0xe0b080 },
+   { name: "העיר המושלגת", storm: true, sky: 0xb8c8dc, fog: 0xc4d0dc, hemi: 0xdce8ff, sun: 0xd8e4ff, wall: 0xc4d4ea, ground: 0xffffff, plant: 0xe0ecff, lift: 0x6c7682, w: "snow" }],
+  [{ name: "ארמון הזהב", sky: 0xffc060, fog: 0xc8a050, hemi: 0xffe4b0, sun: 0xffd890, lamp: 0xffc050, wallArt: "palace_wallpaper", wall: 0xe8ac40, ground: 0xf4d898 },
+   { name: "ארמון הארגמן", sky: 0xd04040, fog: 0x7a2830, hemi: 0xffc8c0, sun: 0xffb0a0, lamp: 0xff7050, wallArt: "palace_wallpaper", wall: 0xa82434, ground: 0xc89494 }],
+  [{ name: "הערבה האדומה", sky: 0xff6430, fog: 0xc87048, hemi: 0xffc0a0, sun: 0xff9868, ground: 0xeca888, plant: 0xd8a070 },
+   { name: "הערבה הקפואה", storm: true, sky: 0xa8c4e4, fog: 0xc0d0e0, hemi: 0xd4e4ff, sun: 0xcce0ff, ground: 0xf0f6ff, plant: 0xe4eeff, lift: 0x8c96a4, w: "snow" }],
+  [{ name: "כלא החלודה", sky: 0xe08a48, fog: 0x9a6a44, hemi: 0xffd4a8, sun: 0xffb070, lamp: 0xffa850, wall: 0xdc9058, ground: 0xc09068 },
+   { name: "הכלא הרעיל", storm: true, sky: 0x80c040, fog: 0x6a9048, hemi: 0xe4ffc8, sun: 0xd0f4a8, lamp: 0xc4ff90, wall: 0xb0d48c, ground: 0xacc094, plant: 0xb0d080 }],
+  [{ name: "המעבדה הסגולה", sky: 0x9a60e0, fog: 0x6a4c98, hemi: 0xdcc4ff, sun: 0xc8a0ff, lamp: 0xc080ff, wall: 0xb088e0, ground: 0xb09cd0, plant: 0xc0a0e0 },
+   { name: "מחלקת הדם", storm: true, sky: 0xc03838, fog: 0x7a3030, hemi: 0xffc4bc, sun: 0xff9080, lamp: 0xff5040, wall: 0xd87468, ground: 0xc08c84, plant: 0xd09080 }],
+  [{ name: "חוף הדמדומים", sky: 0xe060a8, fog: 0xc884a8, hemi: 0xffb8dc, sun: 0xff9088, ground: 0xe0acc0, plant: 0xc890b0 },
+   { name: "חוף הסערה", storm: true, sky: 0x5c7894, fog: 0x7a8a98, hemi: 0xb4c8dc, sun: 0x9cb0c4, ground: 0x949ca8, plant: 0x90a8a0, w: "rain" }],
+  [{ name: "קרנבל הסוכריות", sky: 0xff80c8, fog: 0xf0b0d4, hemi: 0xffd4f0, sun: 0xffb4dc, ground: 0xffb4dc, plant: 0xffb0d8, lift: 0x30101f },
+   { name: "קרנבל הערפל", storm: true, sky: 0x7ca898, fog: 0x8ca89e, hemi: 0xbcdcd0, sun: 0x90b0a4, ground: 0x90aca4, plant: 0x90b0a0, near: 5, far: 36 }],
+];
+let LOOK = null;
+const lookOf = (n) => { const v = Math.floor((n - 1) / THEMES.length) % 3; return v ? LOOKS[(n - 1) % THEMES.length][v - 1] : null; };
+const regName = (n) => { const page = Math.floor((n - 1) / 21); return (lookOf(n) || THEMES[(n - 1) % THEMES.length]).name + (page ? ` ${page + 1}` : ""); };
+const tinted = new Map(), plantTint = new THREE.Color(1, 1, 1);
+function untint() { for (const [m, o] of tinted) { m.color.copy(o.c); m.emissive.copy(o.e); } tinted.clear(); }
+function tintWorld() {   // called after the materials of the floor are set; untint() puts everything back before the next floor
+  plantTint.set(LOOK && LOOK.plant ? LOOK.plant : 0xffffff); for (const m of CUTM.values()) if (m.userData.c0 != null) m.color.set(m.userData.c0).multiply(plantTint);
+  if (!LOOK) return; const c = new THREE.Color();
+  const mul = (m, col, lift) => { if (!m || !col || tinted.has(m)) return; tinted.set(m, { c: m.color.clone(), e: m.emissive.clone() }); m.color.multiply(c.set(col)); if (lift) m.emissive.set(lift); };
+  const nw = THEME.beach || THEME.park || THEME.hospital ? nwMats() : {};
+  for (const m of [M.asphalt, M.sidewalk, M.roof, M.grass, WILDM.sav, WILDM.wood, WILDM.jung, WILDM.rock, WILDM.mount, WILDM.mud, nw.sand, nw.cobble]) mul(m, LOOK.ground, LOOK.lift);
+  for (const p of PM) { mul(p.floor, LOOK.ground); mul(p.wall, LOOK.wall); mul(p.band, LOOK.wall); }
+  for (const m of [...TOWERM, M.concW, M.pceil, M.ceil, nw.mint, nw.cloth]) mul(m, LOOK.wall);
+  for (const m of [WILDM.dry, WILDM.green, WILDM.acacia, WILDM.jleaf, WILDM.jleaf2, WILDM.palm, WILDM.reed, M.leaf, nw.frond]) mul(m, LOOK.plant, LOOK.w === "snow" ? 0x4c545e : 0);
+}
 function applyTheme(level) {
-  THEME = THEMES[(level - 1) % THEMES.length];
+  untint(); THEME = THEMES[(level - 1) % THEMES.length]; LOOK = lookOf(level);
   for (const p of PM) { p.wall.map.dispose(); p.floor.map.dispose(); p.wall.dispose(); p.floor.dispose(); p.band.dispose(); }
   const WT = { damask: damaskTex, stripe: stripeTex, block: blockTex, cinder: cinderTex, stucco: stuccoTex, tile: tileTex }, FT = { marble: marbleTex, diamond: diamondTex, slab: slabTex, concrete: concreteTex, planks: planksTex };
   PM = THEME.palettes.map((p) => ({
@@ -1455,7 +1543,7 @@ function applyTheme(level) {
   }));
   M.gold.color.set(THEME.trim); M.marble.color.set(THEME.column);
   M.ceil.map.dispose(); M.ceil.map = cofferTex(...THEME.ceil); M.ceil.needsUpdate = true;
-  M.glow.color.set(THEME.lamp); M.glow.emissive.set(THEME.lamp);
+  { const l = (LOOK && LOOK.lamp) || THEME.lamp; M.glow.color.set(l); M.glow.emissive.set(l); }
   applyArt();
   const pack = packOf(level);
   if (ART_ON && !(artPacks[pack] && artPacks[pack].ready)) loadPack(pack).then((ok) => {   // not here yet: play with the drawn look, switch when it arrives
@@ -1466,7 +1554,8 @@ function applyTheme(level) {
 }
 // photo textures for the current floor (called on every floor change and when a pack arrives)
 let litFacade = null;
-function applyArt() {
+function applyArt() { untint(); photoArt(); tintWorld(); }
+function photoArt() {
   if (!ART_ON) return;
   const bare = (m, color) => { m.map = m.bumpMap = null; m.color.set(color); m.needsUpdate = true; };
   // shared materials
@@ -1489,6 +1578,7 @@ function applyArt() {
     dress(M.marble, "palace_marble_floor", 0.5); dress(M.ceil, "palace_ceiling", 0.5); dress(M.fresco, "palace_fresco", 2);
     dress(M.carpet, "palace_carpet"); dress(M.carpetX, "palace_carpet", 1, 0xffffff, 0, Math.PI / 2);
     dress(PM[0].wall, "palace_ice_wall", 0.6, 0xd0d8e0); dress(PM[1].wall, "palace_wallpaper", 0.8, 0xe4e0da); dress(PM[2].wall, "palace_wallpaper", 0.8, 0x4a5c88); dress(PM[3].wall, "palace_wallpaper", 0.8);
+    if (LOOK && LOOK.wallArt) PM.forEach((p, i) => dress(p.wall, LOOK.wallArt, 0.8, [0xffffff, 0xd8d0c4, 0xa89c90, 0xf0ece4][i]));
     PM.forEach((p, i) => dress(p.floor, i === 0 || i === 3 ? "palace_checker" : "palace_marble_floor", 1, i === 2 ? 0x98a8c8 : 0xd4d6da));
     PAINTINGS.forEach((m, i) => dress(m, PAINT_ART[i % PAINT_ART.length]));
   } else if (THEME.wild) {
@@ -1526,14 +1616,15 @@ function applyFxArt() {   // once, when the common pack is in: zombies, blood, f
 // sky: a 360-degree photo; everything below the horizon melts into the fog colour, so the far edge of the world is not visible
 const skies = new Map(); let skyKey = "";
 function refreshSky() {
-  const storm = weather === "rain", name = storm ? "sky_storm" : night ? "sky_night" : "sky_day", im = ART[name];
+  const L = night ? null : LOOK, storm = weather === "rain" || !!(L && L.storm), name = storm ? "sky_storm" : night ? "sky_night" : "sky_day", im = ART[name];
   if (!im) { skyKey = ""; return; }
-  const fog = night ? THEME.fog : storm ? 0x8a929a : FOG; scene.fog.color.set(fog);
+  const fog = night ? THEME.fog : L ? L.fog : storm ? 0x8a929a : FOG; scene.fog.color.set(fog);
   const k = name + fog; if (k === skyKey && scene.background === skies.get(k)) return; skyKey = k;
   if (!skies.has(k)) {
     const t = canvasTex(im.width, im.height, (g, w, h) => {
       const c = new THREE.Color(fog), rgb = [c.r, c.g, c.b].map((v) => Math.round(255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055))).join();
       g.drawImage(im, 0, 0, w, h); if (night && storm) { g.fillStyle = "rgba(2,4,10,.82)"; g.fillRect(0, 0, w, h); }
+      if (L) { g.fillStyle = "#" + new THREE.Color(L.sky).getHexString(); for (const [op, a] of [["color", 0.72], ["multiply", 0.3]]) { g.globalCompositeOperation = op; g.globalAlpha = a; g.fillRect(0, 0, w, h); } g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; }
       const s = g.createLinearGradient(0, h * 0.4, 0, h * 0.5); s.addColorStop(0, `rgba(${rgb},0)`); s.addColorStop(1, `rgba(${rgb},1)`); g.fillStyle = s; g.fillRect(0, h * 0.4, w, h * 0.6);
     }, false);
     t.mapping = THREE.EquirectangularReflectionMapping; skies.set(k, t);
@@ -1543,15 +1634,15 @@ function refreshSky() {
 }
 function setMood(n) {
   night = n;
-  dayNightT = n ? NIGHT_LEN : DAY_LEN;
   scene.background = n ? NIGHT_SKY : DAY_SKY;
-  scene.fog.color.set(n ? THEME.fog : FOG); scene.fog.near = n ? 4 : 22; scene.fog.far = n ? 42 : 66;
+  const L = n ? null : LOOK; scene.fog.color.set(n ? THEME.fog : L ? L.fog : FOG); scene.fog.near = n ? 4 : (L && L.near) || 22; scene.fog.far = n ? 42 : (L && L.far) || 66;
   hemi.intensity = n ? (THEME.out ? 0.5 : 0.2) : 1.1; hemi.color.set(n ? THEME.hemi : 0xfff1dc); hemi.groundColor.set(n ? 0x140e0a : 0x6a5238);
   sun.intensity = n ? (THEME.out ? 0.35 : 0.12) : 1.3; sun.color.set(n ? 0x8090c0 : 0xfff0d8);
   scene.environmentIntensity = n ? 0.1 : 0.55;
   poolBase = n ? 9 : 40;
   if (!n && SHADOWS && (THEME.city || THEME.out)) { sun.intensity = 3.4; hemi.intensity = 0.65; scene.environmentIntensity = 0.38; poolBase = 9; }   // open-air floors by day: the sun leads, so the real shadows are visible
-  POOL.forEach((l) => l.color.set(n ? THEME.lamp : 0xffc98a));
+  if (L) { hemi.color.set(L.hemi); sun.color.set(L.sun); }
+  POOL.forEach((l) => l.color.set(n ? THEME.lamp : (L && (L.lamp || L.sun)) || 0xffc98a));
   flashlight.intensity = n && flashOn ? 5 : 0; vLampMat.visible = n;
   cloudMat.opacity = n ? 0.12 : 0.55; if (ART.fx_bullethole) holeMat.color.set(n ? 0x3a3a3a : 0xc8c8c8);
   refreshSky();
@@ -1578,6 +1669,7 @@ const weatherPts = new THREE.Points(weatherGeo, rainMat); weatherPts.visible = f
 const thunderFxEl = document.getElementById("thunderFx");
 let weather = "clear", weatherT = 6 + decoRng() * 14, thunderT = 99, thunderFlash = 0;   // ambient-only, not saved (like night/flashOn above)
 function pickWeather() {
+  if (LOOK && LOOK.w) return LOOK.w;   // a snowy / stormy version of a world
   if (THEME.ice) return Math.random() < 0.55 ? "snow" : "clear";
   if (THEME.city || THEME.inst || THEME.beach || THEME.park) return Math.random() < (THEME.beach ? 0.25 : 0.4) ? "rain" : "clear";
   return "clear";   // the wild floor keeps clear skies
@@ -1625,10 +1717,6 @@ function updateWeather(dt, now) {
   } else thunderT = 3 + Math.random() * 6;
   if (thunderFlash > 0) { thunderFlash = Math.max(0, thunderFlash - dt * 2.2); thunderFxEl.style.opacity = thunderFlash * 0.35; }
   if (AC) setRainAmbience(active ? weather : null);
-}
-function updateDayNight(dt) {
-  dayNightT -= dt;
-  if (dayNightT <= 0) setMood(!night);   // setMood resets dayNightT to the new phase's full length
 }
 // drifting cloud sprites, high above and unaffected by ground fog, dimmer at night
 const cloudTex = canvasTex(128, 64, (g, w, h) => {
@@ -2028,7 +2116,7 @@ function shotSound() {
 }
 function clickSound(delay = 0, f = 2500, vol = 0.35) { const a = audio(); noise(a.currentTime + delay, 0.05, "bandpass", f, f * 0.7, vol); }
 
-const W = { ammo: 30, mag: 30, auto: true, trigger: false, semiReady: true, last: 0, kick: 0, flash: 0, reload: 0, aim: 0,
+const W = { ammo: 30, mag: 30, trigger: false, last: 0, kick: 0, flash: 0, reload: 0, aim: 0,
             aiming: false, bob: 0, moving: 0, rec: 0, mode: "m16", sp: { fire: 0, boom: 0, pierce: 0, ice: 0 } };
 const hideEl = document.getElementById("hide"), scopeEl = document.getElementById("scope"), ammoMax = document.getElementById("ammoMax"), ammoN = document.getElementById("ammoN"), ammoMode = document.getElementById("ammoMode");
 function updateAmmoHud() {
@@ -2038,7 +2126,7 @@ function updateAmmoHud() {
     ammoMode.textContent = sp.name; ammoMode.style.color = sp.css;
   } else {
     ammoN.textContent = W.ammo; ammoN.style.color = W.ammo <= 5 ? "#ff6a4a" : "#ffd77a"; ammoMax.textContent = "/ 30";
-    ammoMode.textContent = W.reload > 0 ? "טוען..." : W.ammo === 0 ? "ריק! לחצו R" : W.auto ? "אוטומטי" : "בודד"; ammoMode.style.color = "";
+    ammoMode.textContent = W.reload > 0 ? "טוען..." : W.ammo === 0 ? MOBILE ? "ריק! טענו" : "ריק! לחצו R" : "M16"; ammoMode.style.color = "";
   }
   const inv = Object.keys(SPECIAL).filter((k) => W.sp[k] > 0).map((k) => `<span style="color:${SPECIAL[k].css}">${SPECIAL[k].icon}${W.sp[k]}</span>`);
   document.getElementById("ammoInv").innerHTML = inv.length ? inv.join(" ") + " · Q החלפה" : "";
@@ -2129,10 +2217,8 @@ function updateWeapon(dt, now) {
   // trigger
   if (W.keyFire && now - W.keyT > 1200) { W.keyFire = false; setTrigger(); }
   if (W.trigger && started && !G.car && !G.shopOpen && !G.liftPanelOpen) {
-    if (W.auto) { if (now - W.last >= (W.mode !== "m16" ? SPECIAL[W.mode].rate : 75)) { W.last = now; fire(); } }
-    else if (W.semiReady) { W.semiReady = false; W.last = now; fire(); }
+    if (now - W.last >= (W.mode !== "m16" ? SPECIAL[W.mode].rate : 75)) { W.last = now; fire(); }
   }
-  if (!W.trigger) W.semiReady = true;
   if (W.reload > 0) { W.reload -= dt; if (W.reload <= 0) { W.reload = 0; W.ammo = W.mag; updateAmmoHud(); } }
   W.aim += ((W.aiming && W.reload === 0 ? 1 : 0) - W.aim) * Math.min(1, dt * 12);
   W.kick *= Math.exp(-dt * 18);
@@ -2292,13 +2378,13 @@ function collide() {
 
 const keys = {};
 function toggleHelp(e) { if (e) { e.preventDefault(); e.stopPropagation(); } document.body.classList.toggle("showHelp"); }
-document.getElementById("helpBtn").addEventListener("click", toggleHelp);
+document.getElementById("helpBtn").addEventListener("click", toggleHelp);   // (in the settings)
 document.getElementById("hudClose").addEventListener("click", toggleHelp);
 addEventListener("keydown", (e) => {
   if (e.code === "F1") { toggleHelp(e); return; }   // desktop: open / close the instructions
   if (e.code === "KeyO" && !e.repeat) { toggleMusic(); return; }   // music on / off
+  if (menuKey(e)) return;   // the main page, the big map or the settings are open
   keys[e.code] = true;
-  if (e.code === "Delete" && started) { toggleLiftPanel(); e.preventDefault(); return; }
   if (G.liftPanelOpen) {
     const m = e.code.match(/^Digit(\d)$/); if (m && G.liftInput.length < 3) { G.liftInput += m[1]; renderLiftPanel(); }
     if (e.code === "Backspace") { G.liftInput = G.liftInput.slice(0, -1); renderLiftPanel(); }
@@ -2306,7 +2392,7 @@ addEventListener("keydown", (e) => {
     if (e.code === "Escape") closeLiftPanel();
     e.preventDefault(); return;
   }
-  if (e.code === "KeyM") mapBig = !mapBig;
+  if (e.code === "KeyM" && !e.repeat) { openPause(); return; }
   if (e.code === "KeyH" && !G.car) { P.x = 0; P.z = -9; P.yaw = Math.PI; P.pitch = 0; P.y = 0; P.vy = 0; }
   if (e.code === "Space" || e.code === "KeyF") { W.keyFire = true; W.keyT = performance.now(); setTrigger(); audio(); }
   if (e.code === "KeyR") startReload();
@@ -2324,10 +2410,7 @@ addEventListener("keydown", (e) => {
     const t = performance.now();
     if (t - (W.upTapT || 0) < 300) { startReload(); W.upTapT = 0; } else W.upTapT = t;
   }
-  if (e.code === "KeyB") { W.auto = !W.auto; clickSound(0, 2200, 0.3); updateAmmoHud(); }
   if (e.code === "KeyE") W.aiming = true;
-  if (e.code === "KeyL") { flashOn = !flashOn; setMood(night); clickSound(0, 4000, 0.2); }
-  if (e.code === "KeyN") setMood(!night);
   if (e.code === "Enter" && G.dead) resetGame();
   if (e.code.startsWith("Arrow") || e.code === "Space") e.preventDefault();
 });
@@ -2341,8 +2424,10 @@ function setTrigger() { W.trigger = !!(W.keyFire || W.mouseFire || W.touchFire);
 function releaseAll() { for (const k in keys) keys[k] = false; W.keyFire = W.mouseFire = W.touchFire = false; setTrigger(); W.aiming = false; }
 addEventListener("blur", releaseAll);
 document.addEventListener("visibilitychange", () => { if (document.hidden) releaseAll(); });
-document.addEventListener("pointerlockchange", () => { if (document.pointerLockElement !== cv) { W.mouseFire = false; setTrigger(); } });
 const cv = renderer.domElement;
+let wasLocked = false;
+const lockMouse = () => { if (!MOBILE) cv.requestPointerLock?.()?.catch?.(() => {}); };   // (the browser refuses for a second after Esc: a click on the game locks it again)
+document.addEventListener("pointerlockchange", () => { const on = document.pointerLockElement === cv; if (!on) { W.mouseFire = false; setTrigger(); if (wasLocked && !MP_ON) openPause(); } wasLocked = on; });   // Esc while playing = pause
 let drag = false;
 cv.addEventListener("contextmenu", (e) => e.preventDefault());
 cv.addEventListener("mousedown", (e) => {
@@ -2350,7 +2435,7 @@ cv.addEventListener("mousedown", (e) => {
   if (e.button === 2) { W.aiming = true; return; }
   if (e.button !== 0) return;
   if (document.pointerLockElement === cv) { W.mouseFire = true; setTrigger(); audio(); }
-  else { drag = true; cv.requestPointerLock?.(); }
+  else { drag = true; lockMouse(); }
 });
 addEventListener("mouseup", (e) => { drag = false; if (e.button === 0) { W.mouseFire = false; setTrigger(); } if (e.button === 2) W.aiming = false; });
 addEventListener("mousemove", (e) => {
@@ -2361,14 +2446,12 @@ addEventListener("mousemove", (e) => {
 });
 
 // ---------------------------------------------------------------- minimap
-const mapCv = document.getElementById("map"), mg = mapCv.getContext("2d");
-let mapBig = false;
+const mapSmall = document.getElementById("map"), mapLarge = document.getElementById("mapBig");
 const TYPE_COL = { lift: "#20c8e0", throne: "#b8892e", grand: "#8a5a3a", gallery: "#6a5a7a", court: "#4f7a3a", room: "#6b4a38",
                    block: "#5a6068", mess: "#6a6450", intake: "#4a5a70",
                    square: "#8a7a5a", house: "#7a5a48", tower: "#3a4a62", shop: "#6a5a7a", park: "#3f6a32" };
 function drawMap() {
-  const S = mapBig ? 440 : 220;
-  if (mapCv.width !== S) { mapCv.width = mapCv.height = S; }
+  const mapBig = G.paused, mapCv = mapBig ? mapLarge : mapSmall, mg = mapCv.getContext("2d"), S = mapCv.width;
   const span = mapBig ? 5 : 3, sc = S / ((span * 2 + 1) * CELL);
   const px = (x) => S / 2 + (x - P.x) * sc, pz = (z) => S / 2 + (z - P.z) * sc;
   mg.fillStyle = "rgba(12,7,3,.85)"; mg.fillRect(0, 0, S, S);
@@ -2486,7 +2569,8 @@ const zBlobMat = new THREE.MeshBasicMaterial({ map: zBlobTex, transparent: true,
 const zombies = []; let zombieParts = [];
 const G = { car: null, camYaw: 0, hidden: false, shake: 0, bossState: "none", boss: null, level: 1, levelKills: 0, ride: 0, hp: 100, kills: 0, dead: false, lastHurt: -1e9, hurtFx: 0, spawnT: 3, time: 0,
   money: 0, armor: 0, shopOpen: false, slowT: 0, invisT: 0, shieldT: 0, slowCharges: 0, invisCharges: 0, shieldCharges: 0, up: { spd: 0, jump: 0, power: 0, vehicle: 0 },
-  records: { bestLevel: 1, bestKills: 0 }, liftPanelOpen: false, liftInput: "" };
+  records: { bestLevel: 1, bestKills: 0 }, liftPanelOpen: false, liftInput: "",
+  done: new Set(), home: false, paused: false };   // done: the numbers of the conquered regions
 function refreshParts() { zombieParts = zombies.filter((z) => z.state !== "dead").flatMap((z) => z.parts); }
 
 function makeZombie(x, z, runner) {
@@ -2827,8 +2911,8 @@ function killZombie(z, dir, head) {
   zGroan(z, "death"); refreshParts();
   dropWeapon(z);
   if (z.boss) {
-    G.bossState = "dead"; bossEl.style.display = "none"; G.shake = 1;
-    banner("!הבוס הובס", "המעלית לקומה הבאה מופיעה...");
+    G.bossState = "dead"; G.shake = 1; conquer(G.level);
+    banner("!האזור נכבש", "המעלית חזרה למפה מופיעה...");
     for (let i = 0; i < 4; i++) particles(new THREE.Vector3(z.x, 1 + i, z.z), new THREE.Vector3(0, 1, 0), bloodDropMat, 60, 4, 1);
     if (AC) noise(AC.currentTime + 0.6, 1.2, "lowpass", 400, 40, 2);
   }
@@ -2853,19 +2937,31 @@ function playerDie(title, why) {
   G.dead = true; G.hp = 0; started = false; W.keyFire = W.mouseFire = false; setTrigger(); document.exitPointerLock?.();
   startEl.style.display = "flex"; startEl.style.background = deadPicOk ? `radial-gradient(rgba(20,0,0,.5), rgba(30,0,0,.15) 55%, rgba(8,0,0,.75) 100%), url(${DEAD_PIC}) center / cover, #0a0000` : "radial-gradient(#4a0000e0, #0a0000f8)";
   startEl.classList.toggle("lost", deadPicOk); startEl.querySelector("h2").textContent = title;
-  document.getElementById("startMsg").innerHTML = `${why}הגעת לקומה ${G.level} · הרגת ${G.kills} זומבים<br>${MOBILE ? "געו במסך" : "לחצו Enter או קליק"} כדי להתחיל את הקומה מחדש`;
+  document.getElementById("startMsg").textContent = `${why}אזור ${G.level} · ${regName(G.level)}`; document.getElementById("startBtns").style.display = "flex";
   saveGame();
 }
-function resetGame() {   // restart the current floor
-  Object.assign(G, { dead: false, hurtFx: 0, lastHurt: -1e9, ride: 0 });
-  for (const k in W.sp) W.sp[k] = 0; W.mode = "m16";
+function loseWeapons() { for (const k in W.sp) W.sp[k] = 0; W.mode = "m16"; updateAmmoHud(); }   // the price of dying
+function resetGame() {   // restart the current region
+  Object.assign(G, { dead: false, hurtFx: 0, lastHurt: -1e9, ride: 0 }); loseWeapons();
   startLevel(G.level);
-  startEl.style.display = "none"; started = true; if (!MOBILE) cv.requestPointerLock?.();
+  startEl.style.display = "none"; started = true; lockMouse();
 }
 
 // ---------------------------------------------------------------- FLOORS, ELEVATOR, CRUSHING DOORS
-const killTarget = () => 6 + 4 * G.level;
-const bannerEl = document.getElementById("banner"), fadeEl = document.getElementById("fade"), objEl = document.getElementById("obj");
+const killsFor = (n) => Math.min(40, 6 + 4 * n), killTarget = () => killsFor(G.level);
+// ---- regions: every map has 21 (7 groups of 3). Conquering a whole group opens the next one; after 21 comes another, harder map
+const REG_GROUP = 3, REG_PAGE = 21;
+function nextOf(done) { let n = 1; while (done.has(n)) n++; return n; }   // the first region not conquered yet: always in the last open group
+const openUpTo = (done) => Math.ceil(nextOf(done) / REG_GROUP) * REG_GROUP, regionOpen = (n) => n >= 1 && n <= openUpTo(G.done);
+function doneOf(save) {   // the conquered regions of a save; an old save (without a list) = every floor below the highest one reached
+  if (save && Array.isArray(save.done)) return new Set(save.done);
+  return new Set(Array.from({ length: Math.max(0, ((save && save.records && save.records.bestLevel) || 1) - 1) }, (_, i) => i + 1));
+}
+function conquer(n) {
+  if (G.done.has(n)) return;
+  const open0 = openUpTo(G.done); G.done.add(n); G.fresh = { n, open0 }; saveGame();   // fresh: what the main page celebrates next time it opens
+}
+const bannerEl = document.getElementById("banner"), fadeEl = document.getElementById("fade"), goalEl = document.getElementById("goal"), goalFill = document.getElementById("goalFill"), goalArrow = document.getElementById("goalArrow");
 let bannerT = 0;
 function banner(big, small) { bannerEl.querySelector("b").textContent = big; bannerEl.querySelector("span").textContent = small; bannerEl.style.opacity = 1; bannerT = 3.2; }
 function removeCell(k) {
@@ -2877,10 +2973,10 @@ function dropShops(k) { for (let i = shops.length - 1; i >= 0; i--) if (k === nu
 function startLevel(n) {
   LEVEL = n; SEED = (n - 1) * 7777; LIFT = null;
   G.tallRide = null; rideEl.style.display = "none"; tallAt = 0;
-  G.level = n; G.levelKills = 0; G.spawnT = 3; G.hp = 100; G.bossState = "none"; G.boss = null; bossEl.style.display = "none";
+  G.level = n; G.levelKills = 0; G.spawnT = 3; G.hp = 100; G.bossState = "none"; G.boss = null;
   if (G.car) exitCar(); dropVehicles(null); clearCityLife(); clearWild();
-  restArt(); applyTheme(n); setMood(night);
-  weather = "clear"; weatherT = 10 + Math.random() * 20; weatherPts.visible = false;
+  restArt(); applyTheme(n);
+  weather = (LOOK && LOOK.w) || "clear"; weatherT = 10 + Math.random() * 20; weatherPts.visible = false; setMood(night);   // (the sky depends on the weather)
   while (zombies.length) removeZombie(zombies[0]);
   for (const k of [...cells.keys()]) removeCell(k);
   holes.length = 0; queue = []; dfKey = ""; visited.clear();
@@ -2888,7 +2984,7 @@ function startLevel(n) {
   pcx = cellOf(P.x); pcz = cellOf(P.z);
   refreshCells(pcx, pcz, true); assignLights(); renderer.compile(scene, camera);
   W.ammo = W.mag; W.reload = 0; clearPickups(); clearShots(); updateAmmoHud();
-  banner(`קומה ${n}`, THEME.name);
+  banner(`אזור ${n}`, regName(n));
   saveGame();
 }
 function spawnLift() {   // the elevator suddenly appears ~3 halls away (its hall and the neighbours sharing its walls are rebuilt)
@@ -2909,7 +3005,7 @@ function spawnLift() {   // the elevator suddenly appears ~3 halls away (its hal
     if (Math.abs(x - pcx) <= LOAD_R && Math.abs(z - pcz) <= LOAD_R) ensureCell(x, z);
   }
   dfKey = ""; assignLights();
-  banner("!מעלית הופיעה", "עקבו אחרי החץ הכחול כדי לעלות לקומה הבאה");
+  banner("!מעלית הופיעה", "עקבו אחרי החץ הכחול כדי לחזור למפה");
   if (AC) { const t = AC.currentTime; noise(t, 1.6, "lowpass", 300, 60, 1.4); liftDing(0.2); }
 }
 function liftDing(delay = 0) {
@@ -2990,8 +3086,7 @@ function updateRide(dt) {
   G.ride += dt; const r = G.ride;
   fadeEl.style.opacity = r < 1.2 ? r / 1.2 : r < 1.9 ? 1 : Math.max(0, 1 - (r - 1.9));
   camera.position.y += Math.sin(r * 60) * 0.008 * (r < 1.9 ? 1 : 0);
-  if (r >= 1.5 && !G.rideSwitched) { G.rideSwitched = true; startLevel(G.level + 1); liftDing(0.5); }
-  if (r >= 2.9) { G.ride = 0; G.rideSwitched = false; started = !G.dead; fadeEl.style.opacity = 0; }
+  if (r >= 1.5) { liftDing(0.2); openHome(); }   // the lift goes back to the map of regions
 }
 function arrowTo(x, z, color) {   // arrow (relative to where the player looks) + distance
   const vx = x - P.x, vz = z - P.z, fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), rx = Math.cos(P.yaw), rz = -Math.sin(P.yaw);
@@ -3002,11 +3097,10 @@ function updateObjective() {
   const left = killTarget() - G.levelKills, live = started && !G.dead;
   if (G.bossState === "none" && left <= 0 && live) spawnBoss();
   if (G.bossState === "dead" && !LIFT && live) spawnLift();
-  if (G.bossState === "none") objEl.innerHTML = `קומה ${G.level} · ${THEME.name} — הרגו עוד <b style="color:#ff6a4a">${left}</b> זומבים כדי לזמן את הבוס`;
-  else if (G.bossState === "alive" && G.boss) {
-    objEl.innerHTML = `קומה ${G.level} · <b style="color:#ff6a4a">הרגו את הבוס!</b> ${arrowTo(G.boss.x, G.boss.z, "#ff5a3a")}`;
-    bossBar.style.width = Math.max(0, G.boss.hp / G.boss.maxHp * 100) + "%";
-  } else if (LIFT) objEl.innerHTML = `קומה ${G.level} · המעלית פתוחה! ${arrowTo(LIFT.cx * CELL, LIFT.cz * CELL - 3.8, "#40e0ff")}`;
+  const boss = G.bossState === "alive" && G.boss, f = boss ? G.boss.hp / G.boss.maxHp : G.levelKills / killTarget();
+  goalFill.style.width = Math.max(0, Math.min(1, f)) * 100 + "%";
+  goalEl.className = boss ? "boss" : LIFT ? "lift" : f >= 0.75 ? "near" : "";
+  goalArrow.innerHTML = boss ? arrowTo(G.boss.x, G.boss.z, "#ff5a3a") : LIFT ? arrowTo(LIFT.cx * CELL, LIFT.cz * CELL - 3.8, "#40e0ff") : "";
 }
 // ---------------------------------------------------------------- BOSS BODIES: every boss looks like its name. The skeleton (pivots) of a zombie stays,
 // so walking, attacking and dying keep working; the meshes on it are replaced. Fixed shapes, no Math.random.
@@ -3163,7 +3257,6 @@ function animGorilla(z, dt) {   // walks on feet and knuckles; stands up to beat
 }
 
 // ---------------------------------------------------------------- BOSS: one giant per floor
-const bossEl = document.getElementById("boss"), bossBar = document.getElementById("bossBar");
 const BOSS_NAMES = ["שומר העיר", "ענק הקרח", "גורילת הערבה", "קצב הכלא", "המנתח המטורף", "קפטן השלדים", "הליצן הענק"];
 const BOSS_KINDS = ["city", "ice", "wild", "prison", "hospital", "beach", "park"];
 function spawnBoss(at) {
@@ -3187,7 +3280,6 @@ function spawnBoss(at) {
   b.aware = 1e9; b.lean = 0.3;
   b.limp = false; b.tilt = 0; dressBoss(b, kind); if (kind === "wild") b.rad = 0.9; else if (kind === "prison") b.lean = 0.18;
   G.boss = b; G.bossState = "alive";
-  bossEl.style.display = "block"; document.getElementById("bossName").textContent = "בוס: " + BOSS_NAMES[(G.level - 1) % BOSS_NAMES.length];
   banner("!הבוס הגיע", BOSS_NAMES[(G.level - 1) % BOSS_NAMES.length] + " — הרגו את הבוס (ירייה בראש = נזק כפול, והבוס חשוף לנזק כפול אחרי כל מתקפה מיוחדת)");
   if (AC) { noise(AC.currentTime, 2.5, "lowpass", 250, 40, 2.2); zGroan(b, "death"); }
   return b;
@@ -3627,9 +3719,9 @@ function shopRow(label, price, act, arg, disabled = false) {
   return `<div class="shopRow"><span>${label}</span><button ${canAfford ? "" : "disabled"} data-act="${act}" data-arg="${arg ?? ""}">${price == null ? "מקסימום" : disabled ? "✓" : price + " 💰"}</button></div>`;
 }
 function renderShop() {
-  const rows = [`<div class="shopSec">תחמושת וחיים</div>`];
-  rows.push(shopRow(`🔫 תחמושת מלאה (${W.mode === "m16" ? "M16" : SPECIAL[W.mode].name.split(" — ")[0]})`, W.mode === "m16" ? 15 : Math.round(weaponPrice(W.mode) / 2), "buyAmmo"));
-  rows.push(shopRow(`❤️ מילוי חיים (+25)`, 10, "buyLife", "", G.hp >= 100));
+  const rows = [`<div class="shopSec">${G.home ? "הגנה" : "תחמושת וחיים"}</div>`];   // (every region starts with full life and a full magazine)
+  if (!G.home) rows.push(shopRow(`🔫 תחמושת מלאה (${W.mode === "m16" ? "M16" : SPECIAL[W.mode].name.split(" — ")[0]})`, W.mode === "m16" ? 15 : Math.round(weaponPrice(W.mode) / 2), "buyAmmo"));
+  if (!G.home) rows.push(shopRow(`❤️ מילוי חיים (+25)`, 10, "buyLife", "", G.hp >= 100));
   rows.push(shopRow(`🛡 שריון (+20, עד 100)`, 8, "buyArmor", "", G.armor >= 100));
   rows.push(`<div class="shopSec">נשקים מיוחדים</div>`);
   for (const k in SPECIAL) { const owned = W.sp[k] > 0; rows.push(shopRow(`${SPECIAL[k].name}${owned ? " (מילוי)" : ""}`, owned ? Math.round(weaponPrice(k) / 2) : weaponPrice(k), "buyWeapon", k)); }
@@ -3651,7 +3743,8 @@ function openShop() {
 }
 function closeShop() {
   G.shopOpen = false; shopPanelEl.style.display = "none";
-  if (!MOBILE && started) cv.requestPointerLock?.();
+  if (G.home) { saveGame(); renderHome(); }
+  if (started) lockMouse();
 }
 function toggleShop() {
   if (G.shopOpen) { closeShop(); return; }
@@ -3663,15 +3756,13 @@ function updateShopHud() {
   if (started && !G.car && nearestShop()) { shopHudEl.innerHTML = MOBILE ? `🛒 געו בכפתור <b>חנות</b>` : `🛒 לחצו <b>T</b> כדי להיכנס לחנות`; shopHudEl.style.opacity = 1; }
   else shopHudEl.style.opacity = 0;
 }
-// ---------------------------------------------------------------- lift panel: type a floor number (like a real elevator) and warp there directly
+// ---------------------------------------------------------------- lift panel of a city building: type a floor number
 const liftPanelEl = document.getElementById("liftPanel"), liftDisplayEl = document.getElementById("liftDisplay"), liftMsgEl = document.getElementById("liftMsg");
 function renderLiftPanel() {
   liftDisplayEl.textContent = G.liftInput || "_";
-  if (G.liftTall) { liftMsgEl.textContent = `הבניין הזה: קומות 1 עד ${TALL_N}, ${TALL_N + 1} = הגג`; return; }
-  liftMsgEl.textContent = `הכי גבוה שהגעת אליו: קומה ${G.records.bestLevel}`;
+  liftMsgEl.textContent = `הבניין הזה: קומות 1 עד ${TALL_N}, ${TALL_N + 1} = הגג`;
 }
-function toggleLiftPanel() { if (G.liftPanelOpen) closeLiftPanel(); else openLiftPanel(); }
-function openLiftPanel(tall = null) {   // tall: the lift of a city building (its floors), else the game's levels
+function openLiftPanel(tall) {   // the lift of a city building
   if (G.car || G.shopOpen || G.tallRide) return;
   G.liftTall = tall;
   G.liftPanelOpen = true; G.liftInput = ""; liftPanelEl.style.display = "flex"; document.exitPointerLock?.();
@@ -3679,15 +3770,15 @@ function openLiftPanel(tall = null) {   // tall: the lift of a city building (it
 }
 function closeLiftPanel() {
   G.liftPanelOpen = false; liftPanelEl.style.display = "none";
-  if (!MOBILE && started) cv.requestPointerLock?.();
+  if (started) lockMouse();
 }
 function confirmLiftPanel() {
   const n = +G.liftInput;
   if (!G.liftInput || n < 1) { liftMsgEl.textContent = "הקלידו מספר קומה תקין"; return; }
-  if (G.liftTall) { if (n > TALL_N + 1) { liftMsgEl.textContent = `יש כאן רק ${TALL_N} קומות (${TALL_N + 1} = הגג)`; G.liftInput = ""; liftDisplayEl.textContent = "_"; return; } const c = G.liftTall; closeLiftPanel(); rideTall(c, n - 1); return; }
-  if (n > G.records.bestLevel) { liftMsgEl.textContent = `אין עדיין קומה ${n} — הכי גבוה שהגעת אליו הוא קומה ${G.records.bestLevel}`; G.liftInput = ""; liftDisplayEl.textContent = "_"; return; }
-  closeLiftPanel(); startLevel(n);
+  if (n > TALL_N + 1) { liftMsgEl.textContent = `יש כאן רק ${TALL_N} קומות (${TALL_N + 1} = הגג)`; G.liftInput = ""; liftDisplayEl.textContent = "_"; return; }
+  const c = G.liftTall; closeLiftPanel(); rideTall(c, n - 1);
 }
+document.getElementById("liftX").addEventListener("click", () => closeLiftPanel());
 liftPanelEl.querySelector("#liftPad").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.id === "liftGo") { confirmLiftPanel(); return; }
@@ -6017,12 +6108,11 @@ function clearWild() {
 }
 // ---------------------------------------------------------------- touch controls (phones / tablets): floating joystick on the left,
 // drag anywhere on the right to look, big buttons; the same file switches to this layout by itself on a touch screen
-const TC = { stick: null, look: new Map(), btn: new Map(), jx: 0, jy: 0, turn: 0, mode: localStorage.getItem("stickMode") || "turn",
-  assist: localStorage.getItem("aimAssist") !== "off", lock: null };
+const TC = { stick: null, look: new Map(), btn: new Map(), jx: 0, jy: 0, turn: 0, mode: localStorage.getItem("stickMode") || "turn", lock: null };
 // aim assist (phones): a target roughly in front of you pulls the gun to it - up/down to its body, and gently sideways -
 // so turning with the left joystick is enough to aim. Without a target the view slowly levels out.
 function aimAssist(dt) {
-  if (!TC.assist || G.car) { TC.lock = null; return; }
+  if (G.car) { TC.lock = null; return; }
   const ey = P.y + EYE; let best = null, bs = 1e9;
   const consider = (x, z, y, kind) => {
     const dx = x - P.x, dz = z - P.z, d = Math.hypot(dx, dz); if (d < 0.8 || d > 45) return;
@@ -6065,25 +6155,18 @@ const BTN = {
   tbSlow:   { down: () => useAbility("slow") },
   tbInvis:  { down: () => useAbility("invis") },
   tbShield: { down: () => useAbility("shield") },
-  tbMap:    { down: () => { mapBig = !mapBig; document.body.classList.toggle("bigMap", mapBig); } },
-  tbLight:  { down: () => { flashOn = !flashOn; setMood(night); } },
-  tbDay:    { down: () => setMood(!night) },
-  tbAuto:   { down: () => { W.auto = !W.auto; updateAmmoHud(); } },
-  tbHelp:   { down: () => document.body.classList.toggle("showHelp") },
-  tbMusic:  { down: () => toggleMusic() },
-  tbAssist: { down: () => { TC.assist = !TC.assist; localStorage.setItem("aimAssist", TC.assist ? "on" : "off"); if (!TC.assist) for (const el of cross) el.style.background = "";
-    banner(TC.assist ? "סיוע כיוון: פועל" : "סיוע כיוון: כבוי", TC.assist ? "הנשק נמשך לבד אל אויב שמולך (למעלה/למטה)" : "מכוונים לבד בגרירה בצד ימין"); } },
-  tbStick:  { down: () => { TC.mode = TC.mode === "turn" ? "strafe" : "turn"; localStorage.setItem("stickMode", TC.mode); setStickKeys(); stickLabel();
-    banner(TC.mode === "turn" ? "ג'ויסטיק: סיבוב" : "ג'ויסטיק: צעד הצידה", TC.mode === "turn" ? "ימינה/שמאלה בג'ויסטיק = להסתובב" : "ימינה/שמאלה = צעד הצידה · מסתובבים בגרירה בצד ימין"); } },
 };
+function toggleStick() { TC.mode = TC.mode === "turn" ? "strafe" : "turn"; localStorage.setItem("stickMode", TC.mode); setStickKeys(); stickLabel(); }
+const UI_SEL = "#hud,#start,#home,#pause,#settings,#shopPanel,#liftPanel,#mpPanel,#mpBtn";   // ordinary buttons and scrolling work here; everywhere else a touch plays the game
 const inside = (el, sel) => el && el.closest && el.closest(sel);
 function stickLabel() {
   document.getElementById("stickTip").textContent = TC.mode === "turn" ? "הליכה וסיבוב (עד הסוף = ריצה)" : "הליכה וצעד הצידה (עד הסוף = ריצה)";
-  document.getElementById("tbStick").querySelector("span").textContent = TC.mode === "turn" ? "↻" : "⇆"; }
+}
 function stickHome() { stickEl.style.left = ""; stickEl.style.top = ""; stickEl.classList.remove("live"); knobEl.style.transform = ""; }
 addEventListener("touchstart", (e) => {
-  if (!MOBILE || !started || G.dead || inside(e.target, "#hud") || inside(e.target, "#start")) return;
+  if (!MOBILE || !started || G.dead || inside(e.target, UI_SEL)) return;
   e.preventDefault();
+  if (inside(e.target, "#map")) { openPause(); return; }   // the small map opens the big one (and the pause menu)
   for (const t of e.changedTouches) {
     const b = inside(t.target, ".tb");
     if (b && BTN[b.id]) { BTN[b.id].down(); b.classList.add("down"); TC.btn.set(t.identifier, b); if (BTN[b.id].look) TC.look.set(t.identifier, [t.clientX, t.clientY]); continue; }
@@ -6095,7 +6178,7 @@ addEventListener("touchstart", (e) => {
   }
 }, { passive: false });
 addEventListener("touchmove", (e) => {
-  if (!MOBILE || inside(e.target, "#hud")) return;
+  if (!MOBILE || inside(e.target, UI_SEL)) return;
   e.preventDefault();
   for (const t of e.changedTouches) {
     if (TC.stick && t.identifier === TC.stick.id) {
@@ -6125,10 +6208,7 @@ if (MOBILE) setInterval(() => {   // buttons that depend on the situation
   document.getElementById("tbInvis").style.display = G.invisCharges > 0 ? "" : "none";
   document.getElementById("tbShield").style.display = G.shieldCharges > 0 ? "" : "none";
   document.getElementById("tbAim").classList.toggle("on", W.aiming);
-  document.getElementById("tbAssist").classList.toggle("on", TC.assist);
-  document.getElementById("tbLight").classList.toggle("on", flashOn);
-  document.getElementById("tbAuto").querySelector("span").textContent = W.auto ? "∞" : "1";
-  if ((!started || G.dead) && (TC.stick || TC.btn.size || TC.look.size)) {   // game paused / over: let go of everything
+  if ((!started || G.dead || G.paused) && (TC.stick || TC.btn.size || TC.look.size)) {   // game paused / over: let go of everything
     for (const b of TC.btn.values()) { BTN[b.id].up?.(); b.classList.remove("down"); }
     TC.btn.clear(); TC.look.clear(); TC.stick = null; TC.jx = TC.jy = 0; setStickKeys(); stickHome(); }
 }, 200);
@@ -6188,7 +6268,7 @@ function rememberSlow(f) {   // still slow at the lowest sharpness: start in lig
 }
 function setSharp(k) { SHARP.k = k; renderer.setPixelRatio(SHARP.full * k); SHARP.bad = SHARP.good = 0; }
 function tuneSharpness(now) {
-  if (!SHARP.on || !started || document.hidden) { SHARP.t = 0; return; }
+  if (!SHARP.on || !started || G.paused || document.hidden) { SHARP.t = 0; return; }
   if (!SHARP.t || now - SHARP.t > 3000) { SHARP.t = now; SHARP.n = 0; return; }
   SHARP.n++; if (now - SHARP.t < 1000) return; const f = SHARP.n * 1000 / (now - SHARP.t); sharpSecond(f); rememberSlow(f); SHARP.t = now; SHARP.n = 0;
 }
@@ -6198,9 +6278,12 @@ function sharpSecond(f) {   // called once a second with the measured pictures p
   if (f < 44) { SHARP.good = 0; if (++SHARP.bad >= 3 && SHARP.k > 0.56) { setSharp(SHARP.k - 0.15); SHARP.before = f; SHARP.lock = 2; } } else SHARP.bad = 0;
   if (f > 57 && SHARP.k < 1) { if (++SHARP.good >= 30 && SHARP.ups < 3) { SHARP.ups++; setSharp(Math.min(1, SHARP.k + 0.15)); } } else if (f <= 57) SHARP.good = 0;
 }
+const CLEAN = opts.has("clean") || opts.has("poster"); if (CLEAN) document.body.classList.add("clean");   // only the world: for the pictures of the regions
 function tick(now) {
   const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = Math.max(last, now); frame++;   // never negative (first rAF stamp can precede `last`)
   fpsAcc += dt; fpsN++; if (fpsAcc > 0.5) { fps = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
+  const halt = G.home || G.paused;
+  if (!halt) {
   step(dt);
   for (let i = 0; i < 2 && queue.length; i++) { const [x, z] = queue.shift(); ensureCell(x, z); }
   if (frame % 10 === 0) assignLights();
@@ -6218,13 +6301,13 @@ function tick(now) {
   updateCity(dt); updateMusic(); updateCitySound(dt);
   updateWild(dt);
   updateWeather(dt, now);
-  updateDayNight(dt);
   updateClouds(dt);
   updateDust(dt, now);
   updateCampfireSmoke();
   updateSunShadow();
+  } else if (G.home) { updateMusic(); updateCitySound(dt); }   // (they fade out)
   bannerT -= dt; if (bannerT <= 0) bannerEl.style.opacity = 0;
-  if (frame % 6 === 0) updateObjective();
+  if (frame % 6 === 0 && !halt) updateObjective();
   // effects: hurt vignette (+ persistent when low), hit marker, flickering chandeliers, 3D sound listener
   G.hurtFx = Math.max(0, G.hurtFx - dt * 1.6);
   hurtEl.style.opacity = Math.min(1, G.hurtFx + (G.hp < 35 ? (35 - G.hp) / 35 * (0.55 + 0.25 * Math.sin(now * 0.008)) : 0));
@@ -6247,10 +6330,10 @@ function tick(now) {
       `<span style="color:#ff6a4a">זומבים שהרגת: ${G.kills}</span> &nbsp;·&nbsp; בסביבה: ${alive}<br><small>${fps} FPS</small>`;
   }
   if (renderer.shadowMap.enabled) { renderer.shadowMap.autoUpdate = false; if (frame % 2 === 0) renderer.shadowMap.needsUpdate = true; }   // shadows: every second frame is enough
-  const covered = !started && (!G.dead || deadPicOk) && startEl.style.display !== "none" && frame % 20 !== 0;   // the start screen covers the world: hardly draw it, so the computer rests
+  const covered = (halt || (!started && (!G.dead || deadPicOk) && startEl.style.display !== "none")) && frame % 20 !== 0;   // the start screen covers the world: hardly draw it, so the computer rests
   if (!covered) { renderer.clear(); hideUnseen(); renderer.render(scene, camera); showUnseen(); }
   tuneSharpness(now);
-  if (!G.car && !covered) { renderer.clearDepth(); renderer.render(weaponScene, weaponCam); }
+  if (!G.car && !covered && !CLEAN) { renderer.clearDepth(); renderer.render(weaponScene, weaponCam); }
   requestAnimationFrame(tick);
 }
 function step(dt) {
@@ -6292,12 +6375,12 @@ function step(dt) {
   visited.add(key(pcx, pcz));
 }
 setInterval(() => { if (started && G.time > 4) loadDeadPic(); }, 2000);
-setInterval(() => { if (started && G.time > 20 && (G.levelKills > killTarget() * 0.4 || G.bossState !== "none")) loadPack(packOf(LEVEL + 1)); }, 5000);   // the next floor's images load quietly, only when that floor is getting close
+setInterval(() => { if (started && G.time > 20 && (G.levelKills > killTarget() * 0.4 || G.bossState !== "none")) loadPack(packOf(nextOf(new Set([...G.done, G.level])))); }, 5000);   // the images of the next region load quietly, only when this one is getting close to its end
 
 if (MOBILE) document.body.classList.add("mobile");
 // photo textures of the first floor (+ the saved / requested floor), then the first build: everything in range, then start
 { let lv = +(new URLSearchParams(location.hash.slice(1)).get("level") || 0);
-  if (!lv) try { lv = JSON.parse(localStorage.getItem("ipSave1")).level || 1; } catch (e) { lv = 1; }
+  if (!lv) lv = nextOf(doneOf(loadSaveData()));
   await Promise.race([Promise.all([...new Set(["common", "city", packOf(lv)])].map(loadPack)), new Promise((r) => setTimeout(r, 25000))]);   // a slow network must not block the game
   if (ART.zombie_skin) applyFxArt(); else loadPack("common").then((ok) => { if (ok) { applyFxArt(); applyArt(); refreshSky(); warmUp(); } });
   if (ART_ON && !ART.veh_car) loadPack("vehicles").then((ok) => { if (!ok) return; for (const v of vehicles) if (!v.dead) dressVehicle(v); if (!started) warmUp(); }); }   // the start screen does not wait for the vehicles (1 MB): they load after it and are dressed when their images arrive
@@ -6305,54 +6388,137 @@ applyTheme(1);
 refreshCells(pcx, pcz, true);
 assignLights();
 const startEl = document.getElementById("start");
-document.getElementById("startMsg").innerHTML = MOBILE ? "געו במסך כדי להתחיל<br><small>אגודל שמאל = הליכה וסיבוב · גרירה בצד ימין = הסתכלות · 🔫 = ירי · ? = עזרה</small>" : "לחצו כדי להיכנס לארמון";
-const begin = () => { audio(); goFullscreen(); if (G.dead) return resetGame(); startEl.style.display = "none"; started = true; if (!MOBILE) cv.requestPointerLock?.(); };
+if (opts.has("level")) document.getElementById("startMsg").textContent = MOBILE ? "געו במסך כדי להתחיל" : "לחצו כדי להתחיל";
+const begin = () => { if (G.dead) return; audio(); goFullscreen(); startEl.style.display = "none"; started = true; lockMouse(); };   // (only with #level=N: straight into that region)
 if (opts.has("nolight")) flashOn = false;
 setMood(opts.has("night") && !opts.has("day"));   // day by default
 if (opts.has("shot")) document.getElementById("hud").style.display = "none";   // clean screenshots (README)
-if (opts.has("level")) startLevel(+opts.get("level")); else banner("קומה 1", THEME.name);
+if (opts.has("level")) startLevel(+opts.get("level")); else banner("אזור 1", THEME.name);
 if (opts.has("rain")) { weather = "rain"; weatherT = 1e9; }   // force weather for screenshots/tests (must come after startLevel, which otherwise resets weather to clear)
 if (opts.has("snow")) { weather = "snow"; weatherT = 1e9; }
 warmUp();
 startEl.addEventListener("click", begin);
 // ---------------------------------------------------------------- stage 2: local save (level, money, weapons, upgrades, abilities, hp, records)
-const SAVE_KEY = "ipSave1";
 function saveGame() {
-  if (!started && !G.dead) return;   // never overwrite a real save with the idle pre-game state
+  if (!started && !G.dead && !G.home) return;   // never overwrite a real save with the idle pre-game state
   try {
     G.records.bestLevel = Math.max(G.records.bestLevel, G.level); G.records.bestKills = Math.max(G.records.bestKills, G.kills);
     localStorage.setItem(SAVE_KEY, JSON.stringify({
-      level: G.level, money: G.money, armor: G.armor, hp: G.hp, up: G.up,
-      wMode: W.mode, wAmmo: W.ammo, wSp: W.sp,
+      level: G.level, money: G.money, armor: G.armor, up: G.up,
+      wMode: W.mode, wSp: W.sp,
       slowCharges: G.slowCharges, invisCharges: G.invisCharges, shieldCharges: G.shieldCharges,
-      kills: G.kills, records: G.records, savedAt: Date.now(),
+      kills: G.kills, records: G.records, done: [...G.done], savedAt: Date.now(),
     }));
   } catch (e) {}
 }
 function loadSaveData() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { return null; } }
-function applySave(s) {
+function applySave(s) {   // everything that goes with the player from region to region ({} = a new game)
+  G.done = doneOf(s); G.fresh = null; G.level = s.level || 1;
   G.money = s.money || 0; G.armor = s.armor || 0;
   G.up = Object.assign({ spd: 0, jump: 0, power: 0, vehicle: 0 }, s.up || {});
   G.slowCharges = s.slowCharges || 0; G.invisCharges = s.invisCharges || 0; G.shieldCharges = s.shieldCharges || 0;
   G.kills = s.kills || 0; G.records = Object.assign({ bestLevel: 1, bestKills: 0 }, s.records || {});
   for (const k in SPECIAL) W.sp[k] = (s.wSp && s.wSp[k]) || 0;
   W.mode = s.wMode && (s.wMode === "m16" || W.sp[s.wMode] > 0) ? s.wMode : "m16";
-  startLevel(s.level || 1);
-  if (s.hp > 0) G.hp = s.hp;
-  if (s.wAmmo != null) W.ammo = s.wAmmo;
   updateAmmoHud(); updateMoneyHud();
 }
 setInterval(saveGame, 8000);
 addEventListener("beforeunload", saveGame);
 addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveGame(); });
-const startBtnsEl = document.getElementById("startBtns"), newGameBtn = document.getElementById("newGameBtn"), continueBtn = document.getElementById("continueBtn"), recordsMsgEl = document.getElementById("recordsMsg");
-const savedGame = loadSaveData();
-if (savedGame && !opts.has("auto") && !opts.has("level")) {
-  startBtnsEl.style.display = "flex";
-  recordsMsgEl.innerHTML = `משחק שמור: קומה ${savedGame.level || 1} · 💰${savedGame.money || 0} &nbsp;·&nbsp; שיא: קומה ${savedGame.records?.bestLevel || 1}, ${savedGame.records?.bestKills || 0} הרוגים`;
-  newGameBtn.addEventListener("click", (e) => { e.stopPropagation(); localStorage.removeItem(SAVE_KEY); startBtnsEl.style.display = "none"; begin(); });
-  continueBtn.addEventListener("click", (e) => { e.stopPropagation(); startBtnsEl.style.display = "none"; applySave(savedGame); begin(); });
+// ---------------------------------------------------------------- MAIN PAGE: the map of regions. Between regions the player is always here
+const $ = (id) => document.getElementById(id), homeEl = $("home"), pauseEl = $("pause"), setEl = $("settings"), regGo = $("regGo");
+const HM = { page: 0, sel: 1, busy: false }, SVGW = 1400, SVGH = 560, WORLD_COL = ["#5c6a78", "#8fc0dc", "#c08a48", "#8a8870", "#7fa890", "#dcc48a", "#c0504a"];
+const picOf = (n) => (n - 1) % REG_PAGE + 1;   // every map uses the same 21 pictures
+function regionShapes(page) {   // 7 columns (one per group, from right to left) x 3 rows of crooked lands with shared, wavy borders; fixed for every map
+  const r = mRand(977 + page * 131), V = [], E = new Map(), cw = (SVGW - 90) / 7, rh = (SVGH - 60) / 3;
+  for (let c = 0; c <= 7; c++) { V.push([]); for (let k = 0; k <= 3; k++) { const rim = c === 0 || c === 7 || k === 0 || k === 3, a = rim ? 20 : 34; V[c].push([SVGW - 45 - c * cw + (r() - 0.5) * 2 * a, 30 + k * rh + (r() - 0.5) * 2 * a]); } }
+  const edge = (c0, k0, c1, k1) => { const id = `${c0},${k0},${c1},${k1}`; if (!E.has(id)) { const a = V[c0][k0], b = V[c1][k1], p = [a]; for (let i = 1; i < 8; i++) p.push([a[0] + (b[0] - a[0]) * i / 8 + (r() - 0.5) * 17, a[1] + (b[1] - a[1]) * i / 8 + (r() - 0.5) * 17]); p.push(b); E.set(id, p); } return E.get(id); };
+  const out = [];
+  for (let c = 0; c < 7; c++) for (let k = 0; k < 3; k++) { const p = [...edge(c, k, c + 1, k), ...edge(c + 1, k, c + 1, k + 1), ...[...edge(c, k + 1, c + 1, k + 1)].reverse(), ...[...edge(c, k, c, k + 1)].reverse()];
+    const xs = p.map((q) => q[0]), ys = p.map((q) => q[1]), x = Math.min(...xs), y = Math.min(...ys);
+    out.push({ d: "M" + p.map((q) => q.map((v) => v.toFixed(1)).join(" ")).join("L") + "Z", x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y, cx: (V[c][k][0] + V[c + 1][k][0] + V[c][k + 1][0] + V[c + 1][k + 1][0]) / 4, cy: (V[c][k][1] + V[c + 1][k][1] + V[c][k + 1][1] + V[c + 1][k + 1][1]) / 4 }); }
+  return out;
 }
+const regState = (n) => G.done.has(n) ? "done" : regionOpen(n) ? "open" : "lock";
+function renderHome() {
+  const base = HM.page * REG_PAGE, shapes = regionShapes(HM.page), fr = HM.fresh; let defs = "", body = "", conquered = 0;
+  shapes.forEach((q, i) => { const n = base + i + 1, st = regState(n), w = (n - 1) % THEMES.length; if (st === "done") conquered++;
+    const cls = fr && fr.n === n ? " fresh" : fr && st === "open" && n > fr.open0 ? " fog" : "";
+    defs += `<clipPath id="rc${i}"><path d="${q.d}"/></clipPath>`;
+    body += `<g class="reg ${st}${cls}" data-n="${n}"><path d="${q.d}" fill="${WORLD_COL[w]}"/>` + (ART_ON ? `<image href="assets/map_${picOf(n)}.jpg" x="${q.x}" y="${q.y}" width="${q.w}" height="${q.h}" preserveAspectRatio="xMidYMid slice" clip-path="url(#rc${i})"/>` : "") +
+      `<path class="veil" d="${q.d}"/><path class="edge" d="${q.d}"/><text class="ic" x="${q.cx}" y="${q.cy + 8}">${st === "done" ? "🚩" : st === "open" ? "🧟" : "🔒"}</text><text x="${q.cx}" y="${q.cy + 44}">${n}</text></g>`; });
+  const sq = shapes[HM.sel - base - 1];
+  $("homeMap").innerHTML = `<svg viewBox="0 0 ${SVGW} ${SVGH}" direction="ltr"><defs>${defs}</defs>${body}${sq ? `<path id="regSel" d="${sq.d}"/>` : ""}</svg>`;
+  $("homeStats").innerHTML = `<span>💰 ${G.money}</span><span>🚩 ${conquered}/${REG_PAGE}</span>`;
+  $("pgPrev").style.display = HM.page > 0 ? "" : "none"; $("pgNext").style.display = nextOf(G.done) > base + REG_PAGE ? "" : "none";
+  renderRegion();
+}
+function renderRegion() {
+  const n = HM.sel, st = regState(n), g0 = Math.floor((n - 1) / REG_GROUP) * REG_GROUP;
+  $("regInfo").innerHTML = `<b>אזור ${n} · ${regName(n)}</b>` + (st === "lock" ? `נעול: קודם כובשים את אזורים ${g0 - 2} עד ${g0}` : `${st === "done" ? "כבוש ✔ · " : ""}הבוס: ${BOSS_NAMES[(n - 1) % BOSS_NAMES.length]} · קושי ${"💀".repeat(Math.min(5, 1 + Math.floor((n - 1) / 5)))}`);
+  regGo.textContent = HM.busy ? "טוען..." : st === "lock" ? "🔒 נעול" : st === "done" ? "↻ לשחק שוב" : "⚔ לכבוש"; regGo.disabled = HM.busy || st === "lock";
+  if (ART_ON && st !== "lock") new Image().src = openPic(n);   // ready before the button is pressed
+}
+function selectRegion(n) { if (HM.busy) return; HM.sel = n; HM.fresh = null; renderHome(); }
+function openHome() {
+  if (G.car) exitCar(); if (G.liftPanelOpen) closeLiftPanel(); if (AC) { setRainAmbience(null); if (AC.state === "suspended") AC.resume(); }
+  started = false; releaseAll(); Object.assign(G, { home: true, paused: false, dead: false, ride: 0, hp: 100, hurtFx: 0, tallRide: null });
+  pauseEl.style.display = startEl.style.display = "none"; fadeEl.style.opacity = 0; homeEl.style.display = "flex"; document.exitPointerLock?.();
+  const next = nextOf(G.done); HM.fresh = G.fresh; G.fresh = null; HM.sel = next; HM.page = Math.floor(((HM.fresh ? HM.fresh.n : next) - 1) / REG_PAGE);
+  saveGame(); renderHome(); loadPack(packOf(next));
+}
+const introEl = $("intro"), openPic = (n) => `assets/open_${picOf(n)}.jpg`;
+function showIntro(n) {
+  introEl.style.backgroundImage = ART_ON ? `url(${openPic(n)})` : ""; introEl.querySelector("b").textContent = `אזור ${n}`; introEl.querySelector("h2").textContent = regName(n); introEl.querySelector("p").textContent = `הבוס: ${BOSS_NAMES[(n - 1) % BOSS_NAMES.length]}`;
+  introEl.style.opacity = 1; introEl.style.display = "flex";
+}
+function hideIntro() { introEl.style.opacity = 0; setTimeout(() => { if (introEl.style.opacity === "0") introEl.style.display = "none"; }, 750); }
+async function enterRegion(n) {
+  if (!G.home || HM.busy || !regionOpen(n)) return;
+  HM.busy = true; HM.sel = n; renderRegion(); audio(); goFullscreen(); lockMouse(); showIntro(n);
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms)), seen = wait(1900);   // long enough to see the picture; a slow load simply shows it longer
+  await Promise.race([loadPack(packOf(n)), wait(25000)]);   // a slow network must not block the game
+  await wait(60);   // let the picture show before the world is built
+  startLevel(n); bannerT = 0; await seen; if (G.shopOpen) closeShop(); closeSettings();
+  HM.busy = false; G.home = false; homeEl.style.display = "none"; started = true; hideIntro();
+}
+$("homeMap").addEventListener("click", (e) => { const g = e.target.closest(".reg"); if (g) selectRegion(+g.dataset.n); });
+regGo.addEventListener("click", () => enterRegion(HM.sel));
+const turnPage = (d) => { if (HM.busy) return; HM.page += d; const next = nextOf(G.done), b = HM.page * REG_PAGE; HM.fresh = null; HM.sel = next > b && next <= b + REG_PAGE ? next : b + 1; renderHome(); };
+$("pgPrev").addEventListener("click", () => turnPage(-1)); $("pgNext").addEventListener("click", () => turnPage(1));
+$("homeShop").addEventListener("click", () => { if (!HM.busy) openShop(); }); $("homeSet").addEventListener("click", openSettings);
+$("againBtn").addEventListener("click", (e) => { e.stopPropagation(); if (!G.dead) return; audio(); goFullscreen(); resetGame(); });
+$("toMapBtn").addEventListener("click", (e) => { e.stopPropagation(); if (!G.dead) return; loseWeapons(); openHome(); });
+// ---- the big map = pause
+function openPause() {
+  if (!started || G.dead || G.paused || G.home || G.shopOpen || G.liftPanelOpen || G.ride) return;
+  G.paused = true; releaseAll(); document.exitPointerLock?.(); AC?.suspend?.();
+  $("pauseTitle").textContent = `אזור ${G.level} · ${regName(G.level)}`; $("pauseNote").textContent = G.done.has(G.level) ? "" : "ביציאה, הכיבוש של האזור הזה יתחיל מחדש. הכסף והנשקים נשמרים.";
+  pauseEl.style.display = "flex"; drawMap();
+}
+function closePause() { if (!G.paused) return; closeSettings(); G.paused = false; pauseEl.style.display = "none"; AC?.resume?.(); lockMouse(); }
+mapSmall.addEventListener("click", openPause); $("pauseX").addEventListener("click", closePause); $("pauseGo").addEventListener("click", closePause);
+$("pauseSet").addEventListener("click", openSettings); $("pauseHome").addEventListener("click", openHome);
+// ---- settings
+let resetAsk = false;
+function renderSettings() {
+  $("setMusic").querySelector("b").textContent = MUSIC.on ? "פועלת" : "כבויה"; $("setStick").querySelector("b").textContent = TC.mode === "turn" ? "סיבוב" : "צעד הצידה";
+  $("setReset").querySelector("span").textContent = resetAsk ? "למחוק הכול? לחיצה נוספת מוחקת" : "🗑 התחלה מחדש"; $("setReset").style.display = G.home ? "" : "none";
+}
+function openSettings() { if (HM.busy) return; resetAsk = false; renderSettings(); setEl.style.display = "flex"; }
+function closeSettings() { setEl.style.display = "none"; document.body.classList.remove("showHelp"); }
+$("setX").addEventListener("click", closeSettings);
+$("setMusic").addEventListener("click", () => { toggleMusic(); if (G.paused) AC?.suspend?.(); renderSettings(); });
+$("setStick").addEventListener("click", () => { toggleStick(); renderSettings(); });
+$("setReset").addEventListener("click", () => { if (!resetAsk) { resetAsk = true; renderSettings(); return; } applySave({}); closeSettings(); openHome(); });
+function menuKey(e) {   // keys while a menu is open; true = the game must not get this key
+  if (!G.home && !G.paused) return false;
+  if (e.code === "Escape") { if (document.body.classList.contains("showHelp")) toggleHelp(); else if (setEl.style.display === "flex") closeSettings(); else if (G.shopOpen) closeShop(); else closePause(); }
+  else if (e.code === "KeyM" && !e.repeat) closePause();
+  else if (e.code === "Enter" && G.home && !G.shopOpen && setEl.style.display !== "flex" && !e.target?.closest?.("button")) enterRegion(HM.sel);
+  return true;
+}
+if (!opts.has("auto") && !opts.has("level")) { applySave(loadSaveData() || {}); openHome(); }
 if (opts.has("auto")) { startEl.style.display = "none"; started = true; }
 if (opts.has("hold")) for (const k of opts.get("hold").split(",")) keys[k] = true;   // test hook: hold keys
 if (opts.has("sim")) {   // test hook: simulate N frames at 60 fps synchronously, report position + loaded cells
@@ -6459,14 +6625,14 @@ if (opts.has("crushtest")) {  // test hook: stand in a crushing doorway as it sl
   for (let t = 0; t < 2; t += 1 / 60) { G.time += 1 / 60; updateDoors(1 / 60); collideCircle(P, RADIUS); }
   document.body.dataset.crush = `mode=${mode},dead=${G.dead},door=${d.st},f=${d.f.toFixed(2)},p=${P.x.toFixed(2)},${P.z.toFixed(2)}`;
 }
-if (opts.has("lifttest")) {   // test hook: reach the kill target -> elevator appears -> walk in -> ride -> floor 2
+if (opts.has("lifttest")) {   // test hook: reach the kill target -> elevator appears -> walk in -> ride -> the main page
   G.spawnT = 1e9; G.levelKills = killTarget(); G.bossState = "dead"; updateObjective();
   const L0 = { ...LIFT }; const c = cells.get(key(LIFT.cx, LIFT.cz));
   P.x = LIFT.cx * CELL; P.z = LIFT.cz * CELL - 1.8 - 2; P.yaw = Math.PI; pcx = cellOf(P.x); pcz = cellOf(P.z); refreshCells(pcx, pcz, true);
   keys.ArrowUp = true;
-  let t = 0; for (; t < 12 && G.level === 1 || (t < 12 && G.ride > 0); t += 1 / 60) { G.time += 1 / 60; step(1 / 60); updateDoors(1 / 60); updateRide(1 / 60); if (!started && !G.ride) keys.ArrowUp = false; }
+  let t = 0; for (; t < 12 && !G.home; t += 1 / 60) { G.time += 1 / 60; step(1 / 60); updateDoors(1 / 60); updateRide(1 / 60); if (!started && !G.ride) keys.ArrowUp = false; }
   keys.ArrowUp = false;
-  document.body.dataset.lift = `lift=${L0.cx},${L0.cz},built=${!!c},level=${G.level},theme=${THEME.name},t=${t.toFixed(1)},started=${started}`;
+  document.body.dataset.lift = `lift=${L0.cx},${L0.cz},built=${!!c},home=${G.home},t=${t.toFixed(1)},started=${started}`;
 }
 if (opts.has("showlift")) { G.spawnT = 1e9; G.levelKills = killTarget(); G.bossState = "dead"; updateObjective();
   P.x = LIFT.cx * CELL + 1.2; P.z = LIFT.cz * CELL - 7.5; P.yaw = Math.PI + 0.1; P.pitch = 0.1; pcx = cellOf(P.x); pcz = cellOf(P.z); refreshCells(pcx, pcz, true);
@@ -6501,9 +6667,9 @@ if (opts.has("sidecrashtest")) {   // crashes never kill or throw the player; a 
 }
 if (opts.has("deadtest")) (async () => {   // the defeat screen: its picture is not asked for before the game runs, shows when it is there, and a new try hides it. deadtest=view stays on it (screenshot)
   G.spawnT = 1e9; const early = !!deadPic; loadDeadPic(); const im = deadPic; if (im && !im.complete) await new Promise((r) => { im.onload = () => { deadPicOk = true; r(); }; im.onerror = r; });
-  const had = localStorage.getItem(SAVE_KEY); playerDie("נטרפת!", ""); const shown = startEl.style.display === "flex", pic = startEl.style.background.includes("ui_dead_bg"), dead = G.dead;
+  const had = localStorage.getItem(SAVE_KEY); playerDie("נטרפת!", ""); const shown = startEl.style.display === "flex", pic = startEl.style.background.includes("ui_dead_bg"), dead = G.dead, dbtns = getComputedStyle(document.getElementById("againBtn")).display !== "none";
   if (opts.get("deadtest") !== "view") resetGame(); if (had === null) localStorage.removeItem(SAVE_KEY); else localStorage.setItem(SAVE_KEY, had);
-  document.body.dataset.dead = `early=${early},shown=${shown},pic=${pic},dead=${dead},hiddenAfter=${startEl.style.display === "none"},alive=${!G.dead}`;
+  document.body.dataset.dead = `early=${early},btns=${dbtns},shown=${shown},pic=${pic},dead=${dead},hiddenAfter=${startEl.style.display === "none"},alive=${!G.dead}`;
 })();
 if (opts.has("drivetest")) {   // get into the nearest ordinary car, drive 4 s, run over a zombie, get out
   G.spawnT = 1e9; started = true;
@@ -6677,11 +6843,8 @@ if (opts.has("weathertest")) {   // weather particles + thunder: force rain on f
   const wildStaysClear = weather === "clear";
   document.body.dataset.weather = `rainVisible=${rainVisible},rainMat=${rainIsRainMat},thunderFlashed=${flashed},snowVisible=${snowVisible},snowMat=${snowIsSnowMat},wildClear=${wildStaysClear}`;
 }
-if (opts.has("daynighttest")) {   // auto day/night cycle flips once per phase length; rain/snow ambience loop starts/switches/stops cleanly
-  setMood(false);   // day
-  let flips = 0;
-  for (let i = 0; i < Math.ceil((DAY_LEN + 5) / (1 / 30)); i++) { const before = night; updateDayNight(1 / 30); if (night !== before) flips++; }
-  const flippedToNight = night === true && flips === 1;
+if (opts.has("daynighttest")) {   // always day and always automatic fire: the old N / L / B keys do nothing; rain/snow ambience loop starts/switches/stops cleanly
+  for (const code of ["KeyN", "KeyL", "KeyB"]) dispatchEvent(new KeyboardEvent("keydown", { code })); startLevel(2); const day = !night;
   audio();
   setRainAmbience("rain");
   const rainOn = !!rainAmbNode && rainAmbKind === "rain";
@@ -6689,7 +6852,7 @@ if (opts.has("daynighttest")) {   // auto day/night cycle flips once per phase l
   const switchedToSnow = rainAmbKind === "snow";
   setRainAmbience(null);
   const silenced = rainAmbKind === null;
-  document.body.dataset.daynight = `flippedToNight=${flippedToNight},rainOn=${rainOn},switchedToSnow=${switchedToSnow},silenced=${silenced}`;
+  document.body.dataset.daynight = `day=${day},rainOn=${rainOn},switchedToSnow=${switchedToSnow},silenced=${silenced}`;
 }
 if (opts.has("cloudtest")) {   // cloud sprites: present, drift over time, dimmer at night than day
   setMood(false); const dayOp = cloudMat.opacity;
@@ -6814,12 +6977,12 @@ if (opts.has("flat")) {   // screenshot: stand on a floor of the nearest buildin
 }
 if (opts.has("savetest")) {   // save the current progress to localStorage, reset in memory, then load it back and check every field round-trips
   G.spawnT = 1e9; started = true;
-  G.money = 777; G.armor = 55; G.up.spd = 2; G.up.power = 1; G.slowCharges = 3; G.kills = 42; W.sp.fire = 10; W.mode = "fire"; W.ammo = 7; G.hp = 80;
+  G.money = 777; G.armor = 55; G.up.spd = 2; G.up.power = 1; G.slowCharges = 3; G.kills = 42; W.sp.fire = 10; W.mode = "fire"; G.done = new Set([1, 2, 5]);
   saveGame();
   const hasRaw = !!localStorage.getItem(SAVE_KEY);
-  G.money = 0; G.armor = 0; G.up = { spd: 0, jump: 0, power: 0, vehicle: 0 }; G.slowCharges = 0; G.kills = 0; W.sp.fire = 0; W.mode = "m16"; W.ammo = 30; G.hp = 100;
+  G.money = 0; G.armor = 0; G.up = { spd: 0, jump: 0, power: 0, vehicle: 0 }; G.slowCharges = 0; G.kills = 0; W.sp.fire = 0; W.mode = "m16"; G.done = new Set();
   applySave(loadSaveData());
-  const roundTrip = `hasRaw=${hasRaw},money=${G.money},armor=${G.armor},upSpd=${G.up.spd},upPower=${G.up.power},slowCh=${G.slowCharges},kills=${G.kills},fireAmmo=${W.sp.fire},mode=${W.mode},ammo=${W.ammo},hp=${G.hp},level=${G.level}`;
+  const roundTrip = `hasRaw=${hasRaw},money=${G.money},armor=${G.armor},upSpd=${G.up.spd},upPower=${G.up.power},slowCh=${G.slowCharges},kills=${G.kills},fireAmmo=${W.sp.fire},mode=${W.mode},done=${[...G.done].join("+")}`;
   started = false; G.dead = false; G.money = 999;   // simulate the idle pre-game start screen trying to autosave: must NOT clobber the real save
   saveGame(); started = true;
   const guarded = JSON.parse(localStorage.getItem(SAVE_KEY)).money;
@@ -6933,15 +7096,45 @@ if (opts.has("bossattacktest")) {   // each boss kind's special attack fires wit
   for (const v of [...vehicles]) if (v.id === "bat_city") removeVehicle(v);
   document.body.dataset.bossattack = out.join(" | ");
 }
-if (opts.has("liftview")) { G.spawnT = 1e9; started = true; G.records.bestLevel = 3; openLiftPanel(); G.liftInput = opts.get("liftview") || ""; renderLiftPanel(); }
-if (opts.has("liftpaneltest")) {   // elevator floor-select panel: type a floor and warp, or get turned away if it's above the record
-  G.spawnT = 1e9; started = true; G.records.bestLevel = 3;
-  openLiftPanel(); const openOk = G.liftPanelOpen;
-  G.liftInput = "2"; confirmLiftPanel(); const after2 = `level=${G.level},open=${G.liftPanelOpen}`;
-  openLiftPanel(); G.liftInput = "9"; confirmLiftPanel(); const after9 = `level=${G.level},open=${G.liftPanelOpen},hasMsg=${liftMsgEl.textContent.includes("9")}`;
-  closeLiftPanel();
-  document.body.dataset.liftpanel = `openOk=${openOk},after2=${after2},after9=${after9}`;
+if (opts.has("liftview")) { G.spawnT = 1e9; started = true; openLiftPanel(nearTall()); G.liftInput = opts.get("liftview") || ""; renderLiftPanel(); }
+if (opts.has("liftpaneltest")) {   // the lift of a city building: a floor that is not there is refused, a real one starts the ride
+  G.spawnT = 1e9; started = true; const c = nearTall("house"); goTall(c, 0, 0, 3.85);
+  openLiftPanel(c); const openOk = G.liftPanelOpen;
+  G.liftInput = "150"; confirmLiftPanel(); const bad = `open=${G.liftPanelOpen},hasMsg=${liftMsgEl.textContent.includes("100")}`;
+  G.liftInput = "5"; confirmLiftPanel(); const good = `open=${G.liftPanelOpen},riding=${!!G.tallRide}`;
+  document.body.dataset.liftpanel = `openOk=${openOk},floor150=${bad},floor5=${good}`;
 }
+if (opts.has("homeview")) { applySave({ money: 340, done: Array.from({ length: +opts.get("homeview") }, (_, i) => i + 1) }); if (opts.has("fresh")) conquer(nextOf(G.done)); openHome(); if (opts.has("shopopen")) openShop(); if (opts.has("setopen")) openSettings(); if (opts.has("introopen")) showIntro(+opts.get("introopen")); }   // screenshot: the main page with N conquered regions
+if (opts.has("pauseview")) { step(1 / 60); openPause(); }
+if (opts.has("goalview")) { G.spawnT = 1e9; G.levelKills = Math.round(killTarget() * +opts.get("goalview")); updateObjective(); }   // screenshot: progress 0..1
+if (opts.has("at")) { const [x, z, yaw, pitch] = opts.get("at").split(",").map(Number); Object.assign(P, { x, z, yaw, pitch: pitch || 0 }); pcx = cellOf(P.x); pcz = cellOf(P.z); refreshCells(pcx, pcz, true); assignLights(); }   // screenshot: stand at x,z,yaw,pitch
+if (opts.has("poster")) {   // the opening picture of a region: its boss and a few zombies walking to the camera
+  G.spawnT = 1e9; started = false; const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), face = Math.atan2(-fx, -fz), put = (z, d, o) => { z.x = P.x + fx * d - fz * o; z.z = P.z + fz * d + fx * o; z.y = groundAt(z.x, z.z, 0.3); z.root.position.set(z.x, z.y, z.z); z.emerge = 0; z.yaw = face; z.curSpeed = 1; z.phase = d * 2; animZombie(z, 0.016); z.root.rotation.y = face; };
+  G.bossState = "alive"; const b = spawnBoss([P.x + fx * 7, P.z + fz * 7]); put(b, 7.5, 0.6);
+  for (const [d, o] of [[5.2, -2.4], [6.4, 3.6], [8.5, -4.2], [10, 3], [11, -2]]) put(makeZombie(P.x, P.z, false), d, o);
+}
+if (opts.has("looktest")) (async () => {   // the versions of the worlds: 21 different names and pictures; colours, light and weather change and go back exactly
+  G.spawnT = 1e9; const names = new Set(Array.from({ length: 21 }, (_, i) => regName(i + 1))), snap = () => [M.asphalt, M.sidewalk, M.roof, M.grass, M.concW, M.leaf, ...PM.map((p) => p.wall), ...TOWERM].map((m) => m.color.getHexString() + m.emissive.getHexString()).join() + scene.fog.color.getHexString() + hemi.color.getHexString() + sun.color.getHexString() + scene.fog.far + weather;
+  const pics = await Promise.all(Array.from({ length: 42 }, (_, i) => new Promise((r) => { const im = new Image(); im.onload = () => r(1); im.onerror = () => r(0); im.src = `assets/${i < 21 ? "map" : "open"}_${i % 21 + 1}.jpg`; })));
+  for (const k of ["common", "city", "wild", "prison"]) await loadPack(k);   // (a pack that arrives later may dress shared materials, which is not what is checked here)
+  startLevel(1); const a = snap(), seen = new Set([a]), w = []; for (const n of [8, 15, 17, 20]) { await loadPack(packOf(n)); startLevel(n); seen.add(snap()); w.push(weather); } startLevel(22); const z = snap(), again = z === a, diff = a.split(",").map((q, i) => q === z.split(",")[i] ? "" : `${i}:${q}>${z.split(",")[i]}`).filter(Boolean).join(" ");
+  document.body.dataset.look = `names=${names.size},pics=${pics.reduce((x, y) => x + y)},different=${seen.size}/5,weather=${w.join("/")},backToPlain=${again}${diff && " " + diff},map2=${regName(22)}`;
+})();
+if (opts.has("hometest")) (async () => {   // the main page: old saves, what is open, entering, the big map opens AND closes, conquering, shop, new game
+  G.spawnT = 1e9; const r = [], count = () => ["done", "open", "lock"].map((c) => document.querySelectorAll(`#homeMap .reg.${c}`).length).join("/"), vis = (id) => getComputedStyle($(id)).display !== "none";
+  applySave({ money: 500, records: { bestLevel: 5, bestKills: 9 } }); openHome(); r.push(`oldSave=${count()},sel=${HM.sel}`);
+  await enterRegion(9); r.push(`lockedStays=${G.home}`); document.querySelector('#homeMap .reg[data-n="6"]').dispatchEvent(new MouseEvent("click", { bubbles: true })); r.push(`picked=${HM.sel}`);
+  await enterRegion(HM.sel); r.push(`entered=${G.level},playing=${started && !G.home && !vis("home")}`);
+  const openMap = () => { if (MOBILE) { const t = new Touch({ identifier: 9, target: mapSmall, clientX: 40, clientY: 40 }); mapSmall.dispatchEvent(new TouchEvent("touchstart", { touches: [t], changedTouches: [t], bubbles: true, cancelable: true })); } else dispatchEvent(new KeyboardEvent("keydown", { code: "KeyM" })); };
+  openMap(); const o1 = G.paused && vis("pause"), top = document.elementFromPoint(...((b) => [b.x + b.width / 2, b.y + b.height / 2])($("pauseX").getBoundingClientRect())) === $("pauseX"); $("pauseX").click(); r.push(`mapOpen=${o1},xOnTop=${top},mapClosed=${!G.paused && !vis("pause") && started}`);
+  openMap(); $("pauseHome").click(); r.push(`exit=${G.home},after=${count()}`);
+  conquer(5); conquer(6); openHome(); r.push(`won=${count()},fresh=${document.querySelectorAll(".reg.fresh").length},fog=${document.querySelectorAll(".reg.fog").length}`);
+  openShop(); const m0 = G.money, ammoRow = !!document.querySelector('[data-act="buyAmmo"]'); document.querySelector('[data-act="buyArmor"]').click(); closeShop(); r.push(`shop=${G.money < m0 && loadSaveData().money === G.money},ammoRow=${ammoRow}`);
+  await enterRegion(7); playerDie("x", ""); const btn = vis("againBtn"); $("toMapBtn").click(); r.push(`deadBtns=${btn},toMap=${G.home && !G.dead && !vis("start")}`);
+  applySave({ done: Array.from({ length: 21 }, (_, i) => i + 1) }); openHome(); r.push(`map2=page${HM.page},${count()}`);
+  openSettings(); $("setReset").click(); const asked = G.done.size; $("setReset").click(); r.push(`reset=${asked}->${G.done.size},${count()}`, `kills=${[1, 5, 9, 21].map(killsFor).join("/")}`);
+  localStorage.removeItem(SAVE_KEY); document.body.dataset.home = r.join(",");
+})();
 if (opts.has("bosstest")) {   // boss 9 m ahead; shoot it until it dies -> the elevator must appear
   G.spawnT = 1e9; G.levelKills = killTarget(); started = true;
   const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), b = spawnBoss([P.x + fx * 9, P.z + fz * 9]);

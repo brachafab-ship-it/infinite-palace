@@ -45,13 +45,17 @@ TESTS=(
   "auto&towertest|tower|bad=0, topY=300.6, floorsKept<=5"
   "auto&moneytest|money|afterKill=8, afterBoss=258, slowOn/invisOn/shieldOn ~= durations, hpAfterShield=50 (blocked)"
   "auto&shoptest|shop|near=true, money drops after each buy, hp2 drop < 40 (armor absorbed half), up 0->1, fire 0->24"
-  "auto&savetest|save|hasRaw=true, every field round-trips (money=777 etc.), idleGuardMoney=777 (idle start screen must not clobber the save)"
+  "auto&savetest|save|hasRaw=true, every field round-trips (money=777, done=1+2+5 etc.), idleGuardMoney=777 (an idle game must not clobber the save)"
+  "auto&lifttest|lift|built=true, home=true (the lift leads back to the main page), started=false"
+  "auto&nozombies&hometest|home|oldSave=4/2/15 sel=5, lockedStays=true, picked=6, entered=6 playing=true, mapOpen/xOnTop/mapClosed=true, exit=true, won=6/3/12 fresh=1 fog=3, shop=true ammoRow=false, deadBtns/toMap=true, map2=page1 0/3/18, reset=21->0, kills=10/26/40/40"
+  "auto&looktest|look|names=21, pics=42, different=5/5, weather=clear/snow/snow/rain, backToPlain=true (the colours go back exactly), map2 = the name with 2"
+  "mobile&auto&nozombies&hometest|home|same as hometest, in phone mode (the big map opens by touching the small one)"
   "auto&bossattacktest|bossattack|city: exposed=2.2 + maybe carThrown; ice: exposed=2.2; wild: leapT=0.45; prison: maybe exposed=2.2+2 zombies, maybe exposed=0.0+zombies=1 (door-block branch finds no door in this test's city-only world, which is correct, not a bug)"
-  "auto&liftpaneltest|liftpanel|openOk=true, after2: level=2 open=false, after9: level=2 open=true hasMsg=true (floor 9 not reached yet)"
+  "auto&weapons=none&liftpaneltest|liftpanel|openOk=true, floor150: open=true hasMsg=true (no such floor), floor5: open=false riding=true"
   "auto&level=4&regentest|regen|floor 4 (prison): hp regenerates after 8s untouched, same as every other floor now"
   "auto&level=3&regentest|regen|floor 3 (wild): hp also regenerates passively now, on top of the heart-hunting bonus heal"
   "auto&weathertest|weather|rainVisible=true rainMat=true thunderFlashed=true; snowVisible=true snowMat=true; wildClear=true (floor 3 forces weather back to clear)"
-  "auto&daynighttest|daynight|flippedToNight=true (day auto-flips to night once, after ~150s); rainOn=true, switchedToSnow=true, silenced=true"
+  "auto&daynighttest|daynight|day=true (always day, the old N / L / B keys do nothing); rainOn=true, switchedToSnow=true, silenced=true"
   "auto&cloudtest|cloud|count=5 or 9, dimmerAtNight=true, moved=true (clouds drift slowly)"
   "auto&dusttest|dust|moved=true, recycled=true (motes drift up and loop), colorMatches=true (tinted by the floor's lamp color)"
   "auto&campfiretest|campfire|found=true, near=true, sparkGrew=true (campfire smoke particles spawn when the player is close)"
@@ -94,8 +98,8 @@ TESTS=(
   "auto&stuckfire|stuck|trigger released by itself"
   "mobile&auto&nozombies&touchtest|touch|joystick moves/turns, drag looks, fire shoots, jump vy=7.5, assist lock=true"
   "mobile&auto&drivetest|drive|same as drivetest, in phone mode"
-  "auto&deadtest|dead|early=false, shown=true, pic=true, dead=true, hiddenAfter=true, alive=true"
-  "auto&noart&deadtest|dead|early=false, shown=true, pic=false (plain red screen without the images), dead=true, hiddenAfter=true, alive=true"
+  "auto&deadtest|dead|early=false, btns=true, shown=true, pic=true, dead=true, hiddenAfter=true, alive=true"
+  "auto&noart&deadtest|dead|early=false, btns=true, shown=true, pic=false (plain red screen without the images), dead=true, hiddenAfter=true, alive=true"
   "auto&lite&shadowtest|shadow|light mode for weak graphics chips: mapEnabled=false, sunCastsShadow=false, expectShadows=false, lamps=3"
   "auto&lite&killtest|kill|state=dead within 3 shots"
   "mobile&auto&shadowtest|shadow|mapEnabled=false, sunCastsShadow=false, expectShadows=false, followsPlayer=false (shadows off on phones to protect performance, so there's no frustum to follow)"
@@ -105,11 +109,11 @@ TESTS=(
 JOBS="${JOBS:-4}"; TMP="$(mktemp -d)"; trap 'rm -rf "$TMP" 2>/dev/null' EXIT
 WTMP="$(cygpath -m "$TMP" 2>/dev/null || echo "$TMP")"
 run_one() {   # $1 = number, $2 = test line
-  IFS='|' read -r hook attr expect <<< "$2"
+  local t0=$SECONDS; IFS='|' read -r hook attr expect <<< "$2"
   out=$("$CH" --headless=new --user-data-dir="$WTMP/p$1" --no-first-run --window-size=844,390 \
         --virtual-time-budget=20000 --dump-dom "$URL#$hook" 2>/dev/null | grep -oE "data-$attr=\"[^\"]*\"" | head -1)
   [ -z "$out" ] && touch "$TMP/failed"
-  printf '\n▶ %s\n  expect: %s\n  got:    %s\n' "$hook" "$expect" "${out:-<no result — test did not finish or JS error>}" > "$TMP/$1.txt"
+  printf '\n▶ %s  (%ss)\n  expect: %s\n  got:    %s\n' "$hook" "$((SECONDS - t0))" "$expect" "${out:-<no result — test did not finish or JS error>}" > "$TMP/$1.txt"
 }
 n=100
 for t in "${TESTS[@]}"; do
